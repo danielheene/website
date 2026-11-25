@@ -11,11 +11,11 @@ import { Button } from '@/components/Button'
 import { Icon } from '@/components/Icon'
 import { ImageMedia } from '@/components/ImageMedia'
 
-/** How long the cross-fade takes. */
-const FADE_MS = 1200
+/** How long the cross-fade takes: quick, so a page is never half-visible for long. */
+const FADE_MS = 400
 
-/** Dwell time before advancing to the next page. */
-const DWELL_MS = 6000
+/** How long a page stays fully visible before the next fade starts. */
+const DWELL_MS = 5000
 
 export type ResumePreviewLocale = 'en' | 'de'
 
