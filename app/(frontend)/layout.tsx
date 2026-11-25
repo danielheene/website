@@ -8,7 +8,6 @@ import { DraftModeIndicator } from '@/components/DraftModeIndicator'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
 import { AllProviders } from '@/components/Providers'
-import { SkipToMainContent } from '@/components/SkipToMainContent'
 import { Toasty } from '@/components/Toasty'
 import { UmamiLinkTracking } from '@/components/UmamiLinkTracking'
 import { UmamiSuppressionFlag } from '@/components/UmamiSuppressionFlag'
@@ -73,12 +72,9 @@ export default async function RootLayout({
           <DraftModeIndicator />
         </Suspense>
         <AllProviders>
-          <SkipToMainContent targetId="main-content" />
           <Header />
           <ViewTransition name="page-content" update="page-transition" default="none">
-            <div id="main-content" className="min-h-screen">
-              {children}
-            </div>
+            {children}
           </ViewTransition>
           <Footer />
         </AllProviders>

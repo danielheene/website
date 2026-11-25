@@ -44,10 +44,9 @@ export const HeroMedia = ({
 
   return (
     <section
-      data-hero
       className={cn(
         // Fills the first desktop screen without trapping short viewports.
-        'relative flex min-h-svh w-full flex-col overflow-hidden',
+        'relative flex min-h-svh w-full flex-col overflow-hidden rounded',
         align === 'center' ? 'justify-center' : 'justify-end',
         className,
       )}

@@ -8,8 +8,7 @@ import { cn } from 'tailwind-variants'
 import type { ExtractedHeading } from '@/lib/extractHeadings'
 import { useScrollSpy } from '@/lib/hooks/useScrollSpy'
 
-export interface SectionNavigationProps {
-  /** Page sections, usually the `section` entries of `extractHeadings(blocks)`. */
+export interface ResumeSectionsNavProps {
   sections: Pick<ExtractedHeading, 'id' | 'title'>[]
 }
 
@@ -27,7 +26,7 @@ const useIsClient = () =>
  * Fixed vertical navigation along the side of the viewport, highlighting the
  * section the reader is in.
  */
-export const SectionNavigation = ({ sections }: SectionNavigationProps) => {
+export const ResumeSectionsNav = ({ sections }: ResumeSectionsNavProps) => {
   const isClient = useIsClient()
   const { activeId, scrollTo } = useScrollSpy(sections.map(({ id }) => id))
 
@@ -41,7 +40,7 @@ export const SectionNavigation = ({ sections }: SectionNavigationProps) => {
   return createPortal(
     <nav
       aria-label="Sections"
-      className="fixed top-0 z-50 hidden h-screen animate-fade-in flex-col justify-center overflow-hidden bg-background/60 backdrop-blur-md md:flex"
+      className="fixed top-0 z-50 hidden h-screen animate-fade-in flex-col justify-center overflow-hidden bg-background/60 backdrop-blur-md lg:flex"
     >
       {sections.map(({ id, title }) => (
         <a
