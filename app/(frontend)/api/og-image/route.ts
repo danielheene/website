@@ -7,13 +7,14 @@ import { ogTargetFromSearchParams } from '@/lib/og/ogTarget'
 import { renderOgImageForTarget } from '@/lib/og/renderOgImageForTarget'
 
 /**
- * The finished card served when a card can't be built: its document is missing or rendering
- * failed (e.g. the database is down). Never cached, so the real card replaces it once it renders.
- * The path stays literal so Next's output tracing ships the file.
+ * Served when a card can't be built: its document is missing or rendering failed (e.g. the
+ * database is down). The plain background fallback, without title or logo; never cached, so the
+ * real card replaces it once it renders. The path stays literal so Next's output tracing ships
+ * the file.
  */
 const fallbackImage = async () =>
   new Response(
-    new Uint8Array(await readFile(join(process.cwd(), 'public/og-image-fallback.webp'))),
+    new Uint8Array(await readFile(join(process.cwd(), 'public/og-background-fallback.webp'))),
     {
       headers: {
         'Content-Type': 'image/webp',

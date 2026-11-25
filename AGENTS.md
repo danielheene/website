@@ -188,9 +188,9 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   and `validate` (`RESUME_VALIDATE_SLUG`), which renders the checksum validator in the same route
   instead of a document.
 - **Fallback assets** in `public/` stand in when Site Settings leaves a field empty:
-  `og-background-fallback.webp` (Open Graph card background), `og-image-fallback.webp` (the finished
-  card served when one fails to render) and `not-found-fallback.webp` (error page hero). The
-  `-fallback` suffix marks them; keep it when adding one.
+  `og-background-fallback.webp` (Open Graph card background, also served on its own when a card
+  fails to render) and `not-found-fallback.webp` (error page hero). The `-fallback` suffix marks
+  them; keep it when adding one.
 - **Route index, sitemap and 404s** (`src/lib/routeIndex/`): one Redis hash lists every path the
   frontend serves (published pages, topics and posts, résumé documents, `/blog`, `/resume/latest`,
   `/resume/validate`) with an `indexable` flag and `lastModified`. `app/(frontend)/sitemap.ts`

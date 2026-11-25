@@ -155,13 +155,13 @@ export const SiteSettings: GlobalConfig = {
                   },
                   fields: [
                     SectionGroupField({
-                      label: 'Fallback Open Graph Background',
+                      label: 'OpenGraph Image Background Fallback',
                       description: `
                         Background of a page's Open Graph image when its hero has no image. The
                         title, description and logo are still drawn on top, so this is not used
                         as a complete Open Graph image. Left empty, the cards fall back to
-                        public/og-background-fallback.webp; a card that fails to render is
-                        replaced by public/og-image-fallback.webp
+                        public/og-background-fallback.webp, which is also served on its own when
+                        a card fails to render
                       `,
                       hideGutter: true,
                       overrides: {
@@ -227,7 +227,6 @@ export const SiteSettings: GlobalConfig = {
             },
           ],
         },
-
       ],
     },
   ],
