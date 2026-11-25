@@ -98,8 +98,7 @@ export const EmailPreview = ({ email }: EmailPreviewProps) => {
   useEffect(() => {
     let current = true
 
-    void Promise.resolve()
-      .then(() => render(email))
+    void Promise.resolve(render(email))
       .then((html) =>
         format === 'html'
           ? pretty(html)

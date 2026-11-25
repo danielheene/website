@@ -31,9 +31,9 @@ export const VerifyEmail = ({ verifyUrl, site }: VerifyEmailProps) => (
     </Text>
     <Button
       href={verifyUrl}
-      className="mobile:mt-8 mt-12 bg-primary px-5 py-3.5 text-center text-base text-primary-foreground"
+      className="mobile:mt-8 mt-12 bg-primary px-5 py-3.5 text-center font-mono text-base text-primary-foreground"
     >
-      Verify email address
+      <span className="font-mono uppercase">Verify email address</span>
     </Button>
   </EmailLayout>
 )

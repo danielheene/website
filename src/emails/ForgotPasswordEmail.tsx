@@ -32,7 +32,7 @@ export const ForgotPasswordEmail = ({ resetUrl, site }: ForgotPasswordEmailProps
       href={resetUrl}
       className="mobile:mt-8 mt-12 bg-primary px-5 py-3.5 text-center text-base text-primary-foreground"
     >
-      Create new password
+      <span className="font-mono uppercase">Create new password</span>
     </Button>
   </EmailLayout>
 )
