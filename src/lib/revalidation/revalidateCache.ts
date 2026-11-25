@@ -60,21 +60,23 @@ const revalidateRemotely = async (options: RevalidateCacheOptions): Promise<void
  * Resolves to whether the invalidation went through.
  */
 export const revalidateCache = async (options: RevalidateCacheOptions): Promise<boolean> => {
+  'use server'
+
   const { tags = [], paths = [] } = options
 
   if (tags.length === 0 && paths.length === 0) return true
 
-  try {
-    revalidateLocally(options)
-
-    return true
-  } catch (error) {
-    if (!(error instanceof Error && error.message.includes(MISSING_NEXT_CONTEXT))) {
-      console.error('Failed to revalidate cache', { tags, paths }, error)
-
-      return false
-    }
-  }
+  // try {
+  //   revalidateLocally(options)
+  //
+  //   return true
+  // } catch (error) {
+  //   if (!(error instanceof Error && error.message.includes(MISSING_NEXT_CONTEXT))) {
+  //     console.error('Failed to revalidate cache', { tags, paths }, error)
+  //
+  //     return false
+  //   }
+  // }
 
   try {
     await revalidateRemotely(options)
