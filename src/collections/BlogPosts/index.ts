@@ -102,9 +102,7 @@ export const BlogPosts: CollectionConfig<CollectionSlug['BlogPosts']> = {
 
     /* -------------- Sidebar Content -------------- */
 
-    SlugField({
-      fieldToUse: 'title',
-    }),
+    SlugField(),
     {
       name: 'topics',
       type: 'relationship',

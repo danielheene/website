@@ -38,6 +38,7 @@ const linkTypeRow = ({ withIcons }: { withIcons: boolean }): Field => ({
       name: 'linkType',
       type: 'select',
       defaultValue: 'internal',
+      interfaceName: 'LinkType',
       label: 'Links to',
       options: [
         {

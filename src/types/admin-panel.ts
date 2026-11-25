@@ -162,6 +162,12 @@ export const AdminPanelNavigation: AdminNavigationGroup[] = [
         icon: 'material-symbols:settings',
       },
       {
+        type: AdminNavigationType.Collection,
+        slug: CollectionSlug.NavMenus,
+        label: 'Navigation',
+        icon: 'material-symbols:menu',
+      },
+      {
         type: AdminNavigationType.Global,
         slug: GlobalSlug.GlobalUserSettings,
         label: 'Global User',

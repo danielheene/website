@@ -81,9 +81,7 @@ export const ResumeSkillTags: CollectionConfig<CollectionSlug['ResumeSkillTags']
       ],
     },
 
-    SlugField({
-      fieldToUse: 'title',
-    }),
+    SlugField(),
 
     SkillTypeField({
       overrides: {

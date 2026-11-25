@@ -52,6 +52,7 @@ export const ProtectedField = ({
       },
       hooks: {
         beforeChange: [preserveProtected],
+        afterRead: [({ value }) => value ?? false],
       },
     },
     overrides,

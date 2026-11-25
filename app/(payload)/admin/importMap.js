@@ -34,7 +34,7 @@ import { default as default_7ec004ac4b8008ecdc0f3947d3557629 } from '@/fields/Me
 import { default as default_72b1e1394ea6e44d1092fa18980ba9fd } from '@/fields/Meta/MetaTitleField/FieldComponent'
 import { default as default_5cd5a0625b914484130ffe3d9b213fa8 } from '@/fields/Meta/MetaSerpProgressField/FieldComponent'
 import { default as default_a57516f3ad5847138e2e9cad77905a21 } from '@/fields/Meta/MetaDescriptionField/FieldComponent'
-import { default as default_12d303178d17fe8b227602206bf99ee0 } from '@/fields/SectionGroup/components/DescriptionComponent'
+import { default as default_e7649115b879b75545d73c65ba8d8a47 } from '@/components/AdminPanel/FieldDescriptionMultiline'
 import { SeedActions as SeedActions_51b46a0db5b98e49ecd919f9ce43dfec } from '@/components/AdminPanel/SeedActions'
 import { DocumentTasksMenu as DocumentTasksMenu_23f14744c123f90336499c36cea957c7 } from '@/components/AdminPanel/DocumentTasksMenu'
 import { default as default_739727f92d93200cec032c1e61a6cb15 } from '@/fields/Toggle/components/FieldComponent'
@@ -111,7 +111,7 @@ export const importMap = {
   "@/fields/Meta/MetaTitleField/FieldComponent#default": default_72b1e1394ea6e44d1092fa18980ba9fd,
   "@/fields/Meta/MetaSerpProgressField/FieldComponent#default": default_5cd5a0625b914484130ffe3d9b213fa8,
   "@/fields/Meta/MetaDescriptionField/FieldComponent#default": default_a57516f3ad5847138e2e9cad77905a21,
-  "@/fields/SectionGroup/components/DescriptionComponent#default": default_12d303178d17fe8b227602206bf99ee0,
+  "@/components/AdminPanel/FieldDescriptionMultiline#default": default_e7649115b879b75545d73c65ba8d8a47,
   "@/components/AdminPanel/SeedActions#SeedActions": SeedActions_51b46a0db5b98e49ecd919f9ce43dfec,
   "@/components/AdminPanel/DocumentTasksMenu#DocumentTasksMenu": DocumentTasksMenu_23f14744c123f90336499c36cea957c7,
   "@/fields/Toggle/components/FieldComponent#default": default_739727f92d93200cec032c1e61a6cb15,

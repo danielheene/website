@@ -140,7 +140,6 @@ export const BlogTopics: CollectionConfig<CollectionSlug['BlogTopics']> = {
 
     /* -------------- Sidebar Content -------------- */
     SlugField({
-      fieldToUse: 'title',
       overrides: {
         validate: (value: string | null | undefined) => {
           // this segment belongs to /blog/post/<slug>; a topic using it

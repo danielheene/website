@@ -21,6 +21,11 @@ export type GeneratorFlag =
   | 'seeded-dummy';
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LinkType".
+ */
+export type LinkType = 'internal' | 'custom';
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "PageLayout".
  */
 export type PageLayout = 'richText' | 'sections';
@@ -36,22 +41,11 @@ export type LinkGroupData =
   | null;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "SkillType".
- */
-export type SkillType =
-  | 'programmingLanguages'
-  | 'frameworksAndLibraries'
-  | 'toolingAndPlatforms'
-  | 'testingAndQuality'
-  | 'architectureAndPatterns'
-  | 'methodologiesAndWorkingPractices';
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "NavEntries".
  */
 export type NavEntries =
   | {
-      linkType: 'internal' | 'custom';
+      linkType: LinkType;
       newTab?: boolean | null;
       iconOnly?: boolean | null;
       doc?:
@@ -74,6 +68,17 @@ export type NavEntries =
       id?: string | null;
     }[]
   | null;
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SkillType".
+ */
+export type SkillType =
+  | 'programmingLanguages'
+  | 'frameworksAndLibraries'
+  | 'toolingAndPlatforms'
+  | 'testingAndQuality'
+  | 'architectureAndPatterns'
+  | 'methodologiesAndWorkingPractices';
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LanguageCode".
@@ -455,7 +460,7 @@ export interface MediaImage {
  * via the `definition` "LinkFieldData".
  */
 export interface LinkFieldData {
-  linkType: 'internal' | 'custom';
+  linkType: LinkType;
   newTab?: boolean | null;
   iconOnly?: boolean | null;
   doc?:
@@ -534,7 +539,7 @@ export interface Page {
       [k: string]: unknown;
     } | null;
   };
-  content?: {
+  richText?: {
     root: {
       type: string;
       children: {
@@ -569,8 +574,10 @@ export interface Page {
     | null;
   links?: LinkGroupData;
   /**
-   * This field group contains meta information for SEO purposes.
-   * It includes fields for title, description, and SERP optimization.
+   *
+   *       This field group contains meta information for SEO purposes.
+   *       It includes fields for title, description, and SERP optimization.
+   *
    */
   meta?: {
     title?: string | null;
@@ -1006,8 +1013,10 @@ export interface BlogPostData {
   } | null;
   links?: LinkGroupData;
   /**
-   * This field group contains meta information for SEO purposes.
-   * It includes fields for title, description, and SERP optimization.
+   *
+   *       This field group contains meta information for SEO purposes.
+   *       It includes fields for title, description, and SERP optimization.
+   *
    */
   meta?: {
     title?: string | null;
@@ -1082,8 +1091,10 @@ export interface Topic {
     totalDocs?: number;
   };
   /**
-   * This field group contains meta information for SEO purposes.
-   * It includes fields for title, description, and SERP optimization.
+   *
+   *       This field group contains meta information for SEO purposes.
+   *       It includes fields for title, description, and SERP optimization.
+   *
    */
   meta?: {
     title?: string | null;
@@ -2038,7 +2049,7 @@ export interface PagesSelect<T extends boolean = true> {
         contentType?: T;
         content?: T;
       };
-  content?: T;
+  richText?: T;
   sections?: T | {};
   links?: T | LinkGroupDataSelect<T>;
   meta?:
@@ -2578,13 +2589,17 @@ export interface HeaderSettings {
 export interface PDFGeneratorSettings {
   id: string;
   /**
-   * The document name template for the documents collection.
-   * The document contains all meta data, file references and the data which was used to generate the PDFs.
+   *
+   *             The document name template for the documents collection.
+   *             The document contains all meta data, file references and the data which was used to generate the PDFs.
+   *
    */
   documentTitleTemplate: string;
   /**
-   * The filename template for the generated PDF which must satisfy both locales and result in two different filenames.
-   * To get an full overview of all available variables or filter functions use the info icon.
+   *
+   *             The filename template for the generated PDF which must satisfy both locales and result in two different filenames.
+   *             To get an full overview of all available variables or filter functions use the info icon.
+   *
    */
   filenameTemplate: string;
   generateThrottle?: number | null;
@@ -2629,8 +2644,10 @@ export interface SkillEntrySortable {
 export interface GlobalUserSettings {
   id: string;
   /**
-   * Upload your profile picture here.
-   * You can choose between a regular and a duotone version.
+   *
+   *                 Upload your profile picture here.
+   *                 You can choose between a regular and a duotone version.
+   *
    */
   portrait?: {
     regular?: {
@@ -2665,8 +2682,10 @@ export interface GlobalUserSettings {
   phoneNumber?: PhoneNumberData;
   email?: string | null;
   /**
-   * This section describes your address information.
-   * Those informations are also used on the legal-notice page.
+   *
+   *                 This section describes your address information.
+   *                 Those informations are also used on the legal-notice page.
+   *
    */
   address?: {
     en?: AddressData;
@@ -2687,8 +2706,10 @@ export interface GlobalUserSettings {
       }[]
     | null;
   /**
-   * This section describes the organization you work for.
-   * It can be used to generate structured data about your employment.
+   *
+   *                  This section describes the organization you work for.
+   *                  It can be used to generate structured data about your employment.
+   *
    */
   worksFor?: {
     name?: string | null;
