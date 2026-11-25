@@ -1,43 +1,53 @@
+import { Suspense } from 'react'
+
 import { cn } from 'tailwind-variants'
 
+import { FOOTER_META_NAV_SLUG } from '@/collections/NavMenus/constants'
 import { CMSLink } from '@/components/Link'
-import type { NavEntry } from '@/fields/Link/lib/resolveLinkTarget'
-import { fetchSiteSettingsCached } from '@/lib/fetchers'
-
-const ITEM_CLASS = 'not-first:before:mr-2 not-first:before:font-bold not-first:before:content-["•"]'
-
-const LINK_CLASS =
-  'inline-flex min-h-8 items-center text-current/75 no-underline hover:text-current md:min-h-6'
+import { fetchNavMenusBySlugPattern } from '@/lib/fetchers/fetchNavMenusBySlugPattern'
 
 interface FooterLegalLinksProps {
-  entries?: NavEntry[] | null
   className?: string
 }
 
-export const FooterLegalLinks = async ({
-  entries: entriesProp,
-  className,
-}: FooterLegalLinksProps) => {
-  const settings = entriesProp !== undefined ? null : await fetchSiteSettingsCached()
-  const entries = entriesProp ?? settings?.footer?.legalPages?.entries ?? []
+export const FooterLegalLinks = (props: FooterLegalLinksProps) => (
+  <Suspense>
+    <FooterLegalLinksRenderer {...props} />
+  </Suspense>
+)
+
+export const FooterLegalLinksRenderer = async ({ className }: FooterLegalLinksProps) => {
+  const [menu] = (await fetchNavMenusBySlugPattern({ slugPattern: FOOTER_META_NAV_SLUG })) ?? []
+  const entries = menu?.entries ?? []
+
+  if (!entries.length) return null
 
   return (
     <nav
+      aria-label={menu.title}
       className={cn([
-        'order-1 flex flex-col gap-2 md:order-2 md:flex-row',
-        'font-mono text-sm font-medium tracking-tight text-muted-foreground',
+        'order-1 flex flex-col justify-center gap-x-4 md:order-2 md:flex-row md:flex-nowrap md:gap-x-2',
+        'font-mono text-xs font-medium tracking-tight text-muted-foreground md:text-sm',
         className,
       ])}
     >
-      {entries?.map(({ id, ...link }) => (
-        <div key={id} className={ITEM_CLASS}>
-          <CMSLink {...link} className={LINK_CLASS} />
+      {entries.map(({ id, ...link }) => (
+        <div
+          key={id}
+          className={cn([
+            'before:mr-2 before:font-bold md:not-first:before:content-["•"]',
+            'whitespace-nowrap',
+          ])}
+        >
+          <CMSLink
+            {...link}
+            className={cn([
+              'mx-auto block min-h-8 md:mx-0 md:min-h-6',
+              'items-center text-current/75 no-underline hover:text-current',
+            ])}
+          />
         </div>
       ))}
-      {/* the site's summary for language models, served by `app/llms.txt/route.ts` */}
-      <div className={ITEM_CLASS}>
-        <CMSLink linkType="custom" url="/llms.txt" text="llms.txt" className={LINK_CLASS} />
-      </div>
     </nav>
   )
 }

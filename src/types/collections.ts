@@ -10,7 +10,6 @@ export const CollectionSlug = {
   Pages: 'pages',
   BlogPosts: 'posts',
   BlogTopics: 'topics',
-  Users: 'users',
 
   /* Media Upload Collections */
   MediaImages: 'images',
@@ -25,6 +24,10 @@ export const CollectionSlug = {
   ResumeProjects: 'resume-projects',
   ResumeSkills: 'resume-skills',
   ResumeSkillTags: 'resume-skill-tags',
+
+  /* Settings */
+  Users: 'users',
+  NavMenus: 'nav-menus',
 
   /* Bookkeeping */
   DocumentReferences: 'document-references',

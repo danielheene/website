@@ -150,6 +150,7 @@ export interface Config {
     topics: Topic;
     pages: Page;
     users: User;
+    'nav-menus': NavMenu;
     images: MediaImage;
     videos: MediaVideo;
     files: MediaFile;
@@ -181,6 +182,7 @@ export interface Config {
     topics: TopicsSelect<false> | TopicsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'nav-menus': NavMenusSelect<false> | NavMenusSelect<true>;
     images: ImagesSelect<false> | ImagesSelect<true>;
     videos: VideosSelect<false> | VideosSelect<true>;
     files: FilesSelect<false> | FilesSelect<true>;
@@ -1171,6 +1173,28 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "nav-menus".
+ */
+export interface NavMenu {
+  id: string;
+  protected: boolean;
+  slug: string;
+  /**
+   * This field servers as description for the admin panel and won't be visible in the frontend.
+   */
+  description?: string | null;
+  /**
+   * This value will either get rendered as heading or aria label
+   */
+  title: string;
+  entries?: NavEntries;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "files".
  */
 export interface MediaFile {
@@ -1812,6 +1836,10 @@ export interface PayloadLockedDocument {
         value: string | User;
       } | null)
     | ({
+        relationTo: 'nav-menus';
+        value: string | NavMenu;
+      } | null)
+    | ({
         relationTo: 'images';
         value: string | MediaImage;
       } | null)
@@ -2050,6 +2078,36 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "nav-menus_select".
+ */
+export interface NavMenusSelect<T extends boolean = true> {
+  protected?: T;
+  slug?: T;
+  description?: T;
+  title?: T;
+  entries?: T | NavEntriesSelect<T>;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "NavEntries_select".
+ */
+export interface NavEntriesSelect<T extends boolean = true> {
+  linkType?: T;
+  newTab?: T;
+  iconOnly?: T;
+  doc?: T;
+  url?: T;
+  iconBefore?: T;
+  text?: T;
+  iconAfter?: T;
+  id?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2411,7 +2469,6 @@ export interface SiteSettings {
   id: string;
   general: GeneralSettings;
   header?: HeaderSettings;
-  footer?: FooterSettings;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2511,30 +2568,6 @@ export interface GeneralSettings {
  */
 export interface HeaderSettings {
   mainNavigation?: {
-    entries?: NavEntries;
-  };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FooterSettings".
- */
-export interface FooterSettings {
-  column1?: {
-    isActive?: boolean | null;
-    title?: string | null;
-    entries?: NavEntries;
-  };
-  column2?: {
-    isActive?: boolean | null;
-    title?: string | null;
-    entries?: NavEntries;
-  };
-  column3?: {
-    isActive?: boolean | null;
-    title?: string | null;
-    entries?: NavEntries;
-  };
-  legalPages?: {
     entries?: NavEntries;
   };
 }
@@ -2721,7 +2754,6 @@ export interface PayloadJobsStat {
 export interface SettingsSiteSelect<T extends boolean = true> {
   general?: T | GeneralSettingsSelect<T>;
   header?: T | HeaderSettingsSelect<T>;
-  footer?: T | FooterSettingsSelect<T>;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -2760,53 +2792,6 @@ export interface GeneralSettingsSelect<T extends boolean = true> {
  */
 export interface HeaderSettingsSelect<T extends boolean = true> {
   mainNavigation?:
-    | T
-    | {
-        entries?: T | NavEntriesSelect<T>;
-      };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "NavEntries_select".
- */
-export interface NavEntriesSelect<T extends boolean = true> {
-  linkType?: T;
-  newTab?: T;
-  iconOnly?: T;
-  doc?: T;
-  url?: T;
-  iconBefore?: T;
-  text?: T;
-  iconAfter?: T;
-  id?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FooterSettings_select".
- */
-export interface FooterSettingsSelect<T extends boolean = true> {
-  column1?:
-    | T
-    | {
-        isActive?: T;
-        title?: T;
-        entries?: T | NavEntriesSelect<T>;
-      };
-  column2?:
-    | T
-    | {
-        isActive?: T;
-        title?: T;
-        entries?: T | NavEntriesSelect<T>;
-      };
-  column3?:
-    | T
-    | {
-        isActive?: T;
-        title?: T;
-        entries?: T | NavEntriesSelect<T>;
-      };
-  legalPages?:
     | T
     | {
         entries?: T | NavEntriesSelect<T>;
@@ -3346,6 +3331,10 @@ export interface TaskSchedulePublish {
       | ({
           relationTo: 'pages';
           value: string | Page;
+        } | null)
+      | ({
+          relationTo: 'nav-menus';
+          value: string | NavMenu;
         } | null)
       | ({
           relationTo: 'resume-customers';

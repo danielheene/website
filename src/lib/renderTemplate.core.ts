@@ -62,7 +62,7 @@ const GLOBALS_CONTEXT_KEY = 'renderTemplateGlobals'
 /**
  * Guards against a real infinite recursion, not just a slow path:
  * `loadTemplateGlobals` calls `fetchSiteSettings`, which reads the
- * `SiteSettings` global — and `SiteSettings.footer` holds `LinkField`
+ * `SiteSettings` global — and `SiteSettings.header` holds `LinkField`
  * entries of its own. Reading those runs `renderLinkLabel`'s `afterRead`
  * hook on each one, which calls back into `renderTemplateCore` to resolve
  * `{title}`, which calls `loadTemplateGlobals` again to get the same

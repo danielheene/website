@@ -6,6 +6,7 @@ import { MediaAudios } from '@/collections/MediaAudios'
 import { MediaFiles } from '@/collections/MediaFiles'
 import { MediaImages } from '@/collections/MediaImages'
 import { MediaVideos } from '@/collections/MediaVideos'
+import { NavMenus } from '@/collections/NavMenus'
 import { Pages } from '@/collections/Pages'
 import { ResumeCustomers } from '@/collections/ResumeCustomers'
 import { ResumeDocuments } from '@/collections/ResumeDocuments'
@@ -20,6 +21,7 @@ export const COLLECTIONS = [
   BlogTopics,
   Pages,
   Users,
+  NavMenus,
 
   /* Media Upload Collections */
   MediaImages,

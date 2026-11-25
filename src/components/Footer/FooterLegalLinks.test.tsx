@@ -2,14 +2,12 @@
 import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { NavEntry } from '@/fields/Link/lib/resolveLinkTarget'
+import { FooterLegalLinksRenderer } from './FooterLegalLinks'
 
-import { FooterLegalLinks } from './FooterLegalLinks'
+const fetchNavMenusBySlugPatternMock = vi.fn()
 
-const fetchSiteSettingsCachedMock = vi.fn()
-
-vi.mock('@/lib/fetchers', () => ({
-  fetchSiteSettingsCached: () => fetchSiteSettingsCachedMock(),
+vi.mock('@/lib/fetchers/fetchNavMenusBySlugPattern', () => ({
+  fetchNavMenusBySlugPattern: (args: unknown) => fetchNavMenusBySlugPatternMock(args),
 }))
 
 describe('FooterLegalLinks', () => {
@@ -17,80 +15,32 @@ describe('FooterLegalLinks', () => {
     vi.clearAllMocks()
   })
 
-  it('renders entries passed directly via props without fetching settings', async () => {
-    const mockEntries: NavEntry[] = [
+  it('renders the entries of the footer meta menu', async () => {
+    fetchNavMenusBySlugPatternMock.mockResolvedValue([
       {
-        id: '1',
-        linkType: 'custom',
-        url: 'https://example.com/privacy',
-        text: 'Privacy Policy',
+        id: 'menu',
+        slug: 'footer-meta-nav',
+        title: 'Meta Navigation',
+        entries: [
+          { id: '1', linkType: 'custom', url: 'https://example.com/imprint', text: 'Imprint' },
+          { id: '2', linkType: 'custom', url: '/llms.txt', text: 'llms.txt' },
+        ],
       },
-      {
-        id: '2',
-        linkType: 'custom',
-        url: 'https://example.com/terms',
-        text: 'Terms of Service',
-      },
-    ]
+    ])
 
-    const element = await FooterLegalLinks({
-      entries: mockEntries,
-    })
+    render(await FooterLegalLinksRenderer({}))
 
-    render(element)
-
-    expect(fetchSiteSettingsCachedMock).not.toHaveBeenCalled()
-    expect(
-      screen.getByRole('link', {
-        name: 'Privacy Policy',
-      }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('link', {
-        name: 'Terms of Service',
-      }),
-    ).toBeInTheDocument()
+    expect(fetchNavMenusBySlugPatternMock).toHaveBeenCalledWith({ slugPattern: 'footer-meta-nav' })
+    expect(screen.getByRole('navigation', { name: 'Meta Navigation' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Imprint' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'llms.txt' })).toHaveAttribute('href', '/llms.txt')
   })
 
-  it('fetches settings and renders legal pages entries when entries prop is undefined', async () => {
-    fetchSiteSettingsCachedMock.mockResolvedValue({
-      footer: {
-        legalPages: {
-          entries: [
-            {
-              id: '3',
-              linkType: 'custom',
-              url: 'https://example.com/imprint',
-              text: 'Imprint',
-            },
-          ],
-        },
-      },
-    })
+  it('renders nothing when the menu is missing or empty', async () => {
+    fetchNavMenusBySlugPatternMock.mockResolvedValue(null)
+    expect(await FooterLegalLinksRenderer({})).toBeNull()
 
-    const element = await FooterLegalLinks({})
-    render(element)
-
-    expect(fetchSiteSettingsCachedMock).toHaveBeenCalledTimes(1)
-    expect(
-      screen.getByRole('link', {
-        name: 'Imprint',
-      }),
-    ).toBeInTheDocument()
-  })
-
-  it('renders only the llms.txt link if entries are null or empty', async () => {
-    const element = await FooterLegalLinks({
-      entries: null,
-    })
-
-    const { container } = render(element)
-
-    expect(fetchSiteSettingsCachedMock).not.toHaveBeenCalled()
-
-    const links = container.querySelectorAll('a')
-
-    expect(links).toHaveLength(1)
-    expect(links[0].getAttribute('href')).toBe('/llms.txt')
+    fetchNavMenusBySlugPatternMock.mockResolvedValue([{ id: 'menu', title: 'Meta', entries: [] }])
+    expect(await FooterLegalLinksRenderer({})).toBeNull()
   })
 })

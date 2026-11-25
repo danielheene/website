@@ -2,24 +2,30 @@ import { format, type UrlObject } from 'node:url'
 
 import type { BasePayload } from 'payload'
 
+import { FOOTER_META_NAV_SLUG } from '@/collections/NavMenus/constants'
 import { resolveLinkProps } from '@/fields/Link/lib/resolveLinkProps'
 import { reduceDataToBilingualLanguage } from '@/lib/i18n/reduceDataToBilingualLanguage'
+import { CollectionSlug } from '@/types/collections'
 import { GlobalSlug } from '@/types/globals'
 
 import type { EmailSite, EmailSocialLink } from './site'
 
 /**
- * The footer data from Site Settings (legal pages) and the Global User Settings (name, address,
+ * The footer data from the site footer's meta menu (legal pages) and the Global User Settings (name, address,
  * and the email, phone and Referenced Profiles links in the site footer's order). Takes the Payload instance rather than using
  * the cached fetchers: those import the Payload config, which the auth email hooks are part of.
  */
 export const getEmailSite = async (payload: BasePayload): Promise<EmailSite> => {
   const url = process.env.SERVER_URL
 
-  const [siteSettings, userSettings] = await Promise.all([
-    payload.findGlobal({
-      slug: GlobalSlug.SiteSettings,
+  const [metaMenus, userSettings] = await Promise.all([
+    payload.find({
+      collection: CollectionSlug.NavMenus,
       depth: 1,
+      limit: 1,
+      where: {
+        and: [{ slug: { equals: FOOTER_META_NAV_SLUG } }, { _status: { equals: 'published' } }],
+      },
     }),
     payload.findGlobal({
       slug: GlobalSlug.GlobalUserSettings,
@@ -27,14 +33,14 @@ export const getEmailSite = async (payload: BasePayload): Promise<EmailSite> => 
     }),
   ])
 
-  const { footer } = reduceDataToBilingualLanguage(siteSettings, 'en')
+  const metaMenu = reduceDataToBilingualLanguage(metaMenus.docs[0], 'en')
 
   const { name, address, email, phoneNumber, sameAs } = reduceDataToBilingualLanguage(
     userSettings,
     'en',
   )
 
-  const legalLinks = (footer?.legalPages?.entries ?? []).flatMap((entry) => {
+  const legalLinks = (metaMenu?.entries ?? []).flatMap((entry) => {
     const href = resolveLinkProps(entry)?.href
 
     return href

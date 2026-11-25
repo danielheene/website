@@ -159,6 +159,11 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   per-document tag would miss the documents that show the changed one. Media collections
   (`revalidateMediaUsageHooks`) clear the content tags too, topics clear `posts` and
   `featuredTopics`, and the references plugin clears `document-references` after syncing.
+- **Navigation menus** (`NavMenus`, `src/collections/NavMenus/`): link lists found by slug. The
+  footer renders the `footer-column-*` menus as columns (ordered by slug) and `footer-meta-nav` as
+  its legal links, which the emails list too (`constants.ts`). Each footer part loads its own data
+  behind its own Suspense boundary; menus cache under the `nav-menus` tag, cleared by their own
+  hooks and by page changes (entries link pages by their populated slug).
 - **Page layouts**: a page is either `richText` (a `content` rich-text field, rendered like a blog
   post by `ArticleLayout`: content column + sidebar with table of contents and `links`) or
   `sections` (the `sections` blocks, rendered by `RenderBlocks`). Resume blocks are offered only
