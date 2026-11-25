@@ -27,7 +27,7 @@ describe('applyPageFixtures', () => {
           { blockType: 'ResumeDownloadsBlock', title: 'Downloads', caption: null },
         ],
       },
-      'legal-notice': { content: { root: { children: [{ type: 'paragraph' }] } } },
+      'legal-notice': { richText: { root: { children: [{ type: 'paragraph' }] } } },
     })
 
     const results = await applyPageFixtures({ payload })
@@ -44,7 +44,7 @@ describe('applyPageFixtures', () => {
   it('creates every résumé section and the legal blocks on empty pages', async () => {
     const { payload, update } = createPayload({
       resume: { sections: [] },
-      'legal-notice': { content: null },
+      'legal-notice': { richText: null },
     })
 
     const results = await applyPageFixtures({ payload })
@@ -52,7 +52,7 @@ describe('applyPageFixtures', () => {
     expect(results.map(({ slug }) => slug)).toEqual(['resume', 'legal-notice'])
     expect(update.mock.calls[0][0].data.sections).toHaveLength(6)
 
-    const blockTypes = update.mock.calls[1][0].data.content.root.children
+    const blockTypes = update.mock.calls[1][0].data.richText.root.children
       .filter((node: { type: string }) => node.type === 'block')
       .map((node: { fields: { blockType: string } }) => node.fields.blockType)
 
@@ -64,7 +64,7 @@ describe('applyPageFixtures', () => {
 
     const { payload, update } = createPayload({
       resume: { sections: [{ blockType: 'ResumeContactBlock', caption }] },
-      'legal-notice': { content: caption },
+      'legal-notice': { richText: caption },
     })
 
     expect(await applyPageFixtures({ payload })).toEqual([])

@@ -25,7 +25,7 @@ export const revalidatePage: CollectionAfterChangeHook<Page> = async ({
 
   payload.logger.info(`Revalidating pages: ${paths.join(', ') || '(tag only)'}`)
 
-  await revalidateCache({
+  void revalidateCache({
     // the sitemap caches page queries under this tag; menus link pages by their populated slug
     tags: [CollectionSlug.Pages, CollectionSlug.NavMenus],
     paths,

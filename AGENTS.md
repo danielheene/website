@@ -164,7 +164,7 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   its legal links, which the emails list too (`constants.ts`). Each footer part loads its own data
   behind its own Suspense boundary; menus cache under the `nav-menus` tag, cleared by their own
   hooks and by page changes (entries link pages by their populated slug).
-- **Page layouts**: a page is either `richText` (a `content` rich-text field, rendered like a blog
+- **Page layouts**: a page is either `richText` (the `richText` field, rendered like a blog
   post by `ArticleLayout`: content column + sidebar with table of contents and `links`) or
   `sections` (the `sections` blocks, rendered by `RenderBlocks`). Resume blocks are offered only
   on the `resume` page, which alone gets the section navigation (`src/collections/Pages/constants.ts`).
@@ -241,7 +241,7 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   still waiting under that key. The list view's menu and `bun run regenerate` go through the
   `regenerate` task, which queues one job per document. A new derived field becomes a step or a
   task in `DOCUMENT_TASK_DEFINITIONS`.
-- **Migrations and fixtures**: `src/migrations/` holds one baseline (the protected pages, their
+- **Migrations and fixtures**: `src/migrations/` starts with a baseline (the protected pages, their
   navigation and `applyPageFixtures`, `src/lib/seed/fixtures.ts`). Add a migration only to reshape
   data that already exists; content a fresh database needs to render goes into the fixtures, which
   fill empty fields only (`bun run seed:fixtures`).

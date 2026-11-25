@@ -159,20 +159,20 @@ export const applyPageFixtures = async (args: FixtureArgs): Promise<FixtureResul
 
   const legalNotice = await findPage(args, 'legal-notice')
 
-  if (legalNotice && !legalNotice.content?.root?.children?.length) {
+  if (legalNotice && !legalNotice.richText?.root?.children?.length) {
     await payload.update({
       collection: CollectionSlug.Pages,
       id: legalNotice.id,
       context,
       data: {
-        content: asPageField<Page['content']>(LEGAL_NOTICE_CONTENT),
+        richText: asPageField<Page['richText']>(LEGAL_NOTICE_CONTENT),
         _status: 'published',
       },
       draft: false,
       req,
     })
 
-    results.push({ slug: 'legal-notice', changed: ['content'] })
+    results.push({ slug: 'legal-notice', changed: ['richText'] })
   }
 
   return results

@@ -87,8 +87,8 @@ generated from published content by `app/llms.txt/route.ts`.
   `payload.config.ts`; client parts call server actions from `src/lib/actions/`).
 - [src/emails/](src/emails): React Email templates (contact form notifications).
 - [src/pdf/](src/pdf): PDF generation for the resume export.
-- [src/migrations/](src/migrations): One baseline migration (protected pages, navigation and the
-  page fixtures from `src/lib/seed/fixtures.ts`).
+- [src/migrations/](src/migrations): A baseline migration (protected pages, navigation and the
+  page fixtures from `src/lib/seed/fixtures.ts`), then migrations that reshape existing data.
 - [scripts/](scripts): Dev runner, worker entrypoint, env loader, seeders, image assembly.
 - [e2e/](e2e): Playwright E2E specs — structural smoke tests, not content assertions.
 

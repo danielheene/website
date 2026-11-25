@@ -2,6 +2,7 @@ import type { AccessArgs, CollectionConfig, FilterOptionsProps } from 'payload'
 
 import { PAGE_BLOCK_SLUGS } from '@/blocks'
 import { revalidatePage } from '@/collections/Pages/hooks/revalidatePage'
+import { sanitizePageDataByLayout } from '@/collections/Pages/hooks/sanitizeDataByLayout'
 import {
   hideVersionsTabForSingleVersion,
   SINGLE_VERSION_DRAFTS,
@@ -108,11 +109,10 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
     ProtectedField(),
 
     SlugField({
-      fieldToUse: 'title',
       overrides: {
         access: {
           update: ({ doc }) => {
-            return !doc?.protected
+            return !(doc?.protected && doc?.slug)
           },
         },
       },
@@ -201,10 +201,10 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
         {
           label: 'Content',
           fields: [
-            // Same name and editor as BlogPosts' `content`, so both render through
-            // the shared article layout.
+            // Named after the layout that shows it (`richText`, as `sections` is); same editor as
+            // BlogPosts' `content`, so both render through the shared article layout.
             RichTextField({
-              name: 'content',
+              name: 'richText',
               editorVariant: 'post',
               modifyBlocks: (blocks) => [
                 ...blocks,
@@ -253,6 +253,7 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
     GeneratorFlagsField(),
   ],
   hooks: {
+    beforeValidate: [sanitizePageDataByLayout],
     afterChange: [
       revalidatePage,
       enqueueGenerateMeta(CollectionSlug.Pages),

@@ -1,4 +1,4 @@
-import { Suspense } from 'react'
+import { Suspense, Fragment } from 'react'
 import type { Metadata } from 'next'
 import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
@@ -12,8 +12,8 @@ import { RESUME_PAGE_SLUG } from '@/collections/Pages/constants'
 import { ArticleLayout } from '@/components/ArticleLayout'
 import { Headline } from '@/components/Headline'
 import { HeroMedia } from '@/components/HeroMedia'
-import { PageContainer } from '@/components/PageContainer'
 import { PageFallback } from '@/components/PageFallback'
+import { ResumeSectionsNav } from '@/components/ResumeSectionsNav'
 import { RichText } from '@/components/RichText'
 import { extractHeadings } from '@/lib/extractHeadings'
 import {
@@ -77,14 +77,14 @@ async function Page({ params }: PageProps<'/[slug]'>) {
 
   if (!page) notFound()
 
-  const { title, layout, hero, content, sections, links } = page
+  const { title, layout, hero, richText, sections, links } = page
   // SAFETY: the fetcher reduces localized fields to one language, which only
   // changes the static type; the stored link group has the LinkGroupData shape.
   const linkGroup = links as LinkGroupData
 
   // Only the resume page gets the section navigation. Same extraction
   // `RenderBlocks` runs, so these ids match the rendered anchors.
-  const navigationSections =
+  const resumeNavSections =
     layout === PAGE_LAYOUT.SECTIONS && slug === RESUME_PAGE_SLUG
       ? extractHeadings(sections ?? []).filter(({ kind }) => kind === 'section')
       : []
@@ -107,7 +107,7 @@ async function Page({ params }: PageProps<'/[slug]'>) {
     : [[], [], []]
 
   return (
-    <PageContainer layout={layout} sections={navigationSections}>
+    <Fragment>
       <JsonLd
         nodes={[
           ...pageGraph({
@@ -138,32 +138,26 @@ async function Page({ params }: PageProps<'/[slug]'>) {
         slides={hero?.slides}
       >
         {useCustomHeroContent ? (
-          <div className="py-20">
-            <div className="container">
-              {/* RichText is a Client Component that calls randomUUID(), which
-                  Cache Components requires to sit behind a Suspense boundary. */}
-              <Suspense fallback={<div className="h-24 animate-pulse rounded-lg bg-muted" />}>
-                <RichText
-                  data={hero.content}
-                  enableGutter={false}
-                  enableProse={false}
-                  highlightedCode={highlightedHeroCode}
-                  className="textshadow-lg font-mono text-4xl leading-tight text-balance shadow-primary/75 [&_h1]:text-4xl [&_h2]:text-3xl [&_h3]:text-2xl [&_p]:text-4xl"
-                />
-              </Suspense>
-            </div>
+          <div className="container py-20">
+            <Suspense fallback={<div className="h-24 animate-pulse rounded-lg bg-muted" />}>
+              <RichText
+                data={hero.content}
+                enableGutter={false}
+                enableProse={false}
+                highlightedCode={highlightedHeroCode}
+                className="textshadow-lg font-mono text-4xl leading-tight text-balance shadow-primary/75 [&_h1]:text-4xl [&_h2]:text-3xl [&_h3]:text-2xl [&_p]:text-4xl"
+              />
+            </Suspense>
           </div>
         ) : (
           title && (
-            <div className="py-20">
-              <div className="container">
-                <Headline
-                  variant="page-title"
-                  className="textshadow-lg text-center text-balance shadow-primary/75"
-                >
-                  {title}
-                </Headline>
-              </div>
+            <div className="container py-20">
+              <Headline
+                variant="page-title"
+                className="textshadow-lg text-center text-balance shadow-primary/75"
+              >
+                {title}
+              </Headline>
             </div>
           )
         )}
@@ -171,11 +165,12 @@ async function Page({ params }: PageProps<'/[slug]'>) {
       {layout === PAGE_LAYOUT.SECTIONS ? (
         <RenderBlocks blocks={sections} />
       ) : (
-        <ArticleLayout content={content} links={linkGroup} />
+        <ArticleLayout content={richText} links={linkGroup} />
       )}
 
       {/*{draft && <LivePreviewListener />}*/}
-    </PageContainer>
+      {resumeNavSections && <ResumeSectionsNav sections={resumeNavSections} />}
+    </Fragment>
   )
 }
 

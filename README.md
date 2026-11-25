@@ -300,7 +300,7 @@ The source of truth is declared as a Zod schema in `src/types/environment.ts`. I
 │   ├── jobs-queue/               # Payload job tasks, workflows, their handlers, and health checks
 │   ├── lib/                      # Utilities, grouped by domain: access/, hooks/, payloadHooks/, actions/,
 │   │                             #   fetchers/, sse/, seed/, redirects/, references/, anthropic/, etc.
-│   ├── migrations/               # One baseline migration: the protected pages, navigation and fixtures
+│   ├── migrations/               # Baseline (protected pages, navigation, fixtures), then data reshapes
 │   ├── pdf/                      # PDF resume generator components (@react-pdf/renderer)
 │   ├── plugins/                  # Custom Payload plugins (redirects, references)
 │   ├── styles/                   # CSS and Tailwind 4 stylesheets
