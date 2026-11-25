@@ -4,7 +4,6 @@ import createHyphenator, { type HyphenationFunctionSync, type PatternsDefinition
 import dePattern from 'hyphen/patterns/de-1996'
 import enPattern from 'hyphen/patterns/en-us'
 
-import type { BilingualLanguage } from '@/lib/i18n'
 import { isProductionHost } from '@/lib/isProductionHost'
 import { BulletPoint } from '@/pdf/components/BulletPoint'
 import { Footer } from '@/pdf/components/Footer'
@@ -16,6 +15,7 @@ import { WorkExperience } from '@/pdf/components/WorkExperience'
 import { sizes, textStyles } from '@/pdf/constants'
 import { lexicalToJSX } from '@/pdf/lib/lexicalToJSX'
 import { DocumentHeader, DocumentSection, DocumentSectionType } from '@/pdf/types'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 
 const hyphenateEN = createHyphenator(enPattern as unknown as PatternsDefinition, {
   async: false,

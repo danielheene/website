@@ -1,6 +1,8 @@
 import type { FieldHook } from 'payload'
 
-export const createFallbackToSiblingBilingualLanguage = (locale: 'en' | 'de'): FieldHook => {
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
+
+export const createFallbackToSiblingBilingualLanguage = (locale: BilingualLanguage): FieldHook => {
   return async ({ siblingData, value }) => {
     const siblingHasValue =
       locale in siblingData &&

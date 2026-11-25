@@ -1,7 +1,7 @@
 import { ZodSafeParseResult } from 'zod'
 
 import { fetchGlobalUserSettings } from '@/lib/fetchers'
-import { type BilingualLanguage, translate } from '@/lib/i18n'
+import { translate } from '@/lib/i18n'
 import { buildDocumentHeader } from '@/pdf/lib/buildDocumentHeader'
 import { buildIntroductionSection } from '@/pdf/lib/buildIntroductionSection'
 import { buildLanguageSection } from '@/pdf/lib/buildLanguageSection'
@@ -9,6 +9,7 @@ import { buildSkillSections } from '@/pdf/lib/buildSkillSections'
 import { buildWorkExperienceSection } from '@/pdf/lib/buildWorkExperienceSection'
 import { documentSchema } from '@/pdf/schemas'
 import { DocumentData } from '@/pdf/types'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 
 interface GenerateResumeDocumentArgs {
   locale: BilingualLanguage

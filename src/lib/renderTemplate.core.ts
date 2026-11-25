@@ -24,8 +24,8 @@ import pupa from 'pupa'
 
 import { extractErrorMessage } from '@/lib/extractErrorMessage'
 import { fetchGlobalUserSettings, fetchSiteSettings } from '@/lib/fetchers'
-import { BilingualLanguage } from '@/lib/i18n'
 import { nanoid } from '@/lib/nanoid'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 
 export type RenderTemplateArgs = {
   template: string

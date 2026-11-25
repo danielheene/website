@@ -1,8 +1,6 @@
 import { deepMerge, TextField } from 'payload'
 
-import dedent from 'dedent'
-
-import { BilingualLanguage } from '@/lib/i18n'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 
 import {
   TemplateFieldAnnotation,
@@ -41,12 +39,9 @@ export const TemplateField = ({
       label,
       defaultValue,
       admin: {
-        description: dedent.withOptions({
-          alignValues: true,
-          escapeSpecialCharacters: true,
-        })(description),
+        description,
         components: {
-          Description: '@/fields/SectionGroup/components/DescriptionComponent',
+          Description: '@/components/AdminPanel/FieldDescriptionMultiline',
           Field: {
             path: '@/fields/Template/Components/FieldComponent',
             serverProps: {

@@ -10,8 +10,7 @@ import {
   generatePreferenceKey,
 } from '@/fields/Address/components/_shared'
 import { LanguageToggle } from '@/fields/Address/components/LanguageToggle'
-
-type BilingualLanguage = 'en' | 'de' | undefined
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 
 export const LabelComponent: GroupFieldLabelClientComponent = ({ field, path }) => {
   const fieldId = generateFieldId(path)

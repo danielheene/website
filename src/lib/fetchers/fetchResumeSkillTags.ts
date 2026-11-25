@@ -2,9 +2,10 @@ import { cacheLife, cacheTag } from 'next/cache'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
-import { BilingualLanguage, reduceDataToBilingualLanguage } from '@/lib/i18n'
+import { reduceDataToBilingualLanguage } from '@/lib/i18n'
 import { resolveRelations } from '@/lib/resolveRelation'
 import { revalidateCache } from '@/lib/revalidation/revalidateCache'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 import { CollectionSlug } from '@/types/collections'
 
 export const fetchResumeSkillTags = async (locale: BilingualLanguage = 'en') => {

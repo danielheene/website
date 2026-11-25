@@ -20,8 +20,8 @@ import { cn } from 'tailwind-variants'
 import { Button } from '@/components/Button'
 import { Icon } from '@/components/Icon'
 import { TemplateFieldAnnotation, TemplateFieldData } from '@/fields/Template/types'
-import { BilingualLanguage } from '@/lib/i18n'
 import { renderTemplate } from '@/lib/renderTemplate'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 
 type FieldComponentClientProps = TextFieldClientProps & {
   annotations?: TemplateFieldAnnotation[][]

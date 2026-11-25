@@ -2,11 +2,10 @@ import type { FieldHook } from 'payload'
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 
 import { isEmptyValue } from '@/lib/lexical/isEmptyValue'
-import type { BilingualLanguageValue } from '@/types/bilingualLanguage'
-import { BilingualLanguage } from '@/types/bilingualLanguage'
+import { BilingualLanguageMap, type BilingualLanguage } from '@/types/bilingualLanguage'
 import { QueueSlug, TaskSlug } from '@/types/jobs-queue'
 
-type BilingualValue = Partial<Record<BilingualLanguageValue, SerializedEditorState>>
+type BilingualValue = Partial<Record<BilingualLanguage, SerializedEditorState>>
 
 /** The hook doesn't care about the parent document's shape, only that
  * `FieldHook`'s `TData` constraint (`TypeWithID`) is satisfied. */
@@ -49,7 +48,7 @@ export const enqueueAutoTranslate: FieldHook<AnyDocWithID, BilingualValue> = asy
 
   if (!docId) return value
 
-  const shouldFill = (source: BilingualLanguageValue, target: BilingualLanguageValue): boolean =>
+  const shouldFill = (source: BilingualLanguage, target: BilingualLanguage): boolean =>
     !isEmptyValue(value?.[source]) &&
     isEmptyValue(value?.[target]) &&
     isEmptyValue(previousValue?.[target])
@@ -58,7 +57,7 @@ export const enqueueAutoTranslate: FieldHook<AnyDocWithID, BilingualValue> = asy
   // finds this job and subscribes to its SSE progress right after the save
   // that queues it). Not awaited for completion: this hook already has its own
   // `value` to return.
-  const enqueue = (source: BilingualLanguageValue, target: BilingualLanguageValue) =>
+  const enqueue = (source: BilingualLanguage, target: BilingualLanguage) =>
     req.payload.jobs.queue({
       task: TaskSlug.AutoTranslateBilingualField,
       queue: QueueSlug.HookHandler,
@@ -80,12 +79,12 @@ export const enqueueAutoTranslate: FieldHook<AnyDocWithID, BilingualValue> = asy
 
   const jobs: Promise<unknown>[] = []
 
-  if (shouldFill(BilingualLanguage.English, BilingualLanguage.German)) {
-    jobs.push(enqueue(BilingualLanguage.English, BilingualLanguage.German))
+  if (shouldFill(BilingualLanguageMap.English, BilingualLanguageMap.German)) {
+    jobs.push(enqueue(BilingualLanguageMap.English, BilingualLanguageMap.German))
   }
 
-  if (shouldFill(BilingualLanguage.German, BilingualLanguage.English)) {
-    jobs.push(enqueue(BilingualLanguage.German, BilingualLanguage.English))
+  if (shouldFill(BilingualLanguageMap.German, BilingualLanguageMap.English)) {
+    jobs.push(enqueue(BilingualLanguageMap.German, BilingualLanguageMap.English))
   }
 
   await Promise.all(jobs)

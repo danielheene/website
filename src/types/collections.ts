@@ -3,8 +3,9 @@ import type {
   CollectionSlug as RegisteredCollectionSlug,
 } from 'payload'
 
-import type { BilingualLanguage, ReducedToBilingualLanguage } from '@/lib/i18n'
+import type { ReducedToBilingualLanguage } from '@/lib/i18n'
 import { ResolvedRelations } from '@/lib/resolveRelation'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 
 export const CollectionSlug = {
   Pages: 'pages',

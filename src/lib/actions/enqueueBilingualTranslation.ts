@@ -5,15 +5,15 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 
-import type { BilingualLanguageValue } from '@/types/bilingualLanguage'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 import { QueueSlug, TaskSlug } from '@/types/jobs-queue'
 
 type Args = {
   collectionSlug: string
   docId?: string
   path: string
-  sourceLanguage: BilingualLanguageValue
-  targetLanguage: BilingualLanguageValue
+  sourceLanguage: BilingualLanguage
+  targetLanguage: BilingualLanguage
   sourceValue: SerializedEditorState
 }
 

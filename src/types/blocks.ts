@@ -2,8 +2,9 @@ import type { BlockSlug as RegisteredBlockSlug, TypedBlock } from 'payload'
 
 import type { PascalCase } from 'type-fest'
 
-import type { BilingualLanguage, ReducedToBilingualLanguage } from '@/lib/i18n'
+import type { ReducedToBilingualLanguage } from '@/lib/i18n'
 import { ResolvedRelations } from '@/lib/resolveRelation'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 import type { GlobalData, RegisteredGlobalSlug } from '@/types/globals'
 
 /**

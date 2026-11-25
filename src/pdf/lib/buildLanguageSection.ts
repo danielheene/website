@@ -1,9 +1,10 @@
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 
 import { fetchGlobalUserSettings } from '@/lib/fetchers'
-import { BilingualLanguage, translate } from '@/lib/i18n'
+import { translate } from '@/lib/i18n'
 import { IS_BOLD, paragraph, root, text } from '@/lib/seed/lexical'
 import { DocumentSectionType, LanguageSection } from '@/pdf/types'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 
 export const buildLanguageSection = async (locale: BilingualLanguage): Promise<LanguageSection> => {
   const { languages } = await fetchGlobalUserSettings(locale)
