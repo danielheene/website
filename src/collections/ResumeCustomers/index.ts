@@ -12,6 +12,7 @@ import { SVGUploadField } from '@/fields/SVGUpload'
 import { TitleField } from '@/fields/Title'
 import { authenticated } from '@/lib/access/authenticated'
 import { authenticatedOrPublished } from '@/lib/access/authenticatedOrPublished'
+import { revalidateResumeDataHooks } from '@/lib/payloadHooks/revalidateResumeData'
 import { sanitizeSvg } from '@/lib/sanitizeSvg'
 import { CollectionSlug } from '@/types/collections'
 
@@ -32,6 +33,10 @@ export const ResumeCustomers: CollectionConfig<CollectionSlug['ResumeCustomers']
     create: authenticated,
     delete: authenticated,
     readVersions: authenticated,
+  },
+  hooks: {
+    afterChange: [revalidateResumeDataHooks.afterChange],
+    afterDelete: [revalidateResumeDataHooks.afterDelete],
   },
   admin: {
     useAsTitle: 'title',

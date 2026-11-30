@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { revalidateCache } from '@/lib/revalidation/revalidateCache'
+import { MEDIA_USAGE_TAGS } from '@/lib/revalidation/tags'
 import { CollectionSlug } from '@/types/collections'
 
 import { revalidateMediaUsageHooks } from './revalidateMediaUsage'
@@ -13,12 +14,7 @@ vi.mock('@/lib/revalidation/revalidateCache', () => ({
 const call = (hook: unknown, context: Record<string, unknown> = {}) =>
   (hook as (args: object) => Promise<unknown>)({ doc: { id: 1 }, context })
 
-const EXPECTED_TAGS = [
-  CollectionSlug.MediaImages,
-  CollectionSlug.Pages,
-  CollectionSlug.BlogPosts,
-  CollectionSlug.BlogTopics,
-]
+const EXPECTED_TAGS = [CollectionSlug.MediaImages, ...MEDIA_USAGE_TAGS]
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -27,7 +23,7 @@ beforeEach(() => {
 describe('revalidateMediaUsageHooks', () => {
   const hooks = revalidateMediaUsageHooks(CollectionSlug.MediaImages)
 
-  it('clears the media tag and every content tag that embeds media on change and delete', async () => {
+  it('clears the media tag and every tag that embeds media on change and delete', async () => {
     await call(hooks.afterChange)
     await call(hooks.afterDelete)
 

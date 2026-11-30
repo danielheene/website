@@ -5,7 +5,7 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import { PageFallback } from '@/components/PageFallback'
-import { fetchPublishedTopicBySlug } from '@/lib/fetchers/fetchPublishedTopicBySlug'
+import { fetchTopicBySlug } from '@/lib/fetchers/fetchTopicBySlug'
 import { generateMeta } from '@/lib/generateMeta'
 import { ogImageMetadata } from '@/lib/og/ogImageMetadata'
 import { placeholderParams } from '@/lib/placeholderParams'
@@ -60,7 +60,7 @@ async function Page({ params, searchParams }: PageProps<'/blog/[slug]'>) {
   // `/blog/post/...` is handled by its own route, `/blog/page/...` by the proxy
   if (RESERVED_TOPIC_SLUGS.includes(slug)) notFound()
 
-  const topic = await fetchPublishedTopicBySlug(slug)
+  const topic = await fetchTopicBySlug(slug)
 
   if (!topic) notFound()
 
@@ -93,7 +93,7 @@ export async function generateMetadata({ params }: PageProps<'/blog/[slug]'>): P
     }
   }
 
-  const topic = await fetchPublishedTopicBySlug(slug)
+  const topic = await fetchTopicBySlug(slug)
 
   return generateMeta({
     doc: topic,

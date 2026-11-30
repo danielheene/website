@@ -1,3 +1,5 @@
+'use client'
+
 import type { JSX, FunctionComponent } from 'react'
 import Link from 'next/link'
 
