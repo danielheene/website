@@ -77,6 +77,7 @@ export const UI_ICON = {
   'mouse-cursor': 'material-symbols:highlight-mouse-cursor',
   undo: 'material-symbols:undo',
   close: 'material-symbols:close',
+  menu: 'material-symbols:menu',
   plus: 'material-symbols:add',
   minus: 'material-symbols:remove',
   image: 'material-symbols:image-outline-sharp',

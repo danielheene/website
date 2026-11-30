@@ -5,7 +5,7 @@ import { cn } from 'tailwind-variants'
 import { Logo } from '@/components/Logo'
 import { ServiceStatus } from '@/components/ServiceStatus'
 
-import { FooterLegalLinks } from './FooterLegalLinks'
+import { FooterMetaNavigation } from './FooterMetaNavigation'
 import { FooterNavGroups } from './FooterNavGroups'
 import { FooterSocialLinks } from './FooterSocialLinks'
 import { FooterThemeSwitch } from './FooterThemeSwitch'
@@ -27,18 +27,14 @@ export const Footer = () => {
           </Link>
           <FooterThemeSwitch />
         </div>
-        <div className="relative mt-12 grid grid-cols-12 gap-x-4 gap-y-12 md:mt-16 lg:gap-x-6 xl:gap-x-8">
-          <div className="col-span-12 flex flex-col gap-8 2xl:col-span-6">
-            <FooterSocialLinks />
-          </div>
-          <div className="col-span-12 flex flex-col gap-8 2xl:col-span-6">
-            <FooterNavGroups className="w-full" />
-          </div>
+        <div className="mt-12 flex flex-col items-center gap-6 md:flex-row md:gap-8 lg:gap-10">
+          <FooterSocialLinks />
+          <FooterNavGroups />
         </div>
 
         <div className="mt-12 flex flex-col items-center gap-6 border-t py-8 md:mt-16 md:flex-row md:justify-between">
           <ServiceStatus className="md:mr-auto" />
-          <FooterLegalLinks className="md:ml-auto" />
+          <FooterMetaNavigation className="md:ml-auto" />
         </div>
       </section>
     </footer>

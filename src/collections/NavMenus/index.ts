@@ -27,12 +27,6 @@ export const NavMenus: CollectionConfig<CollectionSlug['NavMenus']> = {
   disableDuplicate: true,
   disableBulkDelete: true,
   disableBulkEdit: true,
-  indexes: [
-    {
-      fields: ['slug'],
-      unique: true,
-    },
-  ],
   admin: {
     group: AdminGroup.Settings,
     useAsTitle: 'title',

@@ -1,8 +1,9 @@
 import { Suspense } from 'react'
+import { draftMode } from 'next/headers'
 
 import { cn } from 'tailwind-variants'
 
-import { FOOTER_COLUMN_SLUG_PATTERN } from '@/collections/NavMenus/constants'
+import { FOOTER_NAVIGATION_COLUMN_SLUG_PATTERN } from '@/collections/NavMenus/constants'
 import { CMSLink } from '@/components/Link'
 import { fetchNavMenusBySlugPattern } from '@/lib/fetchers/fetchNavMenusBySlugPattern'
 
@@ -17,33 +18,44 @@ export const FooterNavGroups = (props: FooterNavGroupsProps) => (
 )
 
 export const FooterNavGroupsRenderer = async ({ className }: FooterNavGroupsProps) => {
-  const navGroups =
-    (await fetchNavMenusBySlugPattern({ slugPattern: FOOTER_COLUMN_SLUG_PATTERN })) ?? []
+  const { isEnabled: isDraftModeEnabled } = await draftMode()
 
-  if (!navGroups.length) return null
+  const navGroups = await fetchNavMenusBySlugPattern({
+    slugPattern: FOOTER_NAVIGATION_COLUMN_SLUG_PATTERN,
+    draft: isDraftModeEnabled,
+  })
+
+  if (!navGroups) return null
 
   return (
     <div
-      className={cn('grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-20', className)}
+      className={cn([
+        'flex w-fit flex-col md:ml-auto md:flex-row',
+        'gap-6 md:gap-8 lg:gap-10 xl:gap-12',
+        className,
+      ])}
     >
       {navGroups.map(({ id, title, entries }) => (
-        <div
-          key={id}
-          className="col-span-1 lg:nth-last-[1]:-col-end-1 lg:nth-last-[2]:-col-end-2 lg:nth-last-[3]:-col-end-3"
-        >
-          <h3 className="mb-(--footer-header-gap) h-(--footer-header-height) font-mono text-lg font-medium text-primary xl:text-2xl">
+        <div key={id} className="flex flex-col items-center md:items-start">
+          <h3
+            className={cn([
+              'mb-3 font-mono text-lg font-medium text-primary',
+              'md:mb-4 lg:mb-5 xl:text-2xl',
+            ])}
+          >
             {title}
           </h3>
-          <ul className="ml-1 text-sm">
-            {entries?.map(({ id, ...link }) => (
-              <li key={id} className="text-current/75 hover:text-current">
-                <CMSLink
-                  {...link}
-                  className="inline-flex min-h-8 items-center font-pp-frama text-sm leading-none font-medium tracking-wider no-underline md:min-h-6 xl:text-lg"
-                />
-              </li>
-            ))}
-          </ul>
+          {entries?.map(({ id, ...link }) => (
+            <CMSLink
+              key={id}
+              {...link}
+              className={cn([
+                'text-sm xl:text-lg',
+                'text-current/75 no-underline hover:text-current',
+                'font-pp-frama leading-snug font-medium tracking-wider',
+              ])}
+            />
+          ))}
         </div>
       ))}
     </div>

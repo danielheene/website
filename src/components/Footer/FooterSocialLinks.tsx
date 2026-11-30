@@ -49,10 +49,10 @@ export const FooterSocialLinksRenderer = async ({ className }: FooterSocialLinks
   ]
 
   return (
-    <div className={cn('flex flex-col items-center gap-3 md:items-start', className)}>
+    <div className={cn('flex w-fit flex-col items-center gap-3 md:items-start', className)}>
       <p className="font-mono">Drop me a message:</p>
       {/* left-aligned, the first icon's button padding would indent it past the caption */}
-      <nav className="flex flex-wrap items-center justify-center gap-1 md:ml-[-0.6875rem] md:justify-start">
+      <nav className="flex items-center justify-center gap-1 md:ml-[-0.6875rem] md:justify-start">
         {socialLinks.map(({ link, id }) => (
           <CMSLink
             key={id}

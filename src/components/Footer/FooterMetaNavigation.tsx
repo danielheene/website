@@ -1,23 +1,31 @@
 import { Suspense } from 'react'
+import { draftMode } from 'next/headers'
 
 import { cn } from 'tailwind-variants'
 
-import { FOOTER_META_NAV_SLUG } from '@/collections/NavMenus/constants'
+import { META_NAVIGATION_SLUG } from '@/collections/NavMenus/constants'
 import { CMSLink } from '@/components/Link'
 import { fetchNavMenusBySlugPattern } from '@/lib/fetchers/fetchNavMenusBySlugPattern'
 
-interface FooterLegalLinksProps {
+interface FooterMetaNavigationProps {
   className?: string
 }
 
-export const FooterLegalLinks = (props: FooterLegalLinksProps) => (
+export const FooterMetaNavigation = (props: FooterMetaNavigationProps) => (
   <Suspense>
-    <FooterLegalLinksRenderer {...props} />
+    <FooterMetaNavigationRenderer {...props} />
   </Suspense>
 )
 
-export const FooterLegalLinksRenderer = async ({ className }: FooterLegalLinksProps) => {
-  const [menu] = (await fetchNavMenusBySlugPattern({ slugPattern: FOOTER_META_NAV_SLUG })) ?? []
+export const FooterMetaNavigationRenderer = async ({ className }: FooterMetaNavigationProps) => {
+  const { isEnabled: isDraftModeEnabled } = await draftMode()
+
+  const [menu] =
+    (await fetchNavMenusBySlugPattern({
+      slugPattern: META_NAVIGATION_SLUG,
+      draft: isDraftModeEnabled,
+    })) ?? []
+
   const entries = menu?.entries ?? []
 
   if (!entries.length) return null
@@ -35,6 +43,7 @@ export const FooterLegalLinksRenderer = async ({ className }: FooterLegalLinksPr
         <div
           key={id}
           className={cn([
+            'inline-flex flex-nowrap',
             'before:mr-2 before:font-bold md:not-first:before:content-["•"]',
             'whitespace-nowrap',
           ])}

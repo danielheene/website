@@ -2,7 +2,7 @@ import { format, type UrlObject } from 'node:url'
 
 import type { BasePayload } from 'payload'
 
-import { FOOTER_META_NAV_SLUG } from '@/collections/NavMenus/constants'
+import { META_NAVIGATION_SLUG } from '@/collections/NavMenus/constants'
 import { resolveLinkProps } from '@/fields/Link/lib/resolveLinkProps'
 import { reduceDataToBilingualLanguage } from '@/lib/i18n/reduceDataToBilingualLanguage'
 import { CollectionSlug } from '@/types/collections'
@@ -24,7 +24,7 @@ export const getEmailSite = async (payload: BasePayload): Promise<EmailSite> => 
       depth: 1,
       limit: 1,
       where: {
-        and: [{ slug: { equals: FOOTER_META_NAV_SLUG } }, { _status: { equals: 'published' } }],
+        and: [{ slug: { equals: META_NAVIGATION_SLUG } }, { _status: { equals: 'published' } }],
       },
     }),
     payload.findGlobal({
