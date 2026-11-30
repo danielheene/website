@@ -166,15 +166,9 @@ async function ResumeDocument({ params }: PageProps<'/resume/[slug]'>) {
   })
 
   return (
-    <div>
+    <div className="bg-linear-to-b from-purple-500 via-indigo-500 to-background">
       <JsonLd nodes={structuredData} />
-      <section
-        className={cn([
-          'relative overflow-hidden',
-          'flex flex-col justify-center',
-          'bg-linear-to-b from-purple-500 via-indigo-500 to-background',
-        ])}
-      >
+      <section className={cn(['relative overflow-hidden', 'flex flex-col justify-center'])}>
         <div className="container flex flex-col py-24 sm:py-32 lg:flex-row lg:items-center lg:gap-16 lg:py-30 xl:gap-32 xl:py-40">
           <div className="flex flex-col gap-8 text-primary-foreground lg:w-1/2 lg:gap-10">
             <div>

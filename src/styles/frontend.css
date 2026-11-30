@@ -29,7 +29,11 @@
 
 @layer base {
   * {
-    @apply border-border corner-squircle outline-ring/50;
+    @apply border-border  outline-ring/50;
+  }
+
+  *:where([class*='rounded']):not(.rounded-full) {
+    @apply corner-squircle;
   }
 
   html,

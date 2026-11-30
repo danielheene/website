@@ -41,8 +41,8 @@ async function fetchDocumentBySlugRaw(
     config,
   })
 
+  // `id` is always returned, so the select type has no key for it
   const select: ResumeDocumentsSelect = {
-    id: true,
     title: true,
     createdAt: true,
     slug: true,
