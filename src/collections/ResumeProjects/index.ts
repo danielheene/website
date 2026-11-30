@@ -9,6 +9,7 @@ import { RichTextField } from '@/fields/RichText'
 import { authenticated } from '@/lib/access/authenticated'
 import { authenticatedOrPublished } from '@/lib/access/authenticatedOrPublished'
 import { generateResumeDocumentHook } from '@/lib/payloadHooks/collection'
+import { revalidateResumeDataHooks } from '@/lib/payloadHooks/revalidateResumeData'
 import { AdminGroup } from '@/types/admin-panel'
 import { CollectionSlug } from '@/types/collections'
 
@@ -29,6 +30,8 @@ export const ResumeProjects: CollectionConfig<CollectionSlug['ResumeProjects']> 
     unlock: authenticated,
   },
   hooks: {
+    afterChange: [revalidateResumeDataHooks.afterChange],
+    afterDelete: [revalidateResumeDataHooks.afterDelete],
     afterOperation: [generateResumeDocumentHook],
   },
   admin: {

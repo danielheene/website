@@ -2,6 +2,7 @@ import type { CollectionAfterChangeHook } from 'payload'
 
 import { generateContentPath } from '@/lib/generateContentPath'
 import { revalidateCache } from '@/lib/revalidation/revalidateCache'
+import { CONTENT_TAGS } from '@/lib/revalidation/tags'
 import { CollectionSlug } from '@/types/collections'
 import type { BlogPostData } from '@/types/payload'
 
@@ -13,8 +14,9 @@ export const revalidateBlogPost: CollectionAfterChangeHook<BlogPostData> = async
 }) => {
   if (context.skipRevalidate) return doc
 
-  const setUnpublished = previousDoc._status === 'published' && doc._status !== 'published'
-  const setNewSlug = previousDoc.slug !== doc.slug
+  const wasPublished = previousDoc?._status === 'published'
+  const setUnpublished = wasPublished && doc._status !== 'published'
+  const setNewSlug = wasPublished && previousDoc.slug !== doc.slug
 
   const paths: string[] = []
 
@@ -26,9 +28,9 @@ export const revalidateBlogPost: CollectionAfterChangeHook<BlogPostData> = async
     paths.push(generateContentPath(CollectionSlug.BlogPosts, previousDoc.slug))
   }
 
-  // listings, the RSS feed and the sitemap all cache post queries under this
-  // tag; per-path revalidation does not reach them
-  const tags = doc._status === 'published' || setUnpublished ? [CollectionSlug.BlogPosts] : []
+  // listings, the RSS feed and the sitemap cache post queries under the posts tag; pages, topics
+  // and menus link posts. A draft save changes nothing the cache holds.
+  const tags = doc._status === 'published' || setUnpublished ? CONTENT_TAGS : []
 
   if (paths.length > 0) payload.logger.info(`Revalidating posts: ${paths.join(', ')}`)
 

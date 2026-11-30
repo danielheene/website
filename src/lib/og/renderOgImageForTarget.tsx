@@ -2,7 +2,7 @@ import { fetchGlobalUserSettingsCached, fetchSiteSettingsCached } from '@/lib/fe
 import { fetchDocumentBySlug } from '@/lib/fetchers/fetchDocumentBySlug'
 import { fetchPageBySlug } from '@/lib/fetchers/fetchPageBySlug'
 import { fetchPostBySlug } from '@/lib/fetchers/fetchPostBySlug'
-import { fetchPublishedTopicBySlug } from '@/lib/fetchers/fetchPublishedTopicBySlug'
+import { fetchTopicBySlug } from '@/lib/fetchers/fetchTopicBySlug'
 import { resumeDocumentDescription } from '@/lib/resumeDocumentDescription'
 import { CollectionSlug } from '@/types/collections'
 
@@ -69,7 +69,7 @@ const ogImageProps = async (target: OgTarget, site: SiteDefaults): Promise<OgIma
   }
 
   if (collection === CollectionSlug.BlogTopics) {
-    const topic = await fetchPublishedTopicBySlug(slug)
+    const topic = await fetchTopicBySlug(slug)
 
     if (!topic) return null
 

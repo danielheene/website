@@ -11,6 +11,7 @@ import { SkillTypeField } from '@/fields/SkillType'
 import { authenticated } from '@/lib/access/authenticated'
 import { authenticatedOrPublished } from '@/lib/access/authenticatedOrPublished'
 import { generateResumeDocumentHook } from '@/lib/payloadHooks/collection'
+import { revalidateResumeDataHooks } from '@/lib/payloadHooks/revalidateResumeData'
 import { AdminGroup } from '@/types/admin-panel'
 import { CollectionSlug } from '@/types/collections'
 
@@ -51,8 +52,8 @@ export const ResumeSkills: CollectionConfig<CollectionSlug['ResumeSkills']> = {
     delete: authenticated,
   },
   hooks: {
-    afterChange: [enqueueCalculateSkillTagType],
-    afterDelete: [enqueueCalculateSkillTagTypeAfterDelete],
+    afterChange: [enqueueCalculateSkillTagType, revalidateResumeDataHooks.afterChange],
+    afterDelete: [enqueueCalculateSkillTagTypeAfterDelete, revalidateResumeDataHooks.afterDelete],
     afterOperation: [generateResumeDocumentHook, enqueueSyncSkillSorting],
   },
   admin: {

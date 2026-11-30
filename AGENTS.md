@@ -156,9 +156,17 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   back to the app's `POST /api/revalidate` (bearer token derived from `PAYLOAD_SECRET`).
   Invalidation is collection-wide on purpose (`pages`, `posts`, `topics`, not `pages:<slug>`):
   cached documents embed populated relations (link titles, topics, media url/alt/credits), so a
-  per-document tag would miss the documents that show the changed one. Media collections
-  (`revalidateMediaUsageHooks`) clear the content tags too, topics clear `posts` and
-  `featuredTopics`, and the references plugin clears `document-references` after syncing.
+  per-document tag would miss the documents that show the changed one. The tag groups live in
+  `src/lib/revalidation/tags.ts`: a page, post or topic clears all `CONTENT_TAGS` (menus
+  included), any résumé collection all `RESUME_TAGS` (`revalidateResumeDataHooks`), media every
+  tag that embeds media (`MEDIA_USAGE_TAGS`), and the references plugin `document-references`
+  after syncing. Résumé documents clear their own slug and `latest`. Hooks honor
+  `context.skipRevalidate`.
+- **Draft mode**: Next skips `'use cache'` entirely in draft mode (no read, no write), so cached
+  fetchers need no separate path to stay fresh; to show drafts, they read `isDraftMode()`
+  (`src/lib/isDraftMode.ts`, `false` outside a request) inside the cached function and query
+  `draft: true` without the published filter. The fetchers taking an explicit `draft` argument
+  (pages, posts, menus, résumé documents) do the same through their callers.
 - **Navigation menus** (`NavMenus`, `src/collections/NavMenus/`): link lists found by slug
   (`constants.ts`). The header renders `header-navigation` (a burger menu below `md`), the footer
   the `footer-navigation-col*` menus as columns (ordered by slug) and `meta-navigation` as its

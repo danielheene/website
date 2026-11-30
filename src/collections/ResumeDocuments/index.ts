@@ -12,7 +12,7 @@ import { routeIndexHooks } from '@/lib/payloadHooks/routeIndexHooks'
 import { AdminGroup } from '@/types/admin-panel'
 import { CollectionSlug } from '@/types/collections'
 
-import { revalidateLatestResumeDocument } from './hooks/revalidateLatestResumeDocument'
+import { revalidateResumeDocumentHooks } from './hooks/revalidateResumeDocument'
 
 const adminDefaults = {
   allowCreate: false,
@@ -65,8 +65,8 @@ export const ResumeDocuments: CollectionConfig<CollectionSlug['ResumeDocuments']
     delete: forbidden,
   },
   hooks: {
-    afterChange: [revalidateLatestResumeDocument, routeIndexHook.afterChange],
-    afterDelete: [routeIndexHook.afterDelete],
+    afterChange: [revalidateResumeDocumentHooks.afterChange, routeIndexHook.afterChange],
+    afterDelete: [revalidateResumeDocumentHooks.afterDelete, routeIndexHook.afterDelete],
   },
   admin: {
     useAsTitle: 'title',

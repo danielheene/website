@@ -22,8 +22,8 @@ type AnyDocWithID = {
  *
  * "Always on" for every consumer of `BilingualRichTextField` — no opt-in
  * prop. `context.skipAutoTranslate` is the escape hatch, matching the
- * `skipGenerateResumeDocumentHook` / `skipRevalidate` /
- * `skipUpdateCachedData` pattern used by 10+ other hooks in this repo. The
+ * `skipGenerateResumeDocumentHook` / `skipRevalidate` pattern used by other
+ * hooks in this repo. The
  * task itself sets that context on its own writeback so this hook does not
  * re-trigger itself.
  */

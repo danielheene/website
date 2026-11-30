@@ -1,15 +1,14 @@
 import type { CollectionSlug as PayloadCollectionSlug, TaskHandler } from 'payload'
 
 import { toPagePath } from '@/collections/Pages/hooks/revalidatePage'
+import { resumeDocumentTags } from '@/collections/ResumeDocuments/hooks/revalidateResumeDocument'
 import { loadLatestDocument } from '@/jobs-queue/lib/documentTaskHandler'
 import { FEATURED_TOPICS_TAG } from '@/lib/blog/featuredTopics'
-import { LATEST_RESUME_DOCUMENT_TAG } from '@/lib/fetchers/fetchLatestResumeDocument'
 import { generateContentPath } from '@/lib/generateContentPath'
 import { revalidateCache } from '@/lib/revalidation/revalidateCache'
+import { CONTENT_TAGS, MEDIA_USAGE_TAGS } from '@/lib/revalidation/tags'
 import { CollectionSlug } from '@/types/collections'
 import { TaskSlug } from '@/types/jobs-queue'
-
-const CONTENT_TAGS = [CollectionSlug.Pages, CollectionSlug.BlogPosts, CollectionSlug.BlogTopics]
 
 type CacheEntries = {
   tags: string[]
@@ -20,22 +19,22 @@ type CacheEntries = {
 const cacheEntries = (collection: string, slug: string | null): CacheEntries => {
   switch (collection) {
     case CollectionSlug.Pages:
-      return { tags: [CollectionSlug.Pages], paths: slug ? [toPagePath(slug)] : [] }
+      return { tags: CONTENT_TAGS, paths: slug ? [toPagePath(slug)] : [] }
     case CollectionSlug.BlogPosts:
       return {
-        tags: [CollectionSlug.BlogPosts],
+        tags: CONTENT_TAGS,
         paths: slug ? [generateContentPath(CollectionSlug.BlogPosts, slug)] : [],
       }
     case CollectionSlug.BlogTopics:
       return {
-        tags: [CollectionSlug.BlogTopics, CollectionSlug.BlogPosts, FEATURED_TOPICS_TAG],
+        tags: [...CONTENT_TAGS, FEATURED_TOPICS_TAG],
         paths: slug ? [generateContentPath(CollectionSlug.BlogTopics, slug)] : [],
       }
     case CollectionSlug.ResumeDocuments:
-      return { tags: [LATEST_RESUME_DOCUMENT_TAG], paths: [] }
+      return { tags: resumeDocumentTags(slug), paths: [] }
     default:
       // media: documents embed their url, alt and credits
-      return { tags: [collection, ...CONTENT_TAGS], paths: [] }
+      return { tags: [collection, ...MEDIA_USAGE_TAGS], paths: [] }
   }
 }
 

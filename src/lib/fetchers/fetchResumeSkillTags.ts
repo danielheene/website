@@ -3,28 +3,34 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import { reduceDataToBilingualLanguage } from '@/lib/i18n'
+import { isDraftMode } from '@/lib/isDraftMode'
 import { resolveRelations } from '@/lib/resolveRelation'
 import { revalidateCache } from '@/lib/revalidation/revalidateCache'
 import type { BilingualLanguage } from '@/types/bilingualLanguage'
 import { CollectionSlug } from '@/types/collections'
 
-export const fetchResumeSkillTags = async (locale: BilingualLanguage = 'en') => {
+const PUBLISHED = {
+  _status: {
+    equals: 'published' as const,
+  },
+}
+
+/**
+ * Published résumé data, or with `draft` the newest version of every document, drafts included.
+ */
+export const fetchResumeSkillTags = async (locale: BilingualLanguage = 'en', draft = false) => {
   const payload = await getPayload({
     config,
   })
 
   const { docs = [] } = await payload.find({
     collection: CollectionSlug.ResumeSkillTags,
-    draft: false,
+    draft,
     pagination: false,
     limit: 0,
     joins: false,
-    // runs with overrideAccess, so never-published drafts must be excluded here
-    where: {
-      _status: {
-        equals: 'published',
-      },
-    },
+    // runs with overrideAccess, so outside draft mode never-published drafts are excluded here
+    where: draft ? undefined : PUBLISHED,
   })
 
   return await resolveRelations(reduceDataToBilingualLanguage(docs, locale))
@@ -35,7 +41,8 @@ export const fetchResumeSkillTagsCached = async (locale: BilingualLanguage = 'en
   cacheLife('max')
   cacheTag(CollectionSlug.ResumeSkillTags)
 
-  return await fetchResumeSkillTags(locale)
+  // in draft mode Next neither reads nor stores this cache entry
+  return await fetchResumeSkillTags(locale, await isDraftMode())
 }
 
 export const revalidateResumeSkillTags = async (): Promise<void> => {

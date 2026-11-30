@@ -9,6 +9,7 @@ import { GeneratorFlagsField } from '@/fields/GeneratorFlags'
 import { authenticated } from '@/lib/access/authenticated'
 import { authenticatedOrPublished } from '@/lib/access/authenticatedOrPublished'
 import { generateResumeDocumentHook } from '@/lib/payloadHooks/collection'
+import { revalidateResumeDataHooks } from '@/lib/payloadHooks/revalidateResumeData'
 import { AdminGroup } from '@/types/admin-panel'
 import { CollectionSlug } from '@/types/collections'
 
@@ -31,7 +32,8 @@ export const ResumeJobs: CollectionConfig<CollectionSlug['ResumeJobs']> = {
     delete: authenticated,
   },
   hooks: {
-    afterChange: [enqueueCalculateSkillTagInterval],
+    afterChange: [enqueueCalculateSkillTagInterval, revalidateResumeDataHooks.afterChange],
+    afterDelete: [revalidateResumeDataHooks.afterDelete],
     afterOperation: [generateResumeDocumentHook],
   },
   admin: {
