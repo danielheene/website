@@ -167,10 +167,11 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   by their own hooks and by page changes (entries link pages by their populated slug).
 - **Page layouts**: a page is either `richText` (the `richText` field, rendered like a blog
   post by `ArticleLayout`: content column + sidebar with table of contents and `links`) or
-  `sections` (the `sections` blocks, rendered by `RenderBlocks`). Resume blocks are offered only
-  on the `resume` page, which alone gets the section navigation (`src/collections/Pages/constants.ts`).
-  The legal blocks live inside rich text and are validated to the legal page slugs, because
-  Lexical's `BlocksFeature` cannot offer blocks per document.
+  `sections` (the `sections` blocks, rendered by `RenderBlocks`). The block lists per context
+  live in `src/blocks/slugs.ts`; the résumé blocks (`PAGE_RESUME_BLOCK_SLUGS`) are offered only on
+  the `resume` page, which alone gets the section navigation (`src/collections/Pages/constants.ts`).
+  A page's rich text also offers the legal blocks, on every page: Lexical's `BlocksFeature` cannot
+  offer blocks per document.
 - **Server-rendered rich-text blocks**: `RichText` is a Client Component, so a block whose
   renderer is an async Server Component (the legal blocks) is listed in
   `src/blocks/serverRenderedBlockSlugs.ts`, rendered ahead of time by `renderServerBlocks` and
