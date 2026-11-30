@@ -51,6 +51,7 @@ export const BlockSlug = {
   ResumeExperience: 'ResumeExperienceBlock',
   ResumeProjects: 'ResumeProjectsBlock',
   ResumeContact: 'ResumeContactBlock',
+  ResumeFeatureCards: 'ResumeFeatureCardsBlock',
 } as const
 
 export type BlockSlug = typeof BlockSlug

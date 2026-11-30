@@ -9,7 +9,7 @@ import { Icon } from '@/components/Icon'
 
 export const buttonStyles = tv({
   base: [
-    'group/button inline-flex shrink-0 items-center justify-center rounded-none',
+    'group/button inline-flex shrink-0 items-center justify-center rounded',
     'text-md font-mono font-medium whitespace-nowrap text-(--button-text-color) uppercase',
     'bg-(--button-background-color) bg-clip-padding',
     'border border-(--button-border-color)',
@@ -31,7 +31,7 @@ export const buttonStyles = tv({
       inverse: [
         '[--button-text-color:var(--color-gray-800)] hover:[--button-text-color:var(--color-primary)]',
         '[--button-background-color:var(--color-primary-foreground)]',
-        '[--button-border-color:var(--color-primary-foreground)]',
+        '[--button-border-color:var(--color-gray-800)] hover:[--button-border-color:var(--color-primary)]',
       ],
       outline: [
         '[--button-text-color:var(--color-foreground)] hover:[--button-text-color:var(--color-foreground)]',

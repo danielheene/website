@@ -1,12 +1,12 @@
 import { ElementType, Suspense } from 'react'
 
-import { LegalAttributionsBlockRenderer } from '@/blocks/LegalAttributionsBlock/Renderer'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { extractHeadings, getBlockAnchors } from '@/lib/extractHeadings'
 import { type BlockData, BlockSlug, RegisteredBlockSlug } from '@/types/blocks'
 
 import { CodeBlockRenderer } from './CodeBlock/Renderer'
 import { FeatureCardsBlockRenderer } from './FeatureCardsBlock/Renderer'
+import { LegalAttributionsBlockRenderer } from './LegalAttributionsBlock/Renderer'
 import { LegalPublisherInformationBlockRenderer } from './LegalPublisherInformationBlock/Renderer'
 import { LinkGroupBlockRenderer } from './LinkGroupBlock/Renderer'
 import { ResumeAboutMeBlockRenderer } from './ResumeAboutMeBlock/Renderer'
@@ -14,6 +14,7 @@ import { ResumeContactBlockRenderer } from './ResumeContactBlock/Renderer'
 import { ResumeCustomersBlockRenderer } from './ResumeCustomersBlock/Renderer'
 import { ResumeDownloadsBlockRenderer } from './ResumeDownloadsBlock/Renderer'
 import { ResumeExperienceBlockRenderer } from './ResumeExperienceBlock/Renderer'
+import { ResumeFeatureCardsBlockRenderer } from './ResumeFeatureCardsBlock/Renderer'
 import { ResumeProjectsBlockRenderer } from './ResumeProjectsBlock/Renderer'
 import { RichTextBlockRenderer } from './RichTextBlock/Renderer'
 import { TrendingBlogPostsBlockRenderer } from './TrendingBlogPostsBlock/Renderer'
@@ -32,6 +33,7 @@ const blockComponentMap = {
   [BlockSlug.ResumeDownloads]: ResumeDownloadsBlockRenderer,
   [BlockSlug.ResumeExperience]: ResumeExperienceBlockRenderer,
   [BlockSlug.ResumeProjects]: ResumeProjectsBlockRenderer,
+  [BlockSlug.ResumeFeatureCards]: ResumeFeatureCardsBlockRenderer,
 }
 
 interface BlockRendererProps {
