@@ -248,10 +248,10 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   still waiting under that key. The list view's menu and `bun run regenerate` go through the
   `regenerate` task, which queues one job per document. A new derived field becomes a step or a
   task in `DOCUMENT_TASK_DEFINITIONS`.
-- **Migrations and fixtures**: `src/migrations/` starts with a baseline (the protected pages, their
-  navigation and `applyPageFixtures`, `src/lib/seed/fixtures.ts`). Add a migration only to reshape
-  data that already exists; content a fresh database needs to render goes into the fixtures, which
-  fill empty fields only (`bun run seed:fixtures`).
+- **Migrations**: `src/migrations/` starts with a baseline that creates the protected pages with the
+  content they need to render (résumé block captions, the legal notice's data blocks) and their
+  navigation menus. Content a fresh database needs goes into that baseline; add a new migration
+  only to reshape data that already exists.
 - **Large screens**: beyond 1920px the root font size grows with the viewport
   (`src/styles/frontend.css`), so rem-based layout scales up on large and smart screens. Size
   layout in rem (Tailwind's scale), not px, or it won't follow.
