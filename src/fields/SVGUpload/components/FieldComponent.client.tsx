@@ -8,6 +8,7 @@ import { optimize } from 'svgo/browser'
 import { cn } from 'tailwind-variants'
 
 import { extractErrorMessage } from '@/lib/extractErrorMessage'
+import { sanitizeSvg } from '@/lib/sanitizeSvg'
 
 interface FieldComponentClientProps extends UIFieldClientProps {
   initialValue?: string
@@ -68,7 +69,7 @@ export const FieldComponentClient = ({
         }
 
         try {
-          const svg = event.target.result.toString()
+          const svg = String(event.target.result)
 
           const { data } = optimize(svg, {
             js2svg: {
@@ -165,14 +166,18 @@ export const FieldComponentClient = ({
     [handleEnd, handleFileChange],
   )
 
+  // svgo only optimizes; a just-picked file reaches the preview before the server-side sanitizing
+  // on save, so it goes through the same sanitizer here
   const logoContent = useMemo(() => {
     return value || initialValue
-      ? optimize(value || initialValue, {
-          js2svg: {
-            indent: 2,
-            pretty: true,
-          },
-        }).data
+      ? sanitizeSvg(
+          optimize(value || initialValue, {
+            js2svg: {
+              indent: 2,
+              pretty: true,
+            },
+          }).data,
+        )
       : null
   }, [value, initialValue])
 
@@ -234,7 +239,7 @@ export const FieldComponentClient = ({
           <div
             className={cn([baseIconStyles])}
             dangerouslySetInnerHTML={{
-              __html: logoContent, // nosemgrep: react-dangerouslysetinnerhtml -- reviewed, see the oxlint-disable reason above
+              __html: logoContent, // nosemgrep: react-dangerouslysetinnerhtml -- sanitized by sanitizeSvg (logoContent)
             }}
           />
         )}
