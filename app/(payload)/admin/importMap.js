@@ -9,9 +9,8 @@ import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8c
 import { TableFeatureClient as TableFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { IndentFeatureClient as IndentFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
-import { default as default_9b6261ce8a0d1158d29e3a547520dffd } from '@/fields/Icon/Field'
-import { LinkRowLabel as LinkRowLabel_0f3bb2957bbfa728452ec162697d8241 } from '@/fields/Link/components/RowLabel'
 import { CodeFieldComponent as CodeFieldComponent_8a58ceb860509c570f26b22a1191b33c } from '@/blocks/CodeBlock/CodeFieldComponent'
+import { default as default_9b6261ce8a0d1158d29e3a547520dffd } from '@/fields/Icon/Field'
 import { UploadFeatureClient as UploadFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { InlineCodeFeatureClient as InlineCodeFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BlockquoteFeatureClient as BlockquoteFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
@@ -28,6 +27,7 @@ import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997e
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { FixedToolbarFeatureClient as FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { LinkRowLabel as LinkRowLabel_0f3bb2957bbfa728452ec162697d8241 } from '@/fields/Link/components/RowLabel'
 import { HorizontalRuleFeatureClient as HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { RelationshipFeatureClient as RelationshipFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { default as default_7ec004ac4b8008ecdc0f3947d3557629 } from '@/fields/Meta/MetaSerpField/FieldComponent'
@@ -41,8 +41,8 @@ import { default as default_739727f92d93200cec032c1e61a6cb15 } from '@/fields/To
 import { default as default_22b4891c4f5fa760ee9f626882377967 } from '@/fields/Protected/components/FieldComponent'
 import { default as default_3eebcce1355034e6e200a781f1871c37 } from '@/fields/HeroSlides/Components/FilmstripEditor'
 import { ColumnsBlock as ColumnsBlock_0c2b6cc0bda54e7d1c0c3cc849fe83e0 } from '@/blocks/TwoColumnContentBlock/components/ColumnsBlock'
-import { default as default_394968cb3b5f686086c068a60b66bf1f } from '@/blocks/LegalPublisherInformationBlock/AdminInfo'
 import { default as default_359d7db5811a6351a1432a3c0a7d6c1b } from '@/blocks/LegalAttributionsBlock/AdminInfo'
+import { default as default_394968cb3b5f686086c068a60b66bf1f } from '@/blocks/LegalPublisherInformationBlock/AdminInfo'
 import { AltField as AltField_24f51e17ebe211ea3e1b6c287f79c7cc } from '@/collections/MediaImages/components'
 import { UnsplashSearch as UnsplashSearch_5e5cb6c43e4b5799bbd5217d983bc5d0 } from '@/components/AdminPanel/UnsplashSearch'
 import { MediaScopeTabs as MediaScopeTabs_4629bc42a060e6d23d7d57d776e5da7b } from '@/components/AdminPanel/MediaScopeTabs'
@@ -87,9 +87,8 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#TableFeatureClient": TableFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#IndentFeatureClient": IndentFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
-  "@/fields/Icon/Field#default": default_9b6261ce8a0d1158d29e3a547520dffd,
-  "@/fields/Link/components/RowLabel#LinkRowLabel": LinkRowLabel_0f3bb2957bbfa728452ec162697d8241,
   "@/blocks/CodeBlock/CodeFieldComponent#CodeFieldComponent": CodeFieldComponent_8a58ceb860509c570f26b22a1191b33c,
+  "@/fields/Icon/Field#default": default_9b6261ce8a0d1158d29e3a547520dffd,
   "@payloadcms/richtext-lexical/client#UploadFeatureClient": UploadFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#InlineCodeFeatureClient": InlineCodeFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BlockquoteFeatureClient": BlockquoteFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
@@ -106,6 +105,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#FixedToolbarFeatureClient": FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@/fields/Link/components/RowLabel#LinkRowLabel": LinkRowLabel_0f3bb2957bbfa728452ec162697d8241,
   "@payloadcms/richtext-lexical/client#HorizontalRuleFeatureClient": HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#RelationshipFeatureClient": RelationshipFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/fields/Meta/MetaSerpField/FieldComponent#default": default_7ec004ac4b8008ecdc0f3947d3557629,
@@ -119,8 +119,8 @@ export const importMap = {
   "@/fields/Protected/components/FieldComponent#default": default_22b4891c4f5fa760ee9f626882377967,
   "@/fields/HeroSlides/Components/FilmstripEditor#default": default_3eebcce1355034e6e200a781f1871c37,
   "@/blocks/TwoColumnContentBlock/components/ColumnsBlock#ColumnsBlock": ColumnsBlock_0c2b6cc0bda54e7d1c0c3cc849fe83e0,
-  "@/blocks/LegalPublisherInformationBlock/AdminInfo#default": default_394968cb3b5f686086c068a60b66bf1f,
   "@/blocks/LegalAttributionsBlock/AdminInfo#default": default_359d7db5811a6351a1432a3c0a7d6c1b,
+  "@/blocks/LegalPublisherInformationBlock/AdminInfo#default": default_394968cb3b5f686086c068a60b66bf1f,
   "@/collections/MediaImages/components#AltField": AltField_24f51e17ebe211ea3e1b6c287f79c7cc,
   "@/components/AdminPanel/UnsplashSearch#UnsplashSearch": UnsplashSearch_5e5cb6c43e4b5799bbd5217d983bc5d0,
   "@/components/AdminPanel/MediaScopeTabs#MediaScopeTabs": MediaScopeTabs_4629bc42a060e6d23d7d57d776e5da7b,

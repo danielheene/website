@@ -562,18 +562,15 @@ export interface Page {
         | CodeBlock
         | FeatureCardsBlock
         | HighlightBoxBlock
-        | LinkGroupBlock
         | RichTextBlock
-        | LegalPublisherInformationBlock
-        | LegalAttributionsBlock
+        | ResumeFeatureCardsBlock
+        | TrendingBlogPostsBlock
         | ResumeAboutMeBlock
         | ResumeContactBlock
         | ResumeCustomersBlock
         | ResumeDownloadsBlock
         | ResumeExperienceBlock
         | ResumeProjectsBlock
-        | ResumeFeatureCardsBlock
-        | TrendingBlogPostsBlock
       )[]
     | null;
   links?: LinkGroupData;
@@ -692,16 +689,6 @@ export interface HighlightBoxBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LinkGroupBlock".
- */
-export interface LinkGroupBlock {
-  links?: LinkGroupData;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'LinkGroupBlock';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "RichTextBlock".
  */
 export interface RichTextBlock {
@@ -726,21 +713,32 @@ export interface RichTextBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LegalPublisherInformationBlock".
+ * via the `definition` "ResumeFeatureCardsBlock".
  */
-export interface LegalPublisherInformationBlock {
+export interface ResumeFeatureCardsBlock {
   id?: string | null;
   blockName?: string | null;
-  blockType: 'LegalPublisherInformationBlock';
+  blockType: 'ResumeFeatureCardsBlock';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LegalAttributionsBlock".
+ * via the `definition` "TrendingBlogPostsBlock".
  */
-export interface LegalAttributionsBlock {
+export interface TrendingBlogPostsBlock {
+  /**
+   * Optional heading shown above the trending blog posts.
+   */
+  heading?: {
+    en?: string | null;
+    de?: string | null;
+  };
+  /**
+   * How many trending blog posts to display in this block.
+   */
+  postCount?: number | null;
   id?: string | null;
   blockName?: string | null;
-  blockType: 'LegalAttributionsBlock';
+  blockType: 'TrendingBlogPostsBlock';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -913,35 +911,6 @@ export interface ResumeProjectsBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'ResumeProjectsBlock';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ResumeFeatureCardsBlock".
- */
-export interface ResumeFeatureCardsBlock {
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'ResumeFeatureCardsBlock';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TrendingBlogPostsBlock".
- */
-export interface TrendingBlogPostsBlock {
-  /**
-   * Optional heading shown above the trending blog posts.
-   */
-  heading?: {
-    en?: string | null;
-    de?: string | null;
-  };
-  /**
-   * How many trending blog posts to display in this block.
-   */
-  postCount?: number | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'TrendingBlogPostsBlock';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1195,6 +1164,16 @@ export interface MediaAudio {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LinkGroupBlock".
+ */
+export interface LinkGroupBlock {
+  links?: LinkGroupData;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'LinkGroupBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TwoColumnContentBlock".
  */
 export interface TwoColumnContentBlock {
@@ -1233,6 +1212,24 @@ export interface TwoColumnContentBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'TwoColumnContentBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LegalPublisherInformationBlock".
+ */
+export interface LegalPublisherInformationBlock {
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'LegalPublisherInformationBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LegalAttributionsBlock".
+ */
+export interface LegalAttributionsBlock {
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'LegalAttributionsBlock';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
