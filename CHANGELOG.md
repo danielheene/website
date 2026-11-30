@@ -1,3 +1,10 @@
+# [1.17.0-rc.11](https://github.com/danielheene/website/compare/v1.17.0-rc.10...v1.17.0-rc.11) (2026-11-30)
+
+
+### Bug Fixes
+
+* **revalidation:** tag groups for related content and draft-aware résumé fetchers ([#154](https://github.com/danielheene/website/issues/154)) ([0dad594](https://github.com/danielheene/website/commit/0dad5940b77fc4fedbbaf2b6bffd73757a062a99))
+
 # [1.17.0-rc.10](https://github.com/danielheene/website/compare/v1.17.0-rc.9...v1.17.0-rc.10) (2026-11-20)
 
 
