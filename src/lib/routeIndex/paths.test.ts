@@ -28,7 +28,7 @@ describe('isValidatedPath', () => {
     '/stats/api/send',
     '/robots.txt',
     '/blog/feed.xml',
-    '/download/resume.pdf',
+    '/files/report.pdf',
     '/favicon.ico',
     '/payload/blocks/hero-icon.svg',
   ])('lets %s through', (path) => {

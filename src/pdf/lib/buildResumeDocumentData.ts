@@ -12,6 +12,7 @@ import { DocumentData } from '@/pdf/types'
 import type { BilingualLanguage } from '@/types/bilingualLanguage'
 
 interface GenerateResumeDocumentArgs {
+  isDraftMode: boolean
   locale: BilingualLanguage
   documentUrl: string
   creationDate: Date
@@ -20,14 +21,15 @@ interface GenerateResumeDocumentArgs {
 export const buildResumeDocumentData = async (
   args: GenerateResumeDocumentArgs,
 ): Promise<ZodSafeParseResult<DocumentData>> => {
-  const { documentUrl, creationDate } = args
+  const { documentUrl, creationDate, isDraftMode } = args
   const locale: BilingualLanguage = args?.locale === 'de' ? 'de' : 'en'
   const language = locale === 'en' ? 'en_EN' : 'de_DE'
 
   const { name } = await fetchGlobalUserSettings(locale)
 
   return documentSchema.safeParse({
-    locale: locale,
+    isDraftMode,
+    locale,
     documentUrl,
     document: {
       author: name,

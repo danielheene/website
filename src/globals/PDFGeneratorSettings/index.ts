@@ -41,6 +41,7 @@ export const PDFGeneratorSettings: GlobalConfig<GlobalSlug['PDFGeneratorSettings
               variant: 'button',
             },
           },
+          '@/globals/PDFGeneratorSettings/components/PreviewButton',
           '@/globals/PDFGeneratorSettings/components/GenerateButton',
         ],
       },

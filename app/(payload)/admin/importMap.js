@@ -57,6 +57,7 @@ import { JobsQueueTabs as JobsQueueTabs_507e78068112f224b6312ac61b483f9c } from 
 import { default as default_eab0cf681484e45124c7c61673362c49 } from '@/fields/Template/Components/FieldComponent'
 import { default as default_184096423d48b3396fdb451647a008e7 } from '@/fields/Duration/components/FieldComponent'
 import { default as default_d04b05675537c5553065b881d10ad13c } from '@/globals/PDFGeneratorSettings/components/SkillSortingField'
+import { default as default_68bac84f40f54354b951686aa4789799 } from '@/globals/PDFGeneratorSettings/components/PreviewButton'
 import { default as default_4aa97ec439b446e1ea9d86b3c25e31f2 } from '@/globals/PDFGeneratorSettings/components/GenerateButton'
 import { default as default_25737e4ba5d8de2c3d84ba8d21bbf4ab } from '@/globals/SettingsGlobalUser/components/LanguagesRowLabel'
 import { default as default_e59c21704d4dab5076151afaebd7876b } from '@/fields/Address/components/LabelComponent'
@@ -134,6 +135,7 @@ export const importMap = {
   "@/fields/Template/Components/FieldComponent#default": default_eab0cf681484e45124c7c61673362c49,
   "@/fields/Duration/components/FieldComponent#default": default_184096423d48b3396fdb451647a008e7,
   "@/globals/PDFGeneratorSettings/components/SkillSortingField#default": default_d04b05675537c5553065b881d10ad13c,
+  "@/globals/PDFGeneratorSettings/components/PreviewButton#default": default_68bac84f40f54354b951686aa4789799,
   "@/globals/PDFGeneratorSettings/components/GenerateButton#default": default_4aa97ec439b446e1ea9d86b3c25e31f2,
   "@/globals/SettingsGlobalUser/components/LanguagesRowLabel#default": default_25737e4ba5d8de2c3d84ba8d21bbf4ab,
   "@/fields/Address/components/LabelComponent#default": default_e59c21704d4dab5076151afaebd7876b,
