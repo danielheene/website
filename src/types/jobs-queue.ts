@@ -14,6 +14,7 @@ export const TaskSlug = {
   SyncReferences: 'syncReferences',
   RevalidateDocument: 'revalidateDocument',
   GenerateBlogPostExcerpt: 'generateBlogPostExcerpt',
+  GenerateBlogPostAudio: 'generateBlogPostAudio',
   GenerateLocalizedResumeDocument: 'generateLocalizedResumeDocument',
   GenerateResumeFilename: 'generateResumeFilename',
   BuildLocalizedResumeData: 'buildLocalizedResumeData',

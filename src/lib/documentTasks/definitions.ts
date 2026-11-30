@@ -12,6 +12,7 @@ export const DOCUMENT_TASKS = [
   TaskSlug.GenerateMeta,
   TaskSlug.GenerateBlogPostExcerpt,
   TaskSlug.CalculateReadingTime,
+  TaskSlug.GenerateBlogPostAudio,
   TaskSlug.ProcessImage,
   TaskSlug.GenerateVideoThumbnails,
   TaskSlug.GenerateDocumentThumbnails,
@@ -78,6 +79,14 @@ export const DOCUMENT_TASK_DEFINITIONS: Record<DocumentTask, DocumentTaskDefinit
     label: 'Recalculate reading time',
     description: 'Counts the words of the content and recalculates the reading time.',
     keyPrefix: 'calculate-reading-time',
+    collections: [CollectionSlug.BlogPosts],
+    steps: [],
+  },
+  [TaskSlug.GenerateBlogPostAudio]: {
+    label: 'Regenerate audio version',
+    description:
+      'Has OpenAI read the title and content aloud and replaces the current audio version. Billed per character.',
+    keyPrefix: 'generate-audio',
     collections: [CollectionSlug.BlogPosts],
     steps: [],
   },

@@ -4,6 +4,7 @@ import { buildRouteIndex } from './buildRouteIndex'
 import { calculateReadingTime } from './calculateReadingTime'
 import { calculateSkillTag } from './calculateSkillTag'
 import { createResumeDocument } from './createResumeDocument'
+import { generateBlogPostAudio } from './generateBlogPostAudio'
 import { generateBlogPostExcerpt } from './generateBlogPostExcerpt'
 import { generateDocumentThumbnails } from './generateDocumentThumbnails'
 import { generateLocalizedResumeDocument } from './generateLocalizedResumeDocument'
@@ -31,6 +32,7 @@ export const TASKS = [
   syncReferences,
   revalidateDocument,
   generateBlogPostExcerpt,
+  generateBlogPostAudio,
   generateLocalizedResumeDocument,
   generateResumeFilename,
   buildLocalizedResumeData,

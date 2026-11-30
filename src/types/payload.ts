@@ -15,6 +15,7 @@ export type GeneratorFlag =
   | 'thumbnail'
   | 'document'
   | 'audio-thumbnail'
+  | 'narration'
   | 'video-thumbnail'
   | 'document-thumbnail'
   | 'unsplash-import'
@@ -148,6 +149,7 @@ export interface Config {
     ResumeDownloadsBlock: ResumeDownloadsBlock;
     ResumeExperienceBlock: ResumeExperienceBlock;
     ResumeProjectsBlock: ResumeProjectsBlock;
+    ResumeFeatureCardsBlock: ResumeFeatureCardsBlock;
     TrendingBlogPostsBlock: TrendingBlogPostsBlock;
   };
   collections: {
@@ -240,6 +242,7 @@ export interface Config {
       syncReferences: TaskSyncReferences;
       revalidateDocument: TaskRevalidateDocument;
       generateBlogPostExcerpt: TaskGenerateBlogPostExcerpt;
+      generateBlogPostAudio: TaskGenerateBlogPostAudio;
       generateLocalizedResumeDocument: TaskGenerateLocalizedResumeDocument;
       generateResumeFilename: TaskGenerateResumeFilename;
       buildLocalizedResumeData: TaskBuildLocalizedResumeData;
@@ -569,6 +572,7 @@ export interface Page {
         | ResumeDownloadsBlock
         | ResumeExperienceBlock
         | ResumeProjectsBlock
+        | ResumeFeatureCardsBlock
         | TrendingBlogPostsBlock
       )[]
     | null;
@@ -912,6 +916,15 @@ export interface ResumeProjectsBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ResumeFeatureCardsBlock".
+ */
+export interface ResumeFeatureCardsBlock {
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'ResumeFeatureCardsBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TrendingBlogPostsBlock".
  */
 export interface TrendingBlogPostsBlock {
@@ -978,6 +991,13 @@ export interface BlogPostData {
   };
   readingTime?: number | null;
   wordCount?: number | null;
+  /**
+   * Read aloud by OpenAI text-to-speech whenever a published post’s title or text changes.
+   */
+  audio?: {
+    file?: (string | null) | MediaAudio;
+    sourceHash?: string | null;
+  };
   content?: {
     root: {
       type: string;
@@ -1105,6 +1125,73 @@ export interface Topic {
   createdAt: string;
   deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audios".
+ */
+export interface MediaAudio {
+  id: string;
+  checksum?: string | null;
+  /**
+   * Shown on the legal page wherever this file is used on the site.
+   */
+  attribution?: {
+    authorName?: string | null;
+    authorURL?: string | null;
+    studioName?: string | null;
+    studioURL?: string | null;
+    license?:
+      | (
+          | 'all-rights-reserved'
+          | 'own-work'
+          | 'unsplash'
+          | 'pexels'
+          | 'pixabay'
+          | 'public-domain'
+          | 'cc0-1.0'
+          | 'cc-by-4.0'
+          | 'cc-by-sa-4.0'
+          | 'cc-by-nd-4.0'
+          | 'cc-by-nc-4.0'
+          | 'cc-by-nc-sa-4.0'
+          | 'cc-by-nc-nd-4.0'
+          | 'mit'
+          | 'ofl-1.1'
+          | 'royalty-free'
+          | 'other'
+        )
+      | null;
+    notes?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
+  generatorFlags?: GeneratorFlag[];
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1279,73 +1366,6 @@ export interface MediaFile {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "audios".
- */
-export interface MediaAudio {
-  id: string;
-  checksum?: string | null;
-  /**
-   * Shown on the legal page wherever this file is used on the site.
-   */
-  attribution?: {
-    authorName?: string | null;
-    authorURL?: string | null;
-    studioName?: string | null;
-    studioURL?: string | null;
-    license?:
-      | (
-          | 'all-rights-reserved'
-          | 'own-work'
-          | 'unsplash'
-          | 'pexels'
-          | 'pixabay'
-          | 'public-domain'
-          | 'cc0-1.0'
-          | 'cc-by-4.0'
-          | 'cc-by-sa-4.0'
-          | 'cc-by-nd-4.0'
-          | 'cc-by-nc-4.0'
-          | 'cc-by-nc-sa-4.0'
-          | 'cc-by-nc-nd-4.0'
-          | 'mit'
-          | 'ofl-1.1'
-          | 'royalty-free'
-          | 'other'
-        )
-      | null;
-    notes?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-  };
-  generatorFlags?: GeneratorFlag[];
-  prefix?: string | null;
-  _objectKey?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "resume-customers".
  */
 export interface ResumeCustomerData {
@@ -1474,6 +1494,7 @@ export interface PayloadJob {
           | 'syncReferences'
           | 'revalidateDocument'
           | 'generateBlogPostExcerpt'
+          | 'generateBlogPostAudio'
           | 'generateLocalizedResumeDocument'
           | 'generateResumeFilename'
           | 'buildLocalizedResumeData'
@@ -1533,6 +1554,7 @@ export interface PayloadJob {
         | 'syncReferences'
         | 'revalidateDocument'
         | 'generateBlogPostExcerpt'
+        | 'generateBlogPostAudio'
         | 'generateLocalizedResumeDocument'
         | 'generateResumeFilename'
         | 'buildLocalizedResumeData'
@@ -1954,6 +1976,12 @@ export interface PostsSelect<T extends boolean = true> {
       };
   readingTime?: T;
   wordCount?: T;
+  audio?:
+    | T
+    | {
+        file?: T;
+        sourceHash?: T;
+      };
   content?: T;
   excerpt?: T;
   links?: T | LinkGroupDataSelect<T>;
@@ -3103,6 +3131,20 @@ export interface TaskGenerateBlogPostExcerpt {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskGenerateBlogPostAudio".
+ */
+export interface TaskGenerateBlogPostAudio {
+  input: {
+    collection: string;
+    id: string;
+    ref?: string | null;
+  };
+  output: {
+    generated?: boolean | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TaskGenerateLocalizedResumeDocument".
  */
 export interface TaskGenerateLocalizedResumeDocument {
@@ -3319,6 +3361,7 @@ export interface TaskRegenerate {
       | 'generateMeta'
       | 'generateBlogPostExcerpt'
       | 'calculateReadingTime'
+      | 'generateBlogPostAudio'
       | 'processImage'
       | 'generateVideoThumbnails'
       | 'generateDocumentThumbnails'

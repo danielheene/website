@@ -11,6 +11,7 @@ import { format } from 'date-fns'
 import { ArticleLayout } from '@/components/ArticleLayout'
 import { HeroMedia } from '@/components/HeroMedia'
 import { PageFallback } from '@/components/PageFallback'
+import { postAudioSection } from '@/components/PostAudio'
 import { fetchPostBySlug } from '@/lib/fetchers/fetchPostBySlug'
 import { generateMeta } from '@/lib/generateMeta'
 import { JsonLd, pixels, postGraph } from '@/lib/jsonLd'
@@ -155,6 +156,12 @@ async function BlogPost({ params }: PageProps<'/blog/post/[slug]'>) {
                 <div className="flex w-full max-w-5xl flex-col gap-5">
                   <div className="flex items-center justify-center gap-2.5 font-mono text-sm font-semibold text-white/80">
                     <time dateTime={createdAt}>{format(createdAt, 'MMMM d, yyyy')}</time>
+                    {post.readingTime > 0 && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>{post.readingTime} min read</span>
+                      </>
+                    )}
                   </div>
                   <h1 className="font-mono text-[2.5rem] leading-[1.1] font-semibold text-balance md:text-6xl lg:text-7xl">
                     {title}
@@ -184,6 +191,7 @@ async function BlogPost({ params }: PageProps<'/blog/post/[slug]'>) {
           </HeroMedia>
 
           <ArticleLayout
+            sidebarLead={postAudioSection(post.audio?.file)}
             content={content}
             links={linkGroup}
             emptyMessage="This post has no content yet."

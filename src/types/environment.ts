@@ -40,8 +40,9 @@ export const envSchema = z.object({
   STATUS_PAGE_WORKER_HEARTBEAT_PUSH_URL: emptyAsUndefined(z.url()),
 
   /**
-   * Base URL used by generateResumeDocumentRedirectURL to build the
-   * redirect target for /download/resume.pdf and localized resume jobs.
+   * Base of the short link printed into each resume PDF, e.g.
+   * `https://resume.heene.io` for `https://resume.heene.io/<resume-slug>`
+   * (`generateResumeDocumentRedirectURL`).
    */
   RESUME_REDIRECT_URL_BASE: z.url(),
 
@@ -82,6 +83,9 @@ export const envSchema = z.object({
   ANTHROPIC_API_KEY: z.string(),
   MAPBOX_API_KEY: z.string(),
   UNSPLASH_ACCESS_KEY: emptyAsUndefined(z.string()),
+
+  /** Narrates published blog posts (`generateBlogPostAudio`); without it the task skips. */
+  OPENAI_API_KEY: emptyAsUndefined(z.string()),
 
   /**
    * Cloudflare Tunnel is used to expose the app to the internet on local development

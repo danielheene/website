@@ -21,6 +21,7 @@ import { CollectionSlug } from '@/types/collections'
 import { BlogPostData } from '@/types/payload'
 
 import { enqueueCalculateReadingTime } from './hooks/enqueueCalculateReadingTime'
+import { enqueueGenerateAudio } from './hooks/enqueueGenerateAudio'
 import { enqueueGenerateExcerpt } from './hooks/enqueueGenerateExcerpt'
 import { revalidateBlogPost } from './hooks/revalidateBlogPost'
 
@@ -89,6 +90,7 @@ export const BlogPosts: CollectionConfig<CollectionSlug['BlogPosts']> = {
       revalidateBlogPost,
       enqueueGenerateExcerpt,
       enqueueCalculateReadingTime,
+      enqueueGenerateAudio,
       enqueueGenerateMeta(CollectionSlug.BlogPosts),
       routeIndexHook.afterChange,
     ],
@@ -155,6 +157,39 @@ export const BlogPosts: CollectionConfig<CollectionSlug['BlogPosts']> = {
           admin: {
             readOnly: true,
             width: '50%',
+          },
+        },
+      ],
+    },
+
+    {
+      name: 'audio',
+      type: 'group',
+      label: 'Audio Version',
+      admin: {
+        position: 'sidebar',
+        description:
+          'Read aloud by OpenAI text-to-speech whenever a published post’s title or text changes.',
+        disableListColumn: true,
+        disableListFilter: true,
+        disableGroupBy: true,
+      },
+      fields: [
+        {
+          name: 'file',
+          type: 'upload',
+          label: false,
+          relationTo: CollectionSlug.MediaAudios,
+          admin: {
+            readOnly: true,
+          },
+        },
+        {
+          // hash of the narrated text, so saves that leave it unchanged don't record it again
+          name: 'sourceHash',
+          type: 'text',
+          admin: {
+            hidden: true,
           },
         },
       ],
