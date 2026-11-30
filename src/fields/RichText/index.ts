@@ -28,9 +28,10 @@ import {
 import { cn } from 'tailwind-variants'
 import { OmitDeep } from 'type-fest'
 
+import { RICHTEXT_BLOCK_SLUGS } from '@/blocks/slugs'
 import { IconPickerFeature } from '@/fields/Icon/lexical/feature.server'
 import { linkFeatureFields } from '@/fields/Link'
-import { BlockSlug, BlockSlugValue } from '@/types/blocks'
+import { BlockSlugValue } from '@/types/blocks'
 import { CollectionSlug } from '@/types/collections'
 
 import { uploadDisplayFields } from './uploadFields'
@@ -243,7 +244,7 @@ function createRichTextEditor({
       RelationshipFeature(),
       HorizontalRuleFeature(),
       BlocksFeature({
-        blocks: modifyBlocks([BlockSlug.LinkGroup, BlockSlug.Code, BlockSlug.HighlightBox]),
+        blocks: modifyBlocks(RICHTEXT_BLOCK_SLUGS),
         inlineBlocks: modifyInlineBlocks([]),
       }),
       IndentFeature(),

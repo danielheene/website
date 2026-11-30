@@ -1,6 +1,7 @@
 import type { AccessArgs, CollectionConfig, FilterOptionsProps } from 'payload'
 
-import { PAGE_BLOCK_SLUGS } from '@/blocks'
+import { PAGE_BLOCK_SLUGS, PAGE_RESUME_BLOCK_SLUGS } from '@/blocks'
+import { RESUME_PAGE_SLUG } from '@/collections/Pages/constants'
 import { revalidatePage } from '@/collections/Pages/hooks/revalidatePage'
 import { sanitizePageDataByLayout } from '@/collections/Pages/hooks/sanitizeDataByLayout'
 import {
@@ -26,9 +27,6 @@ import { BlockSlug } from '@/types/blocks'
 import { CollectionSlug } from '@/types/collections'
 import type { Page } from '@/types/payload'
 import { PAGE_LAYOUT, PAGE_LAYOUT_LABEL } from '@/types/select-options'
-
-import { getFilteredBlocks } from './utils/getFilteredBlocks'
-import { LEGAL_BLOCK_SLUGS, validatePageContent } from './utils/legalBlocks'
 
 const isRichTextLayout = (data: Partial<Page>) => data?.layout === PAGE_LAYOUT.RICH_TEXT
 
@@ -209,11 +207,12 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
               modifyBlocks: (blocks) => [
                 ...blocks,
                 BlockSlug.TwoColumnContent,
-                ...(LEGAL_BLOCK_SLUGS as typeof blocks),
+                BlockSlug.LegalAttributions,
+                BlockSlug.LegalPublisherInformation,
+                BlockSlug.ResumeFeatureCards,
               ],
               overrides: {
                 label: false,
-                validate: validatePageContent,
                 admin: {
                   condition: (data) => isRichTextLayout(data),
                 },
@@ -226,7 +225,13 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
               blocks: [],
               blockReferences: PAGE_BLOCK_SLUGS,
               minRows: 1,
-              filterOptions: ({ data }: FilterOptionsProps<Page>) => getFilteredBlocks(data),
+              filterOptions: ({ data }: FilterOptionsProps<Page>) =>
+                PAGE_BLOCK_SLUGS.filter((blockSlug) => {
+                  if (PAGE_RESUME_BLOCK_SLUGS.includes(blockSlug))
+                    return data?.slug === RESUME_PAGE_SLUG
+
+                  return true
+                }),
               admin: {
                 condition: (data) => isSectionsLayout(data),
                 disableListColumn: true,

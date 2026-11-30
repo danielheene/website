@@ -21,6 +21,7 @@ export const logoEndpoint: Endpoint = {
   path: '/:slug/logo.svg',
   method: 'get',
   handler: async (req) => {
+    // oxlint-disable-next-line typescript/no-base-to-string
     const slug = String(req.routeParams?.slug ?? '')
 
     if (slug === '') return new Response(null, { status: 404 })

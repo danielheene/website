@@ -167,10 +167,11 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   by their own hooks and by page changes (entries link pages by their populated slug).
 - **Page layouts**: a page is either `richText` (the `richText` field, rendered like a blog
   post by `ArticleLayout`: content column + sidebar with table of contents and `links`) or
-  `sections` (the `sections` blocks, rendered by `RenderBlocks`). Resume blocks are offered only
-  on the `resume` page, which alone gets the section navigation (`src/collections/Pages/constants.ts`).
-  The legal blocks live inside rich text and are validated to the legal page slugs, because
-  Lexical's `BlocksFeature` cannot offer blocks per document.
+  `sections` (the `sections` blocks, rendered by `RenderBlocks`). The block lists per context
+  live in `src/blocks/slugs.ts`; the résumé blocks (`PAGE_RESUME_BLOCK_SLUGS`) are offered only on
+  the `resume` page, which alone gets the section navigation (`src/collections/Pages/constants.ts`).
+  A page's rich text also offers the legal blocks, on every page: Lexical's `BlocksFeature` cannot
+  offer blocks per document.
 - **Server-rendered rich-text blocks**: `RichText` is a Client Component, so a block whose
   renderer is an async Server Component (the legal blocks) is listed in
   `src/blocks/serverRenderedBlockSlugs.ts`, rendered ahead of time by `renderServerBlocks` and
@@ -248,10 +249,10 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   still waiting under that key. The list view's menu and `bun run regenerate` go through the
   `regenerate` task, which queues one job per document. A new derived field becomes a step or a
   task in `DOCUMENT_TASK_DEFINITIONS`.
-- **Migrations and fixtures**: `src/migrations/` starts with a baseline (the protected pages, their
-  navigation and `applyPageFixtures`, `src/lib/seed/fixtures.ts`). Add a migration only to reshape
-  data that already exists; content a fresh database needs to render goes into the fixtures, which
-  fill empty fields only (`bun run seed:fixtures`).
+- **Migrations**: `src/migrations/` starts with a baseline that creates the protected pages with the
+  content they need to render (résumé block captions, the legal notice's data blocks) and their
+  navigation menus. Content a fresh database needs goes into that baseline; add a new migration
+  only to reshape data that already exists.
 - **Large screens**: beyond 1920px the root font size grows with the viewport
   (`src/styles/frontend.css`), so rem-based layout scales up on large and smart screens. Size
   layout in rem (Tailwind's scale), not px, or it won't follow.

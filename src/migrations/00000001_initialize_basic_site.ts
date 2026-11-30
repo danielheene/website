@@ -6,7 +6,6 @@ import {
   HEADER_NAVIGATION_SLUG,
 } from '@/collections/NavMenus/constants'
 import { extractErrorMessage } from '@/lib/extractErrorMessage'
-import { applyPageFixtures } from '@/lib/seed/fixtures'
 import { root, paragraph, text, heading, list, link } from '@/lib/seed/lexical'
 import { BlockSlug } from '@/types/blocks'
 import { CollectionSlug } from '@/types/collections'
@@ -130,10 +129,10 @@ export async function up({ payload, req, session: _session }: MigrateUpArgs): Pr
         heading('Fonts', 'h3'),
         list(
           [
-            [text('PP Frama'), link('[Pangram Pangram]', 'https://pangrampangram.com')],
-            [text('PP Frama Text'), link('[Pangram Pangram]', 'https://pangrampangram.com')],
-            [text('PP Supply Mono'), link('[Pangram Pangram]', 'https://pangrampangram.com')],
-            [text('PP Supply Sans'), link('[Pangram Pangram]', 'https://pangrampangram.com')],
+            [text('PP Frama ', 1), link('(Pangram Pangram)', 'https://pangrampangram.com')],
+            [text('PP Frama Text ', 1), link('(Pangram Pangram)', 'https://pangrampangram.com')],
+            [text('PP Supply Mono ', 1), link('(Pangram Pangram)', 'https://pangrampangram.com')],
+            [text('PP Supply Sans ', 1), link('(Pangram Pangram)', 'https://pangrampangram.com')],
           ],
           'bullet',
         ),
@@ -196,11 +195,6 @@ export async function up({ payload, req, session: _session }: MigrateUpArgs): Pr
       customLink('Privacy Policy', '/privacy-policy'),
       customLink('llms.txt', '/llms.txt'),
     ],
-  })
-
-  await applyPageFixtures({
-    payload,
-    req,
   })
 }
 

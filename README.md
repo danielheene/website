@@ -163,7 +163,6 @@ bun run dev:email        # React Email preview server (http://localhost:3005)
 | `bun run regenerate` | Queues a document task for every document of a collection: `bun run regenerate <task> <collection> [step ...]` (e.g. `generateMeta pages description`). |
 | `bun run release` | Runs semantic-release to calculate version, tag, and publish changelog. |
 | `bun run release:dry-run` | Runs semantic-release in dry-run mode. |
-| `bun run seed:fixtures` | Fills the protected pages' empty fixture fields (résumé block captions, legal notice blocks); existing content stays. |
 | `bun run seed:pages` | Seeds fixture pages (`-- --count <n>`, default 10; `seed:pages:clean` removes them). |
 | `bun run seed:pages:clean` | Removes fixture pages. |
 | `bun run seed:posts` | Seeds fixture blog posts and media (`-- --count <n>`, default 10; `seed:posts:clean` removes them). |
@@ -300,7 +299,7 @@ The source of truth is declared as a Zod schema in `src/types/environment.ts`. I
 │   ├── jobs-queue/               # Payload job tasks, workflows, their handlers, and health checks
 │   ├── lib/                      # Utilities, grouped by domain: access/, hooks/, payloadHooks/, actions/,
 │   │                             #   fetchers/, sse/, seed/, redirects/, references/, anthropic/, etc.
-│   ├── migrations/               # Baseline (protected pages, navigation, fixtures), then data reshapes
+│   ├── migrations/               # Baseline (protected pages, their content, navigation), then data reshapes
 │   ├── pdf/                      # PDF resume generator components (@react-pdf/renderer)
 │   ├── plugins/                  # Custom Payload plugins (redirects, references)
 │   ├── styles/                   # CSS and Tailwind 4 stylesheets
@@ -393,9 +392,6 @@ bun run seed:pages:clean     # Removes seeded pages
 # Seed Resume Documents
 bun run seed:resume-documents        # Creates an older and a newer resume document (no PDFs)
 bun run seed:resume-documents:clean  # Removes them
-
-# Fill the protected pages' empty fixture fields (also applied by the baseline migration)
-bun run seed:fixtures
 ```
 
 The same seed/clean logic (`src/lib/seed/`) is also available from the admin panel, where it runs as a queued job.
