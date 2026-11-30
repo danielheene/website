@@ -1,17 +1,22 @@
+import { draftMode } from 'next/headers'
 import Link from 'next/link'
 
 import { cn } from 'tailwind-variants'
 
+import { HEADER_NAVIGATION_SLUG } from '@/collections/NavMenus/constants'
 import { CMSLink } from '@/components/Link'
 import { Logo } from '@/components/Logo'
-import { fetchSiteSettingsCached } from '@/lib/fetchers'
+import { fetchNavMenusBySlugPattern } from '@/lib/fetchers/fetchNavMenusBySlugPattern'
+
+import { MobileNav } from './MobileNav.client'
 
 export const Header = async () => {
-  const {
-    header: { mainNavigation },
-  } = await fetchSiteSettingsCached()
+  const { isEnabled: isDraftModeEnabled } = await draftMode()
 
-  const hasNavEntries = Array.isArray(mainNavigation.entries) && mainNavigation.entries.length > 0
+  const [headerNavMenu] = await fetchNavMenusBySlugPattern({
+    slugPattern: HEADER_NAVIGATION_SLUG,
+    draft: isDraftModeEnabled,
+  })
 
   return (
     <header
@@ -27,18 +32,29 @@ export const Header = async () => {
     >
       <nav className={cn(['container mt-4 h-16', 'flex flex-row items-center justify-between'])}>
         <Link href="/" className="flex h-10 items-center" aria-label="Home">
-          <Logo variant="inline" className="hidden text-3xl text-inherit md:block" />
-          <Logo variant="square" className="block text-3xl text-inherit md:hidden" />
+          <Logo variant="inline" color="white" className="hidden text-3xl md:block" />
+          <Logo variant="square" color="white" className="block text-3xl md:hidden" />
         </Link>
 
-        {hasNavEntries && (
-          <ul className="flex list-disc flex-row items-center gap-8">
-            {mainNavigation.entries.map(({ id, ...link }) => (
-              <li key={id} className="flex h-10 items-center font-mono">
-                <CMSLink {...link} className="text-3xl leading-none no-underline" />
-              </li>
-            ))}
-          </ul>
+        {headerNavMenu?.entries && (
+          <>
+            <ul className="hidden list-disc flex-row items-center gap-8 md:flex">
+              {headerNavMenu.entries.map(({ id, ...link }) => (
+                <li key={id} className="flex h-10 items-center font-mono">
+                  <CMSLink {...link} className="text-3xl leading-none no-underline" />
+                </li>
+              ))}
+            </ul>
+            <MobileNav className="md:hidden">
+              <ul className="flex flex-col gap-6">
+                {headerNavMenu.entries.map(({ id, ...link }) => (
+                  <li key={id} className="font-mono">
+                    <CMSLink {...link} className="text-4xl leading-none no-underline" />
+                  </li>
+                ))}
+              </ul>
+            </MobileNav>
+          </>
         )}
       </nav>
     </header>

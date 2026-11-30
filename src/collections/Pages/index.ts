@@ -2,6 +2,7 @@ import type { AccessArgs, CollectionConfig, FilterOptionsProps } from 'payload'
 
 import { PAGE_BLOCK_SLUGS } from '@/blocks'
 import { revalidatePage } from '@/collections/Pages/hooks/revalidatePage'
+import { sanitizePageDataByLayout } from '@/collections/Pages/hooks/sanitizeDataByLayout'
 import {
   hideVersionsTabForSingleVersion,
   SINGLE_VERSION_DRAFTS,
@@ -18,6 +19,7 @@ import { TitleField } from '@/fields/Title'
 import { authenticated } from '@/lib/access/authenticated'
 import { authenticatedOrPublished } from '@/lib/access/authenticatedOrPublished'
 import { generatePreviewPath } from '@/lib/generatePreviewPath'
+import { enqueueGenerateMeta } from '@/lib/payloadHooks/enqueueGenerateMeta'
 import { routeIndexHooks } from '@/lib/payloadHooks/routeIndexHooks'
 import { AdminGroup } from '@/types/admin-panel'
 import { BlockSlug } from '@/types/blocks'
@@ -107,11 +109,10 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
     ProtectedField(),
 
     SlugField({
-      fieldToUse: 'title',
       overrides: {
         access: {
           update: ({ doc }) => {
-            return !doc?.protected
+            return !(doc?.protected && doc?.slug)
           },
         },
       },
@@ -200,10 +201,10 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
         {
           label: 'Content',
           fields: [
-            // Same name and editor as BlogPosts' `content`, so both render through
-            // the shared article layout.
+            // Named after the layout that shows it (`richText`, as `sections` is); same editor as
+            // BlogPosts' `content`, so both render through the shared article layout.
             RichTextField({
-              name: 'content',
+              name: 'richText',
               editorVariant: 'post',
               modifyBlocks: (blocks) => [
                 ...blocks,
@@ -252,7 +253,12 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
     GeneratorFlagsField(),
   ],
   hooks: {
-    afterChange: [revalidatePage, routeIndexHook.afterChange],
+    beforeValidate: [sanitizePageDataByLayout],
+    afterChange: [
+      revalidatePage,
+      enqueueGenerateMeta(CollectionSlug.Pages),
+      routeIndexHook.afterChange,
+    ],
     afterDelete: [routeIndexHook.afterDelete],
   },
   trash: true,

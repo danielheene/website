@@ -8,12 +8,12 @@ import {
   generateAnthropicText,
 } from '@/lib/anthropic/generateAnthropicText'
 import { parseHtmlToLexical } from '@/lib/lexical/parseHtmlToLexical'
-import { BilingualLanguageLabel, BilingualLanguageValue } from '@/types/bilingualLanguage'
+import { BilingualLanguageLabel, type BilingualLanguage } from '@/types/bilingualLanguage'
 
 type FetchAnthropicTranslationArgs = {
   value: SerializedEditorState
-  sourceLanguage: BilingualLanguageValue
-  targetLanguage: BilingualLanguageValue
+  sourceLanguage: BilingualLanguage
+  targetLanguage: BilingualLanguage
 }
 
 /**

@@ -31,6 +31,9 @@ import { OmitDeep } from 'type-fest'
 import { IconPickerFeature } from '@/fields/Icon/lexical/feature.server'
 import { linkFeatureFields } from '@/fields/Link'
 import { BlockSlug, BlockSlugValue } from '@/types/blocks'
+import { CollectionSlug } from '@/types/collections'
+
+import { uploadDisplayFields } from './uploadFields'
 
 export const RichTextEditorVariant = {
   Minimal: 'minimal',
@@ -224,7 +227,13 @@ function createRichTextEditor({
       ChecklistFeature(),
       BlockquoteFeature(),
       InlineCodeFeature(),
-      UploadFeature(),
+      // only images and videos render inside rich text, so only they get the layout fields
+      UploadFeature({
+        collections: {
+          [CollectionSlug.MediaImages]: { fields: uploadDisplayFields },
+          [CollectionSlug.MediaVideos]: { fields: uploadDisplayFields },
+        },
+      }),
     ]
   }
 

@@ -98,6 +98,7 @@ export const documentSectionSchema = z.union([
 ])
 
 export const documentSchema = z.strictObject({
+  isDraftMode: z.boolean(),
   locale: z.literal(['en', 'de']).default('en'),
   documentUrl: z.url(),
   document: z.strictObject({

@@ -8,7 +8,9 @@ import type {
 } from 'payload'
 import { GroupField } from '@payloadcms/ui'
 
-import { type BilingualLanguage, eventName, generateFieldId } from './_shared'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
+
+import { eventName, generateFieldId } from './_shared'
 
 export const FieldComponent: GroupFieldClientComponent = (props) => {
   const {

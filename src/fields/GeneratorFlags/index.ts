@@ -31,6 +31,7 @@ export const GENERATOR_FLAGS = [
   'thumbnail',
   'document',
   'audio-thumbnail',
+  'narration',
   'video-thumbnail',
   'document-thumbnail',
   'unsplash-import',

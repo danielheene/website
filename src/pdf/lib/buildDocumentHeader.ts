@@ -1,6 +1,6 @@
 import { fetchGlobalUserSettings } from '@/lib/fetchers'
-import type { BilingualLanguage } from '@/lib/i18n'
 import { DocumentHeader } from '@/pdf/types'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 
 export const buildDocumentHeader = async (locale: BilingualLanguage): Promise<DocumentHeader> => {
   const { portrait, address, phoneNumber, email, url, sameAs } =

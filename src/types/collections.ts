@@ -3,14 +3,14 @@ import type {
   CollectionSlug as RegisteredCollectionSlug,
 } from 'payload'
 
-import type { BilingualLanguage, ReducedToBilingualLanguage } from '@/lib/i18n'
+import type { ReducedToBilingualLanguage } from '@/lib/i18n'
 import { ResolvedRelations } from '@/lib/resolveRelation'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 
 export const CollectionSlug = {
   Pages: 'pages',
   BlogPosts: 'posts',
   BlogTopics: 'topics',
-  Users: 'users',
 
   /* Media Upload Collections */
   MediaImages: 'images',
@@ -26,14 +26,16 @@ export const CollectionSlug = {
   ResumeSkills: 'resume-skills',
   ResumeSkillTags: 'resume-skill-tags',
 
+  /* Settings */
+  Users: 'users',
+  NavMenus: 'nav-menus',
+
   /* Bookkeeping */
   DocumentReferences: 'document-references',
   Redirects: 'redirects',
 
   /* Payload Internal Collections */
-  PayloadExports: 'payload-exports',
   PayloadFolders: 'payload-folders',
-  PayloadImports: 'payload-imports',
   PayloadJobs: 'payload-jobs',
   PayloadKVS: 'payload-kvs',
   PayloadLockedDocuments: 'payload-locked-documents',

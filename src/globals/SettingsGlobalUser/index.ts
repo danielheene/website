@@ -447,7 +447,7 @@ export const GlobalUserSettings: GlobalConfig<GlobalSlug['GlobalUserSettings']> 
                       Those links are also used in the footer of the website in the same order.
                     `,
                     components: {
-                      Description: '@/fields/SectionGroup/components/DescriptionComponent',
+                      Description: '@/components/AdminPanel/FieldDescriptionMultiline',
                       RowLabel: '@/globals/SettingsGlobalUser/components/SameAsRowLabel',
                     },
                   },

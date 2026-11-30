@@ -2,90 +2,16 @@ import Link from 'next/link'
 
 import { cn } from 'tailwind-variants'
 
-import { FooterLegalLinks } from '@/components/Footer/FooterLegalLinks'
-import { FooterNavGroups } from '@/components/Footer/FooterNavGroups'
 import { Logo } from '@/components/Logo'
 import { ServiceStatus } from '@/components/ServiceStatus'
-import type { LinkFieldDataLean, NavEntry } from '@/fields/Link/lib/resolveLinkTarget'
-import { fetchGlobalUserSettingsCached, fetchSiteSettingsCached } from '@/lib/fetchers'
 
+import { FooterMetaNavigation } from './FooterMetaNavigation'
+import { FooterNavGroups } from './FooterNavGroups'
 import { FooterSocialLinks } from './FooterSocialLinks'
 import { FooterThemeSwitch } from './FooterThemeSwitch'
 
-export const Footer = async () => {
-  const {
-    footer: { column1, column2, column3, legalPages },
-  } = await fetchSiteSettingsCached()
-
-  const { phoneNumber, email, sameAs } = await fetchGlobalUserSettingsCached()
-
-  // Typed rather than inferred: these are hand-built `LinkFieldData` values
-  // that never pass through the CMS, so an inferred `any[]` would let them
-  // drift from the field's shape without `tsc` noticing — which is exactly
-  // how they kept the removed `type`/`icon` keys through the link rework.
-  const socialLinks: {
-    id: string
-    link: LinkFieldDataLean
-  }[] = []
-
-  if (email) {
-    socialLinks.push({
-      id: 'email',
-      link: {
-        linkType: 'custom',
-        url: `mailto:${email}`,
-        text: 'Email',
-        iconBefore: 'mail',
-        iconOnly: true,
-        newTab: true,
-      },
-    })
-  }
-
-  if (phoneNumber?.uri) {
-    socialLinks.push({
-      id: 'phoneNumber',
-      link: {
-        linkType: 'custom',
-        url: phoneNumber.uri,
-        text: 'Phone Number',
-        iconBefore: 'phone',
-        newTab: true,
-        iconOnly: true,
-      },
-    })
-  }
-
-  sameAs.forEach(({ id, name, url, icon }) => {
-    socialLinks.push({
-      id,
-      link: {
-        linkType: 'custom',
-        url,
-        text: name,
-        iconBefore: icon,
-        iconOnly: true,
-        newTab: true,
-      },
-    })
-  })
-
-  // `column1`/`column2`/`column3` come straight off `fetchSiteSettingsCached()`,
-  // typed against the generated (unnarrowed) `NavEntries` — `reference.value`
-  // there is `string | Page`, and `Page.content` recursively embeds more link
-  // fields, so it can't be assigned to `FooterNavGroups`' lean prop type
-  // without TypeScript trying (and failing) to unify two different expansions
-  // of that recursion. `resolveRelations` has already depth-limited the real
-  // data to what `NavEntry` describes; the cast just tells TypeScript that,
-  // same as the `LinkFieldDataLean` casts in `RichText/serialize.tsx`.
-  const navGroups = (
-    [column1, column2, column3] as {
-      isActive?: boolean | null
-      title?: string | null
-      entries?: NavEntry[] | null
-    }[]
-  ).filter(({ isActive }) => isActive === true)
-
+/** Each part loads its own data (menus, contact links, live status) behind its own Suspense boundary. */
+export const Footer = () => {
   return (
     <footer
       className={cn([
@@ -94,27 +20,21 @@ export const Footer = async () => {
         '[--footer-header-gap:12px] md:[--footer-header-gap:16px] lg:[--footer-header-gap:20px]',
       ])}
     >
-      <section className="container before:my-20 before:block before:h-px before:bg-foreground/50">
-        <div className="relative grid grid-cols-12 gap-4 lg:gap-6 xl:gap-8">
-          <div className="col-span-12 flex flex-col gap-8 2xl:col-span-6">
-            <Link href="/">
-              <Logo
-                variant="inline"
-                className="mb-(--footer-header-gap) h-(--footer-header-height)"
-              />
-            </Link>
-            <FooterSocialLinks socialLinks={socialLinks} />
-            <ServiceStatus />
-          </div>
-          <div className="col-span-12 flex flex-col gap-8 2xl:col-span-6">
-            <FooterNavGroups navGroups={navGroups} className="w-full" />
-          </div>
-          <div className="absolute top-0 right-0"></div>
+      <section className="container before:my-12 before:block before:h-px before:bg-foreground/50 md:before:my-20">
+        <div className="flex flex-col-reverse items-center gap-8 md:flex-row md:justify-between">
+          <Link href="/">
+            <Logo variant="inline" className="h-6 md:h-8 lg:h-10" />
+          </Link>
+          <FooterThemeSwitch />
+        </div>
+        <div className="mt-12 flex flex-col items-center gap-6 md:flex-row md:gap-8 lg:gap-10">
+          <FooterSocialLinks />
+          <FooterNavGroups />
         </div>
 
-        <div className="mt-8 flex flex-col justify-between gap-4 border-t py-8 md:flex-row md:items-center md:text-left">
-          <FooterThemeSwitch />
-          <FooterLegalLinks entries={legalPages.entries} />
+        <div className="mt-12 flex flex-col items-center gap-6 border-t py-8 md:mt-16 md:flex-row md:justify-between">
+          <ServiceStatus className="md:mr-auto" />
+          <FooterMetaNavigation className="md:ml-auto" />
         </div>
       </section>
     </footer>

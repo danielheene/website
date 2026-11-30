@@ -1,21 +1,23 @@
 import type { BlockSlug as RegisteredBlockSlug } from 'payload'
 
-import { CodeBlock } from '@/blocks/CodeBlock'
-import { FeatureCardsBlock } from '@/blocks/FeatureCardsBlock'
-import { HighlightBoxBlock } from '@/blocks/HighlightBoxBlock'
-import { LegalAttributionsBlock } from '@/blocks/LegalAttributionsBlock'
-import { LegalPublisherInformationBlock } from '@/blocks/LegalPublisherInformationBlock'
-import { LinkGroupBlock } from '@/blocks/LinkGroupBlock'
-import { ResumeAboutMeBlock } from '@/blocks/ResumeAboutMeBlock'
-import { ResumeContactBlock } from '@/blocks/ResumeContactBlock'
-import { ResumeCustomersBlock } from '@/blocks/ResumeCustomersBlock'
-import { ResumeDownloadsBlock } from '@/blocks/ResumeDownloadsBlock'
-import { ResumeExperienceBlock } from '@/blocks/ResumeExperienceBlock'
-import { ResumeProjectsBlock } from '@/blocks/ResumeProjectsBlock'
-import { RichTextBlock } from '@/blocks/RichTextBlock'
-import { TrendingBlogPostsBlock } from '@/blocks/TrendingBlogPostsBlock'
-import { TwoColumnContentBlock } from '@/blocks/TwoColumnContentBlock'
 import { BlockSlug } from '@/types/blocks'
+
+import { CodeBlock } from './CodeBlock'
+import { FeatureCardsBlock } from './FeatureCardsBlock'
+import { HighlightBoxBlock } from './HighlightBoxBlock'
+import { LegalAttributionsBlock } from './LegalAttributionsBlock'
+import { LegalPublisherInformationBlock } from './LegalPublisherInformationBlock'
+import { LinkGroupBlock } from './LinkGroupBlock'
+import { ResumeAboutMeBlock } from './ResumeAboutMeBlock'
+import { ResumeContactBlock } from './ResumeContactBlock'
+import { ResumeCustomersBlock } from './ResumeCustomersBlock'
+import { ResumeDownloadsBlock } from './ResumeDownloadsBlock'
+import { ResumeExperienceBlock } from './ResumeExperienceBlock'
+import { ResumeFeatureCardsBlock } from './ResumeFeatureCardsBlock'
+import { ResumeProjectsBlock } from './ResumeProjectsBlock'
+import { RichTextBlock } from './RichTextBlock'
+import { TrendingBlogPostsBlock } from './TrendingBlogPostsBlock'
+import { TwoColumnContentBlock } from './TwoColumnContentBlock'
 
 export const BLOCKS = [
   /* general blocks */
@@ -37,6 +39,7 @@ export const BLOCKS = [
   ResumeDownloadsBlock,
   ResumeExperienceBlock,
   ResumeProjectsBlock,
+  ResumeFeatureCardsBlock,
 
   /* blog related blocks */
   TrendingBlogPostsBlock,

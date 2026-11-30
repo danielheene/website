@@ -2,7 +2,7 @@ import { TextFieldServerComponent, TextFieldServerProps } from 'payload'
 
 import { z } from 'zod'
 
-import { BilingualLanguage } from '@/lib/i18n'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 
 import {
   TemplateFieldAnnotation,

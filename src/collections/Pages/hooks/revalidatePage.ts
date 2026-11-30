@@ -4,7 +4,7 @@ import { revalidateCache } from '@/lib/revalidation/revalidateCache'
 import { CollectionSlug } from '@/types/collections'
 import type { Page } from '@/types/payload'
 
-const toPagePath = (slug: string) => (slug === 'home' ? '/' : `/${slug}`)
+export const toPagePath = (slug: string) => (slug === 'home' ? '/' : `/${slug}`)
 
 export const revalidatePage: CollectionAfterChangeHook<Page> = async ({
   doc,
@@ -25,9 +25,9 @@ export const revalidatePage: CollectionAfterChangeHook<Page> = async ({
 
   payload.logger.info(`Revalidating pages: ${paths.join(', ') || '(tag only)'}`)
 
-  await revalidateCache({
-    // the sitemap caches page queries under this tag
-    tags: [CollectionSlug.Pages],
+  void revalidateCache({
+    // the sitemap caches page queries under this tag; menus link pages by their populated slug
+    tags: [CollectionSlug.Pages, CollectionSlug.NavMenus],
     paths,
   })
 

@@ -3,9 +3,11 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import { extractErrorMessage } from '@/lib/extractErrorMessage'
-import { BilingualLanguage, reduceDataToBilingualLanguage } from '@/lib/i18n'
+import { reduceDataToBilingualLanguage } from '@/lib/i18n'
 import { resolveRelations } from '@/lib/resolveRelation'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 import { CollectionData, CollectionSlug } from '@/types/collections'
+import { ResumeDocumentsSelect } from '@/types/payload'
 
 export type FetchedDocument = Pick<
   CollectionData<CollectionSlug['ResumeDocuments']>,
@@ -39,63 +41,40 @@ async function fetchDocumentBySlugRaw(
     config,
   })
 
-  let realSlug: string = slug
-
-  /**
-   * Resolve the special "latest" slug to the most recently created document.
-   */
-  if (slug === 'latest') {
-    try {
-      const {
-        docs: [latestDoc],
-      } = await payload.find({
-        collection: CollectionSlug.ResumeDocuments,
-        overrideAccess: true,
-        draft,
-        limit: 1,
-        sort: '-createdAt',
-        select: {
-          slug: true,
-        },
-      })
-
-      if (latestDoc && latestDoc.slug) {
-        realSlug = latestDoc.slug
-      }
-    } catch (error) {
-      console.error('[fetchDocumentBySlugRaw]', extractErrorMessage(error))
-    }
+  // `id` is always returned, so the select type has no key for it
+  const select: ResumeDocumentsSelect = {
+    title: true,
+    createdAt: true,
+    slug: true,
+    document_en: true,
+    document_de: true,
+    thumbnails_en: true,
+    thumbnails_de: true,
+    checksum_en: true,
+    checksum_de: true,
   }
 
-  /**
-   * Fetch the document by slug
-   */
   try {
-    const {
-      docs: [doc],
-    } = await payload.find({
+    const findOptions = {
       collection: CollectionSlug.ResumeDocuments,
       overrideAccess: true,
       draft,
       limit: 1,
-      where: {
-        slug: {
-          equals: realSlug,
-        },
-      },
-      select: {
-        id: true,
-        title: true,
-        createdAt: true,
-        slug: true,
-        document_en: true,
-        document_de: true,
-        thumbnails_en: true,
-        thumbnails_de: true,
-        checksum_en: true,
-        checksum_de: true,
-      },
-    })
+      select,
+      ...(slug === 'latest'
+        ? { sort: '-createdAt' }
+        : {
+            where: {
+              slug: {
+                equals: slug,
+              },
+            },
+          }),
+    }
+
+    const {
+      docs: [doc],
+    } = await payload.find(findOptions)
 
     if (!doc) return null
 

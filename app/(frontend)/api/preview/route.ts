@@ -1,21 +1,7 @@
-import { timingSafeEqual } from 'node:crypto'
-
 import { draftMode } from 'next/headers'
 import { redirect } from 'next/navigation'
 
-/**
- * Compares the supplied secret in constant time, so the endpoint does not leak
- * the expected value one character at a time through response timing.
- * `timingSafeEqual` requires equal-length buffers, hence the length check.
- */
-const matchesPreviewSecret = (candidate: string): boolean => {
-  const expected = Buffer.from(process.env.PREVIEW_SECRET ?? '')
-  const supplied = Buffer.from(candidate)
-
-  if (expected.length === 0 || expected.length !== supplied.length) return false
-
-  return timingSafeEqual(expected, supplied)
-}
+import { matchesPreviewSecret } from '@/lib/matchesPreviewSecret'
 
 /** Rejects anything but a same-site relative path, so `redirect()` can't be turned into an open redirect. */
 const isRelativePath = (path: string): boolean => path.startsWith('/') && !path.startsWith('//')

@@ -40,8 +40,9 @@ export const envSchema = z.object({
   STATUS_PAGE_WORKER_HEARTBEAT_PUSH_URL: emptyAsUndefined(z.url()),
 
   /**
-   * Base URL used by generateResumeDocumentRedirectURL to build the
-   * redirect target for /download/resume.pdf and localized resume jobs.
+   * Base of the short link printed into each resume PDF, e.g.
+   * `https://resume.heene.io` for `https://resume.heene.io/<resume-slug>`
+   * (`generateResumeDocumentRedirectURL`).
    */
   RESUME_REDIRECT_URL_BASE: z.url(),
 
@@ -68,9 +69,9 @@ export const envSchema = z.object({
   /**
    * Self-hosted Iconify API.
    *
-   * Public because the browser resolves icon SVGs and runs picker searches
-   * against it directly; the cached `/api/icons/collection` route uses the same
-   * origin server-side.
+   * Public because the browser resolves icon SVGs, loads the picker's collections
+   * and runs its searches against it directly; the email icon route
+   * (`/api/icons/png`) uses the same origin server-side.
    */
   NEXT_PUBLIC_ICONIFY_API: z.url().default('https://icons.heene.io'),
 
@@ -82,6 +83,9 @@ export const envSchema = z.object({
   ANTHROPIC_API_KEY: z.string(),
   MAPBOX_API_KEY: z.string(),
   UNSPLASH_ACCESS_KEY: emptyAsUndefined(z.string()),
+
+  /** Narrates published blog posts (`generateBlogPostAudio`); without it the task skips. */
+  OPENAI_API_KEY: emptyAsUndefined(z.string()),
 
   /**
    * Cloudflare Tunnel is used to expose the app to the internet on local development

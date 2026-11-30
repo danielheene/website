@@ -1,7 +1,8 @@
 import type { GlobalSlug as RegisteredGlobalSlug, TypedGlobal } from 'payload'
 
-import type { BilingualLanguage, ReducedToBilingualLanguage } from '@/lib/i18n'
+import type { ReducedToBilingualLanguage } from '@/lib/i18n'
 import { ResolvedRelations } from '@/lib/resolveRelation'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 
 export const GlobalSlug = {
   SiteSettings: 'settings-site',

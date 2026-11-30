@@ -14,13 +14,15 @@ import { TitleField } from '@/fields/Title'
 import { authenticated } from '@/lib/access/authenticated'
 import { authenticatedOrPublished } from '@/lib/access/authenticatedOrPublished'
 import { generatePreviewPath } from '@/lib/generatePreviewPath'
+import { enqueueGenerateMeta } from '@/lib/payloadHooks/enqueueGenerateMeta'
 import { routeIndexHooks } from '@/lib/payloadHooks/routeIndexHooks'
 import { AdminGroup } from '@/types/admin-panel'
 import { CollectionSlug } from '@/types/collections'
 import { BlogPostData } from '@/types/payload'
 
+import { enqueueCalculateReadingTime } from './hooks/enqueueCalculateReadingTime'
+import { enqueueGenerateAudio } from './hooks/enqueueGenerateAudio'
 import { enqueueGenerateExcerpt } from './hooks/enqueueGenerateExcerpt'
-import { generateReadingTime } from './hooks/generateReadingTime'
 import { revalidateBlogPost } from './hooks/revalidateBlogPost'
 
 const routeIndexHook = routeIndexHooks(CollectionSlug.BlogPosts)
@@ -84,8 +86,14 @@ export const BlogPosts: CollectionConfig<CollectionSlug['BlogPosts']> = {
     },
   },
   hooks: {
-    beforeChange: [generateReadingTime],
-    afterChange: [revalidateBlogPost, enqueueGenerateExcerpt, routeIndexHook.afterChange],
+    afterChange: [
+      revalidateBlogPost,
+      enqueueGenerateExcerpt,
+      enqueueCalculateReadingTime,
+      enqueueGenerateAudio,
+      enqueueGenerateMeta(CollectionSlug.BlogPosts),
+      routeIndexHook.afterChange,
+    ],
     afterDelete: [routeIndexHook.afterDelete],
   },
   fields: [
@@ -96,9 +104,7 @@ export const BlogPosts: CollectionConfig<CollectionSlug['BlogPosts']> = {
 
     /* -------------- Sidebar Content -------------- */
 
-    SlugField({
-      fieldToUse: 'title',
-    }),
+    SlugField(),
     {
       name: 'topics',
       type: 'relationship',
@@ -151,6 +157,39 @@ export const BlogPosts: CollectionConfig<CollectionSlug['BlogPosts']> = {
           admin: {
             readOnly: true,
             width: '50%',
+          },
+        },
+      ],
+    },
+
+    {
+      name: 'audio',
+      type: 'group',
+      label: 'Audio Version',
+      admin: {
+        position: 'sidebar',
+        description:
+          'Read aloud by OpenAI text-to-speech whenever a published post’s title or text changes.',
+        disableListColumn: true,
+        disableListFilter: true,
+        disableGroupBy: true,
+      },
+      fields: [
+        {
+          name: 'file',
+          type: 'upload',
+          label: false,
+          relationTo: CollectionSlug.MediaAudios,
+          admin: {
+            readOnly: true,
+          },
+        },
+        {
+          // hash of the narrated text, so saves that leave it unchanged don't record it again
+          name: 'sourceHash',
+          type: 'text',
+          admin: {
+            hidden: true,
           },
         },
       ],

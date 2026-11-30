@@ -24,8 +24,11 @@ import { extractErrorMessage } from '@/lib/extractErrorMessage'
 import { isEmptyValue } from '@/lib/lexical/isEmptyValue'
 import type { AutoTranslateBilingualFieldProgress } from '@/lib/sse/channels'
 import { bilingualTranslateChannel } from '@/lib/sse/channels'
-import type { BilingualLanguageValue } from '@/types/bilingualLanguage'
-import { BilingualLanguage, BilingualLanguageLabel } from '@/types/bilingualLanguage'
+import {
+  BilingualLanguageLabel,
+  BilingualLanguageMap,
+  type BilingualLanguage,
+} from '@/types/bilingualLanguage'
 
 /** Swaps the last path segment for `name`, e.g. `task.controls` -> `task.en`. */
 const siblingPath = (path: string, name: string): string => {
@@ -88,8 +91,8 @@ export const TranslateControls: UIFieldClientComponent = ({
    * then starts tracking its job id so the SSE effects below pick it up. */
   const runTranslate = useCallback(
     async (
-      source: BilingualLanguageValue,
-      target: BilingualLanguageValue,
+      source: BilingualLanguage,
+      target: BilingualLanguage,
       sourceValue: SerializedEditorState | undefined,
       setIsTranslating: (value: boolean) => void,
       setJobId: (value: string | null) => void,
@@ -124,8 +127,8 @@ export const TranslateControls: UIFieldClientComponent = ({
 
   const translate = useCallback(
     (
-      source: BilingualLanguageValue,
-      target: BilingualLanguageValue,
+      source: BilingualLanguage,
+      target: BilingualLanguage,
       sourceValue: SerializedEditorState | undefined,
       targetValue: SerializedEditorState | undefined,
       setIsTranslating: (value: boolean) => void,
@@ -179,7 +182,7 @@ export const TranslateControls: UIFieldClientComponent = ({
    * success, and releases the translating/job-id state on every outcome. */
   const handleProgress = useCallback(
     (
-      target: BilingualLanguageValue,
+      target: BilingualLanguage,
       targetFieldPath: string,
       setIsTranslating: (value: boolean) => void,
       setJobId: (value: string | null) => void,
@@ -242,8 +245,8 @@ export const TranslateControls: UIFieldClientComponent = ({
 
     if (isEmptyValue(enValue) && !isEmptyValue(deValue) && !isTranslatingToEn && !jobIdToEn) {
       void runTranslate(
-        BilingualLanguage.German,
-        BilingualLanguage.English,
+        BilingualLanguageMap.German,
+        BilingualLanguageMap.English,
         deValue,
         setIsTranslatingToEn,
         setJobIdToEn,
@@ -252,8 +255,8 @@ export const TranslateControls: UIFieldClientComponent = ({
 
     if (isEmptyValue(deValue) && !isEmptyValue(enValue) && !isTranslatingToDe && !jobIdToDe) {
       void runTranslate(
-        BilingualLanguage.English,
-        BilingualLanguage.German,
+        BilingualLanguageMap.English,
+        BilingualLanguageMap.German,
         enValue,
         setIsTranslatingToDe,
         setJobIdToDe,
@@ -275,7 +278,7 @@ export const TranslateControls: UIFieldClientComponent = ({
     enabled: Boolean(jobIdToDe),
     onMessage: jobIdToDe
       ? handleProgress(
-          BilingualLanguage.German,
+          BilingualLanguageMap.German,
           siblingPath(path, 'de'),
           setIsTranslatingToDe,
           setJobIdToDe,
@@ -289,7 +292,7 @@ export const TranslateControls: UIFieldClientComponent = ({
     enabled: Boolean(jobIdToEn),
     onMessage: jobIdToEn
       ? handleProgress(
-          BilingualLanguage.English,
+          BilingualLanguageMap.English,
           siblingPath(path, 'en'),
           setIsTranslatingToEn,
           setJobIdToEn,
@@ -315,12 +318,12 @@ export const TranslateControls: UIFieldClientComponent = ({
         size="icon-sm"
         variant="secondary"
         className="shrink grow basis-1/2"
-        aria-label={`Translate ${BilingualLanguageLabel[BilingualLanguage.English]} to ${BilingualLanguageLabel[BilingualLanguage.German]}`}
+        aria-label={`Translate ${BilingualLanguageLabel[BilingualLanguageMap.English]} to ${BilingualLanguageLabel[BilingualLanguageMap.German]}`}
         disabled={isEmptyValue(enValue) || isTranslatingToDe}
         onClick={() =>
           translate(
-            BilingualLanguage.English,
-            BilingualLanguage.German,
+            BilingualLanguageMap.English,
+            BilingualLanguageMap.German,
             enValue,
             deValue,
             setIsTranslatingToDe,
@@ -336,12 +339,12 @@ export const TranslateControls: UIFieldClientComponent = ({
         size="icon-sm"
         variant="secondary"
         className="shrink grow basis-1/2"
-        aria-label={`Translate ${BilingualLanguageLabel[BilingualLanguage.German]} to ${BilingualLanguageLabel[BilingualLanguage.English]}`}
+        aria-label={`Translate ${BilingualLanguageLabel[BilingualLanguageMap.German]} to ${BilingualLanguageLabel[BilingualLanguageMap.English]}`}
         disabled={isEmptyValue(deValue) || isTranslatingToEn}
         onClick={() =>
           translate(
-            BilingualLanguage.German,
-            BilingualLanguage.English,
+            BilingualLanguageMap.German,
+            BilingualLanguageMap.English,
             deValue,
             enValue,
             setIsTranslatingToEn,
@@ -355,14 +358,14 @@ export const TranslateControls: UIFieldClientComponent = ({
 
       <ConfirmationModal
         modalSlug={confirmEnToDeSlug}
-        heading={`Replace ${BilingualLanguageLabel[BilingualLanguage.German]} content?`}
-        body={`Replace the ${BilingualLanguageLabel[BilingualLanguage.German]} content with a translation from ${BilingualLanguageLabel[BilingualLanguage.English]}?`}
+        heading={`Replace ${BilingualLanguageLabel[BilingualLanguageMap.German]} content?`}
+        body={`Replace the ${BilingualLanguageLabel[BilingualLanguageMap.German]} content with a translation from ${BilingualLanguageLabel[BilingualLanguageMap.English]}?`}
         confirmLabel="Replace"
         cancelLabel="Cancel"
         onConfirm={() =>
           runTranslate(
-            BilingualLanguage.English,
-            BilingualLanguage.German,
+            BilingualLanguageMap.English,
+            BilingualLanguageMap.German,
             enValue,
             setIsTranslatingToDe,
             setJobIdToDe,
@@ -371,14 +374,14 @@ export const TranslateControls: UIFieldClientComponent = ({
       />
       <ConfirmationModal
         modalSlug={confirmDeToEnSlug}
-        heading={`Replace ${BilingualLanguageLabel[BilingualLanguage.English]} content?`}
-        body={`Replace the ${BilingualLanguageLabel[BilingualLanguage.English]} content with a translation from ${BilingualLanguageLabel[BilingualLanguage.German]}?`}
+        heading={`Replace ${BilingualLanguageLabel[BilingualLanguageMap.English]} content?`}
+        body={`Replace the ${BilingualLanguageLabel[BilingualLanguageMap.English]} content with a translation from ${BilingualLanguageLabel[BilingualLanguageMap.German]}?`}
         confirmLabel="Replace"
         cancelLabel="Cancel"
         onConfirm={() =>
           runTranslate(
-            BilingualLanguage.German,
-            BilingualLanguage.English,
+            BilingualLanguageMap.German,
+            BilingualLanguageMap.English,
             deValue,
             setIsTranslatingToEn,
             setJobIdToEn,

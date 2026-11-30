@@ -24,7 +24,7 @@ export const RichTextBlockRenderer = async ({
   <div className={cn(className)}>
     <RichText
       data={content}
-      enableGutter={false}
+      enableGutter
       headingIds={headingIds}
       highlightedCode={await highlightRichText(content)}
     />

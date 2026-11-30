@@ -1,8 +1,52 @@
 import { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-mongodb'
 
+import {
+  FOOTER_NAVIGATION_COLUMN_SLUG_PREFIX,
+  META_NAVIGATION_SLUG,
+  HEADER_NAVIGATION_SLUG,
+} from '@/collections/NavMenus/constants'
+import { extractErrorMessage } from '@/lib/extractErrorMessage'
+import { applyPageFixtures } from '@/lib/seed/fixtures'
+import { root, paragraph, text, heading, list, link } from '@/lib/seed/lexical'
+import { BlockSlug } from '@/types/blocks'
 import { CollectionSlug } from '@/types/collections'
-import { GlobalSlug } from '@/types/globals'
-import { Page } from '@/types/payload'
+import { NavMenu, Page } from '@/types/payload'
+
+const blockNode = (blockType: string) => ({
+  type: 'block',
+  version: 2,
+  format: '',
+  fields: {
+    blockType,
+    blockName: '',
+  },
+})
+
+type ResumeSection = {
+  blockType: string
+  title: string
+  caption: ReturnType<typeof root> | null
+}
+
+const caption = (value: string) => root([paragraph([text(value)])])
+
+// oxlint-disable-next-line no-unused-vars
+const pageLink = (page: Page) => ({
+  linkType: 'internal' as const,
+  text: page.title,
+  doc: {
+    relationTo: CollectionSlug.Pages,
+    value: page.id,
+  },
+})
+
+const customLink = (text: string, url: string) => ({
+  linkType: 'custom' as const,
+  text,
+  url,
+})
+
+const asPageField = <T>(value: ResumeSection[] | ReturnType<typeof root>): T => value as T
 
 export async function up({ payload, req, session: _session }: MigrateUpArgs): Promise<void> {
   const migration = {
@@ -10,141 +54,153 @@ export async function up({ payload, req, session: _session }: MigrateUpArgs): Pr
     req,
   }
 
-  const homePage = await createOrUpdatePage(migration, {
+  await createPage(migration, {
     slug: 'home',
     title: 'Home',
     layout: 'sections',
+    sections: [
+      {
+        blockType: BlockSlug.ResumeFeatureCards,
+        blockName: '',
+      },
+    ],
   })
 
-  const aboutMePage = await createOrUpdatePage(migration, {
+  await createPage(migration, {
     slug: 'about-me',
     title: 'About Me',
-    layout: 'sections',
-  })
-
-  const resumePage = await createOrUpdatePage(migration, {
-    slug: 'resume',
-    title: 'Resume',
-    layout: 'sections',
-  })
-
-  const legalNoticePage = await createOrUpdatePage(migration, {
-    slug: 'legal-notice',
-    title: 'Legal Notice',
     layout: 'richText',
   })
 
-  const privacyPolicyPage = await createOrUpdatePage(migration, {
+  await createPage(migration, {
+    slug: 'resume',
+    title: 'Resume',
+    layout: 'sections',
+    sections: asPageField<Page['sections']>([
+      {
+        blockType: BlockSlug.ResumeAboutMe,
+        title: 'About Me',
+        caption: caption('A short introduction: who I am, what I work on and what drives me.'),
+      },
+      {
+        blockType: BlockSlug.ResumeExperience,
+        title: 'Experience',
+        caption: caption('The positions I have held, with the skills each of them sharpened.'),
+      },
+      {
+        blockType: BlockSlug.ResumeProjects,
+        title: 'Projects',
+        caption: caption(
+          'A selection of projects I have built or shaped, and the stack behind each.',
+        ),
+      },
+      {
+        blockType: BlockSlug.ResumeCustomers,
+        title: 'Customers',
+        caption: caption('Companies and teams I have had the pleasure to work with.'),
+      },
+      {
+        blockType: BlockSlug.ResumeContact,
+        title: 'Contact',
+        caption: caption(
+          'Have a project in mind, a role to fill or just a question? Send me a message, or reach out directly by mail or phone.',
+        ),
+      },
+      {
+        blockType: BlockSlug.ResumeDownloads,
+        title: 'Downloads',
+        caption: caption(
+          'Take the résumé with you as a PDF, in English or German. Each file carries a checksum you can verify.',
+        ),
+      },
+    ]),
+  })
+
+  await createPage(migration, {
+    slug: 'legal-notice',
+    title: 'Legal Notice',
+    layout: 'richText',
+    richText: asPageField<Page['richText']>(
+      root([
+        heading('Publisher Information'),
+        blockNode(BlockSlug.LegalPublisherInformation),
+        heading('Attributions / Resource Credits'),
+        heading('Media Resources', 'h3'),
+        blockNode(BlockSlug.LegalAttributions),
+        heading('Fonts', 'h3'),
+        list(
+          [
+            [text('PP Frama'), link('[Pangram Pangram]', 'https://pangrampangram.com')],
+            [text('PP Frama Text'), link('[Pangram Pangram]', 'https://pangrampangram.com')],
+            [text('PP Supply Mono'), link('[Pangram Pangram]', 'https://pangrampangram.com')],
+            [text('PP Supply Sans'), link('[Pangram Pangram]', 'https://pangrampangram.com')],
+          ],
+          'bullet',
+        ),
+      ]),
+    ),
+  })
+
+  await createPage(migration, {
     slug: 'privacy-policy',
     title: 'Privacy Policy',
     layout: 'richText',
   })
 
-  await payload.db.updateGlobal({
-    slug: GlobalSlug.SiteSettings,
-    data: {
-      header: {
-        mainNavigation: {
-          entries: [
-            {
-              linkType: 'internal',
-              text: resumePage.title,
-              doc: {
-                relationTo: CollectionSlug.Pages,
-                value: resumePage.id,
-              },
-            },
-            {
-              linkType: 'internal',
-              text: aboutMePage.title,
-              doc: {
-                relationTo: CollectionSlug.Pages,
-                value: aboutMePage.id,
-              },
-            },
-          ],
-        },
-      },
-      footer: {
-        column1: {
-          isActive: true,
-          title: 'General',
-          entries: [
-            {
-              linkType: 'internal',
-              text: homePage.title,
-              doc: {
-                relationTo: CollectionSlug.Pages,
-                value: homePage.id,
-              },
-            },
-            {
-              linkType: 'internal',
-              text: aboutMePage.title,
-              doc: {
-                relationTo: CollectionSlug.Pages,
-                value: aboutMePage.id,
-              },
-            },
-          ],
-        },
-        column2: {
-          isActive: true,
-          title: 'Blog',
-          entries: [
-            {
-              linkType: 'custom',
-              text: 'All Posts',
-              url: '/blog',
-            },
-            {
-              linkType: 'custom',
-              text: 'All Topics',
-              url: '/blog/all-topics',
-            },
-          ],
-        },
-        column3: {
-          isActive: true,
-          title: 'Resume',
-          entries: [
-            {
-              linkType: 'internal',
-              text: 'Resume Page',
-              doc: {
-                relationTo: CollectionSlug.Pages,
-                value: resumePage.id,
-              },
-            },
-            {
-              linkType: 'custom',
-              text: 'Download PDF',
-              url: '/resume/latest',
-            },
-          ],
-        },
-        legalPages: {
-          entries: [
-            {
-              linkType: 'internal',
-              text: legalNoticePage.title,
-              doc: {
-                relationTo: CollectionSlug.Pages,
-                value: legalNoticePage.id,
-              },
-            },
-            {
-              linkType: 'internal',
-              text: privacyPolicyPage.title,
-              doc: {
-                relationTo: CollectionSlug.Pages,
-                value: privacyPolicyPage.id,
-              },
-            },
-          ],
-        },
-      },
-    },
+  await createNavMenu(migration, {
+    slug: HEADER_NAVIGATION_SLUG,
+    title: 'Header',
+    description: 'Header Navigation',
+    entries: [
+      customLink('Resume', '/resume'),
+      customLink('Blog', '/blog'),
+      customLink('About Me', '/about-me'),
+    ],
+  })
+
+  await createNavMenu(migration, {
+    slug: `${FOOTER_NAVIGATION_COLUMN_SLUG_PREFIX}-01`,
+    title: 'General',
+    description: 'Footer Navigation: General Column',
+    entries: [customLink('Home', '/'), customLink('About Me', '/about-me')],
+  })
+
+  await createNavMenu(migration, {
+    slug: `${FOOTER_NAVIGATION_COLUMN_SLUG_PREFIX}-02`,
+    title: 'Blog',
+    description: 'Footer Navigation: Blog Column',
+    entries: [
+      customLink('Featured Posts', '/blog/featured'),
+      customLink('All Posts', '/blog'),
+      customLink('All Projects', '/blog/projects'),
+    ],
+  })
+
+  await createNavMenu(migration, {
+    slug: `${FOOTER_NAVIGATION_COLUMN_SLUG_PREFIX}-03`,
+    title: 'Resume',
+    description: 'Footer Navigation: Resume Column',
+    entries: [
+      customLink('Resume', '/resume'),
+      customLink('Download Document', '/resume/latest'),
+      customLink('Validate Document', '/resume/validate'),
+    ],
+  })
+
+  await createNavMenu(migration, {
+    slug: META_NAVIGATION_SLUG,
+    title: 'Meta Navigation',
+    description: 'Meta Navigation',
+    entries: [
+      customLink('Legal Notice', '/legal-notice'),
+      customLink('Privacy Policy', '/privacy-policy'),
+      customLink('llms.txt', '/llms.txt'),
+    ],
+  })
+
+  await applyPageFixtures({
+    payload,
+    req,
   })
 }
 
@@ -156,53 +212,62 @@ export async function down({
   // Migration code
 }
 
-async function createOrUpdatePage(
+async function createPage(
   { payload, req }: Pick<MigrateUpArgs, 'payload' | 'req'>,
-  page: Pick<Page, 'slug' | 'title' | 'layout'>,
-): Promise<Page> {
-  const where = {
-    slug: {
-      equals: page.slug,
-    },
-  }
-
-  const data = {
-    ...page,
-    protected: true,
-    _status: 'published' as const,
-  }
-
-  // No Next context in the migrate CLI to revalidate from.
-  const context = {
-    skipRevalidate: true,
-  }
-
-  const { totalDocs } = await payload.count({
-    collection: CollectionSlug.Pages,
-    req,
-    where,
-  })
-
-  if (!totalDocs) {
-    return payload.create({
+  page: Pick<Page, 'slug' | 'title' | 'layout' | 'sections' | 'richText'>,
+): Promise<Page | null> {
+  try {
+    const createdPage = await payload.create({
       collection: CollectionSlug.Pages,
-      context,
-      data,
+      context: {
+        skipRevalidate: true,
+      },
+      data: {
+        ...page,
+        protected: true,
+        _status: 'published' as const,
+      },
       draft: false,
       req,
     })
+
+    payload.logger.info(`[SUCCESS] creating page: ${page.title} [${page.slug}]`)
+
+    return createdPage
+  } catch (error) {
+    payload.logger.error(`[ERROR] creating page: ${page.title} [${page.slug}]`)
+    payload.logger.error(extractErrorMessage(error))
+
+    return null
   }
+}
 
-  const {
-    docs: [updated],
-  } = await payload.update({
-    collection: CollectionSlug.Pages,
-    context,
-    data,
-    draft: false,
-    req,
-    where,
-  })
+async function createNavMenu(
+  { payload, req }: Pick<MigrateUpArgs, 'payload' | 'req'>,
+  menu: Pick<NavMenu, 'slug' | 'title' | 'entries' | 'description'>,
+): Promise<NavMenu | null> {
+  try {
+    const createdNavMenu = await payload.create({
+      collection: CollectionSlug.NavMenus,
+      context: {
+        skipRevalidate: true,
+      },
+      data: {
+        ...menu,
+        protected: true,
+        _status: 'published',
+      },
+      draft: false,
+      req,
+    })
 
-  return updated
+    payload.logger.info(`[SUCCESS] creating nav menu: ${menu.title} [${menu.slug}]`)
+
+    return createdNavMenu
+  } catch (error) {
+    payload.logger.error(`[ERROR] creating nav menu: ${menu.title} [${menu.slug}]`)
+    payload.logger.error(extractErrorMessage(error))
+
+    return null
+  }
 }

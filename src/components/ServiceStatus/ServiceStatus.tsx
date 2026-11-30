@@ -25,10 +25,10 @@ const ServiceStatusWithInitialStatus = async ({ className }: ServiceStatusProps 
   )
 }
 
-export const ServiceStatus = ({ className }: ServiceStatusProps = {}) => {
+export const ServiceStatus = (props: ServiceStatusProps) => {
   return (
     <Suspense>
-      <ServiceStatusWithInitialStatus className={className} />
+      <ServiceStatusWithInitialStatus {...props} />
     </Suspense>
   )
 }

@@ -24,8 +24,8 @@ import pupa from 'pupa'
 
 import { extractErrorMessage } from '@/lib/extractErrorMessage'
 import { fetchGlobalUserSettings, fetchSiteSettings } from '@/lib/fetchers'
-import { BilingualLanguage } from '@/lib/i18n'
 import { nanoid } from '@/lib/nanoid'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 
 export type RenderTemplateArgs = {
   template: string
@@ -62,7 +62,7 @@ const GLOBALS_CONTEXT_KEY = 'renderTemplateGlobals'
 /**
  * Guards against a real infinite recursion, not just a slow path:
  * `loadTemplateGlobals` calls `fetchSiteSettings`, which reads the
- * `SiteSettings` global — and `SiteSettings.footer` holds `LinkField`
+ * `SiteSettings` global — and `SiteSettings.header` holds `LinkField`
  * entries of its own. Reading those runs `renderLinkLabel`'s `afterRead`
  * hook on each one, which calls back into `renderTemplateCore` to resolve
  * `{title}`, which calls `loadTemplateGlobals` again to get the same
@@ -304,7 +304,6 @@ export const renderTemplateCore = async ({
                   truncated = next
                 }
 
-                // a first word longer than the limit is cut mid-word
                 return `${truncated || value.slice(0, maxLength - 1)}…`
               }
             }

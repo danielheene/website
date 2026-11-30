@@ -1,8 +1,9 @@
 import { Link, StyleSheet, type Styles, Text, View } from '@react-pdf/renderer'
 import type { JSX } from 'react'
 
-import { type BilingualLanguage, translate } from '@/lib/i18n'
+import { translate } from '@/lib/i18n'
 import { textStyles } from '@/pdf/constants'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 
 const style = StyleSheet.create({
   container: {

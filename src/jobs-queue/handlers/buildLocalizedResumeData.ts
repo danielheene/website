@@ -3,6 +3,7 @@ import type { TaskHandler } from 'payload'
 import z from 'zod'
 
 import { generateResumeDocumentRedirectURL } from '@/lib/generateResumeDocumentRedirectURL'
+import { isProductionHost } from '@/lib/isProductionHost'
 import { buildResumeDocumentData } from '@/pdf/lib/buildResumeDocumentData'
 import { TaskSlug } from '@/types/jobs-queue'
 
@@ -16,6 +17,7 @@ const run: TaskHandler<TaskSlug['BuildLocalizedResumeData']> = async ({
 
   const { data, success, error } = await buildResumeDocumentData({
     locale,
+    isDraftMode: !isProductionHost(),
     creationDate: new Date(createdAt),
     documentUrl: generateResumeDocumentRedirectURL(documentSlug),
   })

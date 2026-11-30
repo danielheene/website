@@ -1,1 +1,0 @@
-export { SectionNavigation } from './SectionNavigation'

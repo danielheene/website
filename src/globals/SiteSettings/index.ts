@@ -155,9 +155,13 @@ export const SiteSettings: GlobalConfig = {
                   },
                   fields: [
                     SectionGroupField({
-                      label: 'Default Opengraph Image',
+                      label: 'OpenGraph Image Background Fallback',
                       description: `
-                        This image is used as fallback if no document image is available
+                        Background of a page's Open Graph image when its hero has no image. The
+                        title, description and logo are still drawn on top, so this is not used
+                        as a complete Open Graph image. Left empty, the cards fall back to
+                        public/og-background-fallback.webp, which is also served on its own when
+                        a card fails to render
                       `,
                       hideGutter: true,
                       overrides: {
@@ -167,7 +171,7 @@ export const SiteSettings: GlobalConfig = {
                       },
                       fields: [
                         HeroSlidesField({
-                          name: 'defaultOpengraphImage',
+                          name: 'fallbackOgBackground',
                           position: undefined,
                           editorVariant: 'single',
                         }),
@@ -176,7 +180,8 @@ export const SiteSettings: GlobalConfig = {
                     SectionGroupField({
                       label: 'Error Page Hero',
                       description: `
-                        The selected item is used to render the error page hero
+                        The selected item is used to render the error page hero. Left empty, the
+                        error page falls back to public/not-found-fallback.webp
                       `,
                       hideGutter: true,
                       overrides: {
@@ -216,81 +221,6 @@ export const SiteSettings: GlobalConfig = {
                 {
                   name: 'mainNavigation',
                   label: 'Main Navigation',
-                  fields: [NavEntries()],
-                },
-              ],
-            },
-          ],
-        },
-
-        /**
-         * Footer Settings
-         */
-        {
-          name: 'footer',
-          label: 'Footer',
-          interfaceName: 'FooterSettings',
-          fields: [
-            {
-              type: 'tabs',
-              admin: {
-                className: 'tabs-field--vertical',
-              },
-              tabs: [
-                {
-                  name: 'column1',
-                  label: 'Column #1',
-                  fields: [
-                    {
-                      type: 'checkbox',
-                      name: 'isActive',
-                      defaultValue: false,
-                      label: 'Is Active',
-                    },
-                    {
-                      type: 'text',
-                      name: 'title',
-                    },
-                    NavEntries(),
-                  ],
-                },
-                {
-                  name: 'column2',
-                  label: 'Column #2',
-                  fields: [
-                    {
-                      type: 'checkbox',
-                      name: 'isActive',
-                      defaultValue: false,
-                      label: 'Is Active',
-                    },
-                    {
-                      type: 'text',
-                      name: 'title',
-                    },
-                    NavEntries(),
-                  ],
-                },
-                {
-                  name: 'column3',
-                  label: 'Column #3',
-                  fields: [
-                    {
-                      type: 'checkbox',
-                      name: 'isActive',
-                      defaultValue: false,
-                      label: 'Is Active',
-                    },
-                    {
-                      type: 'text',
-                      name: 'title',
-                    },
-                    NavEntries(),
-                  ],
-                },
-                {
-                  name: 'legalPages',
-                  label: 'Legal Pages',
                   fields: [NavEntries()],
                 },
               ],

@@ -3,9 +3,27 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import { extractErrorMessage } from '@/lib/extractErrorMessage'
-import { BilingualLanguage, reduceDataToBilingualLanguage } from '@/lib/i18n'
+import { reduceDataToBilingualLanguage } from '@/lib/i18n'
 import { resolveRelations } from '@/lib/resolveRelation'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 import { CollectionData, CollectionSlug } from '@/types/collections'
+
+export type FetchedPage = Pick<
+  CollectionData<CollectionSlug['Pages']>,
+  'id' | 'createdAt' | 'updatedAt' | 'meta' | 'title' | 'slug' | 'hero' | 'links' | 'layout'
+> &
+  (
+    | Required<{
+        layout: 'sections'
+        sections: CollectionData<CollectionSlug['Pages']>['sections']
+        richText: null
+      }>
+    | Required<{
+        layout: 'richText'
+        richText: CollectionData<CollectionSlug['Pages']>['richText']
+        sections: null
+      }>
+  )
 
 /**
  * Fetches a raw page document by its slug, optionally including draft content, and reduces localized data to the requested bilingual language.
@@ -19,7 +37,7 @@ async function fetchPageBySlugRaw(
   slug: string,
   draft: boolean,
   locale: BilingualLanguage,
-): Promise<CollectionData<CollectionSlug['Pages']> | null> {
+): Promise<FetchedPage | null> {
   const payload = await getPayload({
     config,
   })
@@ -32,42 +50,62 @@ async function fetchPageBySlugRaw(
       overrideAccess: true,
       draft,
       limit: 1,
-      where: {
-        and: [
-          {
+      where: draft
+        ? {
             slug: {
               equals: slug,
             },
-          },
-          // Preview reads the newest version whatever its status: a published
-          // document without a pending draft has no 'draft' version to match.
-          ...(draft
-            ? []
-            : [
-                {
-                  or: [
-                    {
-                      _status: {
-                        equals: 'published' as const,
-                      },
-                    },
-                    {
-                      _status: {
-                        exists: false,
-                      },
-                    },
-                  ],
+          }
+        : {
+            and: [
+              {
+                slug: {
+                  equals: slug,
                 },
-              ]),
-        ],
+              },
+              {
+                or: [
+                  {
+                    _status: {
+                      equals: 'published' as const,
+                    },
+                  },
+                  {
+                    _status: {
+                      exists: false,
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+      // everything `FetchedPage` picks: metadata and the OG card read `meta` and `updatedAt`
+      select: {
+        id: true,
+        createdAt: true,
+        updatedAt: true,
+        meta: true,
+        title: true,
+        slug: true,
+        layout: true,
+        hero: true,
+        richText: true,
+        sections: true,
+        links: true,
       },
     })
 
     if (!doc) return null
 
-    return resolveRelations(reduceDataToBilingualLanguage(doc, locale))
+    const page = await resolveRelations(reduceDataToBilingualLanguage(doc, locale))
+
+    // the generated type has `layout` as a plain union, so the variant is chosen here, at runtime;
+    // the other layout's field is cleared, as a page renders only the one its layout names
+    return page.layout === 'sections'
+      ? { ...page, layout: 'sections', sections: page.sections ?? [], richText: null }
+      : { ...page, layout: 'richText', richText: page.richText ?? null, sections: null }
   } catch (error) {
-    console.error('[fetchPageBySlugRaw]', extractErrorMessage(error))
+    console.error('[fetchPageBySlug]', extractErrorMessage(error))
 
     return null
   }
@@ -86,7 +124,7 @@ async function fetchPageBySlugRaw(
 async function fetchPageBySlugCached(
   slug: string,
   locale: BilingualLanguage,
-): Promise<CollectionData<CollectionSlug['Pages']> | null> {
+): Promise<FetchedPage | null> {
   'use cache'
   cacheLife('max')
   cacheTag(CollectionSlug.Pages, `${CollectionSlug.Pages}:${slug}`)
@@ -111,7 +149,7 @@ export async function fetchPageBySlug({
   slug?: string
   draft?: boolean
   locale?: BilingualLanguage
-}): Promise<CollectionData<CollectionSlug['Pages']> | null> {
+}): Promise<FetchedPage | null> {
   if (draft) {
     return fetchPageBySlugRaw(slug, true, locale)
   }

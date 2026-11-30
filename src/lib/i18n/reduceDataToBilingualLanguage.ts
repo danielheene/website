@@ -1,6 +1,7 @@
-import { Traverse } from 'neotraverse/modern'
+import { get, isObject } from 'lodash-es'
+import * as t from 'neotraverse'
 
-import type { BilingualLanguage } from './shared'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 
 /**
  * Recursive type that selects the localized value from objects containing only locale keys.
@@ -35,12 +36,12 @@ export const reduceDataToBilingualLanguage = <T, L extends BilingualLanguage = '
 ): ReducedToBilingualLanguage<T, L> => {
   const locales: string[] = ['en', 'de']
 
-  return new Traverse(data).forEach((ctx, x) => {
-    if (x && typeof x === 'object' && Object.hasOwn(x, locale)) {
+  return t.forEach(data, (ctx, x) => {
+    if (isObject(x) && Object.hasOwn(x, locale)) {
       const keys = Object.keys(x)
 
       if (keys.every((key) => locales.includes(key))) {
-        ctx.update(x[locale])
+        ctx.update(get(x, locale))
       }
     }
   })

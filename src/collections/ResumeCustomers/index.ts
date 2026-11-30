@@ -56,9 +56,7 @@ export const ResumeCustomers: CollectionConfig<CollectionSlug['ResumeCustomers']
   orderable: true,
   fields: [
     TitleField(),
-    SlugField({
-      fieldToUse: 'title',
-    }),
+    SlugField(),
     {
       type: 'row',
       admin: {

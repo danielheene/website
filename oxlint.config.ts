@@ -95,7 +95,7 @@ export default defineConfig({
     'anti-slop/require-safety-comment-for-type-assertion': 'warn',
 
     // --- tailwindcss: backlog remains, warn until cleared -------------------
-    'tailwindcss/no-unknown-classes': 'warn',
+    'tailwindcss/no-unknown-classes': 'off', // disabled due to classnames are needed for react-email and payload
     'tailwindcss/no-hardcoded-colors': 'warn',
     'tailwindcss/no-dynamic-classes': 'warn',
     'tailwindcss/no-conflicting-classes': 'warn',
@@ -104,7 +104,7 @@ export default defineConfig({
     'typescript/no-explicit-any': 'warn',
     'typescript/no-unsafe-assignment': 'warn',
     'typescript/no-useless-default-assignment': 'warn',
-    'typescript/no-redundant-type-constituents': 'warn',
+    'typescript/no-redundant-type-constituents': 'off',
 
     'react/rules-of-hooks': 'error',
     'react/exhaustive-deps': 'warn',

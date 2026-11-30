@@ -1,4 +1,4 @@
-import { type JSX, Suspense } from 'react'
+import { type JSX, type ReactNode, Suspense } from 'react'
 import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
 
 import { renderServerBlocks } from '@/blocks/renderServerBlocks'
@@ -15,6 +15,11 @@ export interface ArticleLayoutProps {
   /** The document's `links`, listed in the sidebar. */
   links?: LinkGroupData | null
   emptyMessage?: string
+  /** The sidebar's first section, e.g. a post's audio version; `title` labels it. */
+  sidebarLead?: {
+    title?: string
+    children: ReactNode
+  } | null
 }
 
 /**
@@ -25,6 +30,7 @@ export const ArticleLayout = async ({
   content,
   links,
   emptyMessage = 'There is no content yet.',
+  sidebarLead,
 }: ArticleLayoutProps): Promise<JSX.Element> => {
   const headings = extractHeadings(content)
   // Shiki and the data-fetching blocks are server-only; both are resolved here
@@ -34,7 +40,7 @@ export const ArticleLayout = async ({
 
   return (
     <div className="container pt-20 pb-32">
-      <div className="mx-auto grid w-full max-w-7xl items-start gap-16 lg:grid-cols-12">
+      <div className="grid w-full items-start gap-16 lg:grid-cols-12">
         {/* scroll-mt keeps TOC anchor targets clear of the fixed header */}
         <article className="min-w-0 lg:col-span-8 [&_h2]:scroll-mt-24 [&_h3]:scroll-mt-24 [&_h4]:scroll-mt-24">
           {content ? (
@@ -56,6 +62,7 @@ export const ArticleLayout = async ({
         <ArticleSidebar
           className="w-auto lg:col-span-4"
           sections={[
+            sidebarLead,
             headings.length > 0 && {
               title: 'On This Page',
               children: <TableOfContents headings={headings} />,
