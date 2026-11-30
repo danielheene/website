@@ -1,13 +1,12 @@
 'use client'
 
-import React, { useMemo, useCallback, useState } from 'react'
+import React, { useCallback, useState } from 'react'
 import type { TextFieldClientProps } from 'payload'
 
 import './TextFieldWithLockAndGenerate.styles.css'
 
 import { FieldLabel, TextInput, useField } from '@payloadcms/ui'
 
-import { isObject } from 'lodash-es'
 import { cn } from 'tailwind-variants'
 
 import { Icon } from '@/components/Icon'
@@ -33,10 +32,9 @@ export const TextFieldWithLockAndGenerate: React.FC<TextFieldWithLockAndGenerate
   hasGenerate,
   hasLock,
   path,
-  readOnly: readOnlyFromProps,
+  readOnly,
   generateFunction,
   inputRef,
-  permissions,
 }) => {
   const {
     label,
@@ -48,9 +46,7 @@ export const TextFieldWithLockAndGenerate: React.FC<TextFieldWithLockAndGenerate
     path,
   })
 
-  const [isLocked, setIsLocked] = useState<boolean>(
-    hasLock && readOnlyFromProps !== true && Boolean(value),
-  )
+  const [isLocked, setIsLocked] = useState<boolean>(hasLock && readOnly !== true && Boolean(value))
 
   const handleUnlockClick = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault()
@@ -71,13 +67,6 @@ export const TextFieldWithLockAndGenerate: React.FC<TextFieldWithLockAndGenerate
     },
     [setValue, value, generateFunction],
   )
-
-  const readOnly = useMemo(() => {
-    const canUpdate =
-      permissions === true || (isObject(permissions) && permissions?.update === true)
-
-    return Boolean(readOnlyFromProps || !canUpdate)
-  }, [readOnlyFromProps, permissions])
 
   return (
     <div className="field-type text-field-with-lock-and-generate">

@@ -1,30 +1,33 @@
 import { CollectionBeforeChangeHook } from 'payload'
 
-import { get } from 'lodash-es'
-
 import { CollectionData, CollectionSlug } from '@/types/collections'
 
 export const sanitizePageDataByLayout: CollectionBeforeChangeHook<
   CollectionData<CollectionSlug['Pages']>
 > = ({ data, req }) => {
-  if (data.layout === 'sections' && Array.isArray(data.sections) && data.sections.length > 0) {
+  const hasRichTextData =
+    Array.isArray(data.richText?.root?.children) && data.richText.root.children.length > 0
+
+  const hasSectionsData = Array.isArray(data.sections) && data.sections.length > 0
+
+  if (data.layout === 'sections' && hasSectionsData) {
     const deleted = delete data['richText']
 
-    if (deleted) {
+    if (deleted && hasRichTextData) {
       req.payload.logger.info(
-        `[sanitizePageDataByLayout] page layout is 'sections' and also has non empty sections data ➤ deleted former richText data which became unused now`,
+        `[sanitizePageDataByLayout] deleted old richText data as page layout is 'sections' now`,
       )
 
       return data
     }
   }
 
-  if (data.layout === 'richText' && get(data, 'richText.root.children.length', 0) > 0) {
+  if (data.layout === 'richText' && hasRichTextData) {
     const deleted = delete data['sections']
 
-    if (deleted) {
+    if (deleted && hasSectionsData) {
       req.payload.logger.info(
-        `[sanitizePageDataByLayout] page layout is 'richText' and also has non empty richText data ➤ deleted former sections data which became unused now`,
+        `[sanitizePageDataByLayout] deleted old sections data as page layout is 'richText' now`,
       )
 
       return data

@@ -237,6 +237,7 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
                 disableListColumn: true,
                 disableListFilter: true,
                 disableGroupBy: true,
+                disableBulkEdit: true,
               },
             },
           ],
