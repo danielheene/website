@@ -30,6 +30,12 @@ import { Columns } from '@/blocks/TwoColumnContentBlock/Renderer/Columns'
 import { Icon } from '@/components/Icon'
 import { ImageMedia } from '@/components/ImageMedia'
 import { VideoMedia } from '@/components/VideoMedia'
+import {
+  UPLOAD_DISPLAY,
+  UPLOAD_SIZE,
+  type UploadDisplayFields,
+  type UploadSize,
+} from '@/fields/RichText/uploadDisplay'
 import { createHeadingIdGenerator, lexicalNodeText } from '@/lib/extractHeadings'
 import { generateContentURL } from '@/lib/generateContentURL'
 import { codeBlockKey, type HighlightedCodeMap } from '@/lib/shiki/codeBlockKey'
@@ -51,6 +57,51 @@ const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
     collection: relationTo,
     slug: value.slug as string,
   })
+}
+
+/** The upload's width; full width on phones, its chosen share of the column from `sm` up. */
+const UPLOAD_WIDTH_CLASS: Record<UploadSize, string> = {
+  [UPLOAD_SIZE.Full]: 'w-full',
+  [UPLOAD_SIZE.TwoThirds]: 'w-full sm:w-2/3',
+  [UPLOAD_SIZE.Half]: 'w-full sm:w-1/2',
+  [UPLOAD_SIZE.Third]: 'w-full sm:w-1/3',
+  [UPLOAD_SIZE.Quarter]: 'w-full sm:w-1/4',
+}
+
+// rendered image width per size, for `sizes`: the prose column is 46rem from `md` up
+const UPLOAD_IMAGE_SIZES: Record<UploadSize, string> = {
+  [UPLOAD_SIZE.Full]: '(min-width: 768px) 46rem, 100vw',
+  [UPLOAD_SIZE.TwoThirds]: '(min-width: 768px) 31rem, (min-width: 640px) 67vw, 100vw',
+  [UPLOAD_SIZE.Half]: '(min-width: 768px) 23rem, (min-width: 640px) 50vw, 100vw',
+  [UPLOAD_SIZE.Third]: '(min-width: 768px) 16rem, (min-width: 640px) 34vw, 100vw',
+  [UPLOAD_SIZE.Quarter]: '(min-width: 768px) 12rem, (min-width: 640px) 25vw, 100vw',
+}
+
+/**
+ * The wrapper classes for an upload's display and size. A block sits on its own row, centred unless
+ * the node is aligned left or right; an inline upload floats (right when aligned right or end,
+ * otherwise left) so the following text wraps around it. `not-prose` keeps the typography plugin's
+ * image margins from doubling the wrapper's own.
+ */
+const uploadLayoutClass = (fields: UploadDisplayFields | undefined, format: string | undefined) => {
+  const size = fields?.size ?? UPLOAD_SIZE.Full
+  const alignedRight = format === 'right' || format === 'end'
+  const alignedLeft = format === 'left' || format === 'start'
+
+  if (fields?.display === UPLOAD_DISPLAY.Inline) {
+    return cn([
+      'not-prose mb-6',
+      UPLOAD_WIDTH_CLASS[size],
+      alignedRight ? 'sm:float-right sm:ml-8' : 'sm:float-left sm:mr-8',
+      'sm:mt-1 sm:mb-4',
+    ])
+  }
+
+  return cn([
+    'not-prose clear-both my-8',
+    UPLOAD_WIDTH_CLASS[size],
+    alignedLeft ? 'mr-auto' : alignedRight ? 'ml-auto' : 'mx-auto',
+  ])
 }
 
 const buildJsxConverters =
@@ -135,6 +186,16 @@ const buildJsxConverters =
 
         if (!value?.url) return null
 
+        // SAFETY: images and videos carry the fields `uploadDisplayFields` adds (`UploadFeature`
+        // config), and every upload node has Lexical's `format`; older nodes may lack the fields
+        const { fields, format } = args.node as {
+          fields?: UploadDisplayFields
+          format?: string
+        }
+
+        const layoutClass = uploadLayoutClass(fields, format)
+        const size = fields?.size ?? UPLOAD_SIZE.Full
+
         // populated upload values don't carry mimeType, so the collection the node
         // points at is the reliable discriminator
         const relationTo = (
@@ -160,27 +221,31 @@ const buildJsxConverters =
           ).value?.thumbnails?.[0]?.value
 
           return (
-            <VideoMedia
-              url={value.url}
-              thumbnailURL={thumbnail?.url}
-              blurDataURL={thumbnail?.blurDataURL}
-              width={value.width}
-              height={value.height}
-              className="w-full rounded-lg"
-            />
+            <div className={layoutClass}>
+              <VideoMedia
+                url={value.url}
+                thumbnailURL={thumbnail?.url}
+                blurDataURL={thumbnail?.blurDataURL}
+                width={value.width}
+                height={value.height}
+                className="w-full rounded-lg"
+              />
+            </div>
           )
         }
 
         if (relationTo === CollectionSlug.MediaImages && value.width && value.height) {
           return (
-            <ImageMedia
-              url={value.url}
-              alt={value.alt || ''}
-              width={value.width}
-              height={value.height}
-              className="h-auto w-full rounded-lg"
-              sizes="(min-width: 768px) 46rem, 100vw"
-            />
+            <div className={layoutClass}>
+              <ImageMedia
+                url={value.url}
+                alt={value.alt || ''}
+                width={value.width}
+                height={value.height}
+                className="h-auto w-full rounded-lg"
+                sizes={UPLOAD_IMAGE_SIZES[size]}
+              />
+            </div>
           )
         }
 
@@ -301,7 +366,8 @@ export function RichText(props: Props) {
     <ConvertRichText
       converters={buildJsxConverters(highlightedCode, headingIds, renderedBlocks)}
       className={cn([
-        'payload-richtext',
+        // a new block formatting context, so floated (inline) uploads stay inside the text
+        'payload-richtext flow-root',
         enableGutter && 'container',
         !enableGutter && 'max-w-none',
         enableProse && 'prose mx-auto',
