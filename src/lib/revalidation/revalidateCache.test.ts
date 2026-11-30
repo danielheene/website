@@ -81,15 +81,16 @@ describe('revalidateCache', () => {
     await expect(revalidateCache({ tags: ['posts'] })).resolves.toBe(false)
   })
 
-  it('does not call the endpoint for other revalidation errors', async () => {
+  it('falls back to the API endpoint when Next refuses during a render', async () => {
     vi.mocked(revalidateTag).mockImplementationOnce(() => {
-      throw new Error('revalidateTag cannot be called during render')
+      throw new Error('Route /blog used "revalidateTag posts" during render which is unsupported.')
     })
-    const fetchSpy = vi.spyOn(globalThis, 'fetch')
-    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(Response.json({ revalidated: true }))
 
-    await expect(revalidateCache({ tags: ['posts'] })).resolves.toBe(false)
-    expect(fetchSpy).not.toHaveBeenCalled()
+    await expect(revalidateCache({ tags: ['posts'] })).resolves.toBe(true)
+    expect(fetchSpy).toHaveBeenCalledOnce()
   })
 
   it('does nothing without tags or paths', async () => {

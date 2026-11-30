@@ -23,10 +23,11 @@ export type RevalidateCacheOptions = z.input<typeof revalidateCacheSchema>
 
 export const REVALIDATE_API_PATH = '/api/revalidate'
 
-// Message of the invariant `revalidateTag`/`revalidatePath` throw without a Next request context.
-const MISSING_NEXT_CONTEXT = 'static generation store missing'
-
-/** Calls Next's revalidation APIs directly. Only works inside a Next request context. */
+/**
+ * Calls Next's revalidation APIs directly. Next allows them only in Route Handlers and Server
+ * Actions; anywhere else it throws: outside Next (no request store), during a render, inside a
+ * `'use cache'` function, while prerendering.
+ */
 export const revalidateLocally = (options: RevalidateCacheOptions): void => {
   const { tags, paths, profile } = revalidateCacheSchema.parse(options)
 
@@ -51,32 +52,27 @@ const revalidateRemotely = async (options: RevalidateCacheOptions): Promise<void
 }
 
 /**
- * Revalidates cache tags and paths from anywhere: directly when running inside
- * Next, otherwise (the standalone jobs worker, Payload CLI scripts) through the
- * app's `/api/revalidate` endpoint.
+ * Revalidates cache tags and paths from anywhere: directly where Next allows it
+ * (Route Handlers, Server Actions — e.g. admin saves), otherwise through the app's
+ * `/api/revalidate` endpoint (the standalone jobs worker, Payload CLI scripts, and
+ * hooks that fire while a page renders).
  *
  * Never throws — a failed invalidation must not fail the write that triggered
  * it; cached reads still pick the change up once their cacheLife expires.
  * Resolves to whether the invalidation went through.
  */
 export const revalidateCache = async (options: RevalidateCacheOptions): Promise<boolean> => {
-  'use server'
-
   const { tags = [], paths = [] } = options
 
   if (tags.length === 0 && paths.length === 0) return true
 
-  // try {
-  //   revalidateLocally(options)
-  //
-  //   return true
-  // } catch (error) {
-  //   if (!(error instanceof Error && error.message.includes(MISSING_NEXT_CONTEXT))) {
-  //     console.error('Failed to revalidate cache', { tags, paths }, error)
-  //
-  //     return false
-  //   }
-  // }
+  try {
+    revalidateLocally(options)
+
+    return true
+  } catch {
+    // any refusal: Next throws a different error per context, and each one means "not here"
+  }
 
   try {
     await revalidateRemotely(options)
