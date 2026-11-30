@@ -26,7 +26,11 @@ const calculateInterval = async (payload: BasePayload, skillTagId: string) => {
     },
   })
 
+  if (!docs.length) return 0
+
   const intervals = docs.map(({ startDate, endDate }) => new Interval(startDate, endDate))
+
+  if (!intervals.length) return 0
 
   return Interval.mergeIntervals(intervals).reduce(
     (months, interval) => months + interval.differenceInMonths,
