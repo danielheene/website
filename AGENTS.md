@@ -159,11 +159,12 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   per-document tag would miss the documents that show the changed one. Media collections
   (`revalidateMediaUsageHooks`) clear the content tags too, topics clear `posts` and
   `featuredTopics`, and the references plugin clears `document-references` after syncing.
-- **Navigation menus** (`NavMenus`, `src/collections/NavMenus/`): link lists found by slug. The
-  footer renders the `footer-column-*` menus as columns (ordered by slug) and `footer-meta-nav` as
-  its legal links, which the emails list too (`constants.ts`). Each footer part loads its own data
-  behind its own Suspense boundary; menus cache under the `nav-menus` tag, cleared by their own
-  hooks and by page changes (entries link pages by their populated slug).
+- **Navigation menus** (`NavMenus`, `src/collections/NavMenus/`): link lists found by slug
+  (`constants.ts`). The header renders `header-navigation` (a burger menu below `md`), the footer
+  the `footer-navigation-col*` menus as columns (ordered by slug) and `meta-navigation` as its
+  legal links, which the emails list too. Each part loads its own data behind its own Suspense
+  boundary and reads the draft menu in draft mode; menus cache under the `nav-menus` tag, cleared
+  by their own hooks and by page changes (entries link pages by their populated slug).
 - **Page layouts**: a page is either `richText` (the `richText` field, rendered like a blog
   post by `ArticleLayout`: content column + sidebar with table of contents and `links`) or
   `sections` (the `sections` blocks, rendered by `RenderBlocks`). Resume blocks are offered only
@@ -219,6 +220,12 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   modules, not `'use server'` files, and the worker imports them too, so `server-only` (which
   throws outside Next) is not an option. Document tasks that combine Claude with other work
   (`processImage`, `generateMeta`) catch the error, so an outage costs only the Claude field.
+- **Post audio** (`generateBlogPostAudio`): a published post is read aloud by OpenAI
+  `gpt-4o-mini-tts` (`src/lib/openai/generateSpeech.ts`, chunked under the 4096-character input
+  limit, MP3 parts joined) into a `MediaAudios` upload flagged `narration`. The hook compares a hash
+  of the narrated text (`src/lib/blog/narrationText.ts`) with `audio.sourceHash`, not with
+  `previousDoc`, so publishing an earlier-saved draft still records it. Without `OPENAI_API_KEY`
+  the task skips.
 - **Media attribution**: every media collection carries the `attribution` group
   (`AttributionField`, `src/fields/Attribution/`: author, studio/platform, license, notes).
   Read it through `resolveAttribution` (`src/lib/attribution.ts`), which also decides whether
@@ -232,8 +239,8 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   `Redirects` and `References` collections; `bun run refs:backfill` rebuilds the reference index.
   `documentTasks` adds the document-task entries to each applicable collection's ⋯ menus.
 - **Document tasks** (`src/lib/documentTasks/`): every field derived from a document after a save
-  (meta title/description, excerpt, reading time, image sizes/blur/alt, video and PDF thumbnails,
-  skill tags, references, revalidation) is a per-document job, never inline hook work. Its input is
+  (meta title/description, excerpt, reading time, audio version, image sizes/blur/alt, video and
+  PDF thumbnails, skill tags, references, revalidation) is a per-document job, never inline hook work. Its input is
   only `{ collection, id, ref, steps }`; the handler loads the latest version itself and writes with
   `latestWriteOptions` (whose `triggeredByTask` context keeps the hook from queueing again). Each
   job's concurrency key is `<keyPrefix>:<slug or filename>` (collection in between for tasks that
@@ -257,7 +264,9 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   root layout, so it imports the stylesheet and fonts itself.
 - **Two `llms.txt`**: the root `llms.txt` describes this repository for coding agents and is
   maintained by hand; `app/llms.txt/route.ts` serves the site's public `/llms.txt` from published
-  content.
+  content, rendered by `src/lib/llmsTxt/renderLlmsTxt.ts`. Its "about" part takes only public
+  facts from the user settings (name, job title, location, employer, languages, profiles) plus
+  the skill tags; address, phone, email, tax IDs and birth data stay out of it.
 
 ## Environment-specific values
 

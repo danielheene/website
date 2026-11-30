@@ -441,4 +441,21 @@ chore: update dependencies
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+The source code of this project is licensed under the [MIT License](LICENSE). The MIT License
+does **not** cover the third-party assets listed below; they remain the property of their
+creators and come with their own licenses.
+
+### Fonts
+
+The typefaces in `public/fonts/` (PP Frama, PP Frama Text, PP Supply Mono, PP Supply Sans) are
+commercial fonts by [Pangram Pangram Foundry](https://pangrampangram.com), licensed to the
+owner of this site for use here only. They are not open source and are **not** redistributed
+under this repository's license. If you fork or reuse this repository, remove them or buy your
+own license from Pangram Pangram and follow its terms.
+
+### Illustrations
+
+The illustrations in `src/blocks/ResumeFeatureCardsBlock/Renderer/illustrations/` come from
+[Liniqo](https://liniqo.com) and are used under its license. They are not covered by this
+repository's license either. Before you reuse them, check [Liniqo's terms](https://liniqo.com)
+and get your own license where they require one.
