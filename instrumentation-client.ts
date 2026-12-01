@@ -1,4 +1,15 @@
+import * as Sentry from '@sentry/nextjs'
+
+import { createSentryOptions } from '@/lib/sentry/options'
 import { trackPageview } from '@/lib/umami/track'
+
+// Also runs in the Payload admin, which is part of the same build.
+if (process.env.NEXT_PUBLIC_SENTRY_DSN) {
+  Sentry.init({
+    ...createSentryOptions(),
+    integrations: [Sentry.browserTracingIntegration()],
+  })
+}
 
 /**
  * Fires an Umami pageview for the very first page load, before any
@@ -20,13 +31,14 @@ if (typeof window !== 'undefined') {
 }
 
 /**
- * Fires an Umami pageview on each client-side transition, replacing the
- * auto-tracking Umami's vendor script used to do via `data-auto-track`.
- * `onRouterTransitionStart` fires BEFORE `location` updates to the
- * destination, so `href` is passed explicitly rather than letting
- * `trackPageview` derive the URL from `location` (which would still point at
- * the page being left).
+ * Lets Sentry trace client-side navigations, and fires an Umami pageview on
+ * each transition, replacing the auto-tracking Umami's vendor script used to
+ * do via `data-auto-track`. `onRouterTransitionStart` fires BEFORE `location`
+ * updates to the destination, so `href` is passed explicitly rather than
+ * letting `trackPageview` derive the URL from `location` (which would still
+ * point at the page being left).
  */
-export const onRouterTransitionStart = (href: string): void => {
+export const onRouterTransitionStart = (href: string, navigationType: string): void => {
+  Sentry.captureRouterTransitionStart(href, navigationType)
   trackPageview(href)
 }

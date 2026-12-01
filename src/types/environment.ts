@@ -88,6 +88,21 @@ export const envSchema = z.object({
   OPENAI_API_KEY: emptyAsUndefined(z.string()),
 
   /**
+   * Error tracking through the Sentry SDK, sent to the self-hosted Rustrak
+   * instance (`src/lib/sentry/options.ts`). Without a DSN the SDK stays inert.
+   */
+  NEXT_PUBLIC_SENTRY_DSN: emptyAsUndefined(z.url()),
+  NEXT_PUBLIC_SENTRY_ENVIRONMENT: emptyAsUndefined(z.string()),
+  NEXT_PUBLIC_SENTRY_RELEASE: emptyAsUndefined(z.string()),
+  SENTRY_TRACES_SAMPLE_RATE: emptyAsUndefined(z.string()),
+
+  /** Source map upload in the deploy workflow (`sentry-cli` against Rustrak). */
+  SENTRY_URL: emptyAsUndefined(z.url()),
+  SENTRY_AUTH_TOKEN: emptyAsUndefined(z.string()),
+  SENTRY_ORG: emptyAsUndefined(z.string()),
+  SENTRY_PROJECT: emptyAsUndefined(z.string()),
+
+  /**
    * Cloudflare Tunnel is used to expose the app to the internet on local development
    */
   CLOUDFLARE_TUNNEL_HOST: emptyAsUndefined(z.string()),

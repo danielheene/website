@@ -2,7 +2,13 @@
 import { render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ErrorBoundary } from './ErrorBoundary'
+const captureException = vi.fn()
+
+vi.mock('@sentry/nextjs', () => ({
+  captureException: (...args: unknown[]) => captureException(...args),
+}))
+
+const { ErrorBoundary } = await import('./ErrorBoundary')
 
 const Boom = ({ message = 'boom' }: { message?: string }) => {
   throw new Error(message)
@@ -16,6 +22,7 @@ describe('ErrorBoundary', () => {
 
   afterEach(() => {
     vi.restoreAllMocks()
+    captureException.mockReset()
   })
 
   it('renders children when nothing throws', () => {
@@ -82,5 +89,37 @@ describe('ErrorBoundary', () => {
 
     expect(onError).toHaveBeenCalledTimes(1)
     expect((onError.mock.calls[0][0] as Error).message).toBe('notified')
+  })
+
+  it('reports the error to Sentry tagged with the boundary name', () => {
+    render(
+      <ErrorBoundary name="TrendingBlogPostsBlock">
+        <Boom message="block failed" />
+      </ErrorBoundary>,
+    )
+
+    expect(captureException).toHaveBeenCalledTimes(1)
+    const [error, context] = captureException.mock.calls[0] as [Error, Record<string, never>]
+    expect(error.message).toBe('block failed')
+    expect(context).toMatchObject({
+      tags: {
+        errorBoundary: 'TrendingBlogPostsBlock',
+      },
+    })
+  })
+
+  it('tags the report as unnamed when no name is given', () => {
+    render(
+      <ErrorBoundary>
+        <Boom />
+      </ErrorBoundary>,
+    )
+
+    const [, context] = captureException.mock.calls[0] as [Error, Record<string, never>]
+    expect(context).toMatchObject({
+      tags: {
+        errorBoundary: 'unnamed',
+      },
+    })
   })
 })

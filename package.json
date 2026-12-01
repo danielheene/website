@@ -78,6 +78,7 @@
     "@payloadcms/kv-redis": "^3.93.0",
     "@payloadcms/live-preview-react": "^3.93.0",
     "@payloadcms/next": "^3.93.0",
+    "@payloadcms/plugin-sentry": "^3.93.0",
     "@payloadcms/richtext-lexical": "^3.93.0",
     "@payloadcms/storage-s3": "^3.93.0",
     "@payloadcms/translations": "^3.93.0",
@@ -89,6 +90,8 @@
     "@radix-ui/react-tooltip": "^1.2.16",
     "@react-pdf/renderer": "^4.9.0",
     "@react-pdf/types": "^2.14.0",
+    "@sentry/nextjs": "^11.9.0",
+    "@sentry/node": "^11.9.0",
     "@sindresorhus/slugify": "^3.0.1",
     "@toolwind/corner-shape": "^0.0.8-3",
     "ai": "^7.0.163",
@@ -145,6 +148,7 @@
     "@semantic-release/github": "^12.0.10",
     "@semantic-release/npm": "^13.2.0",
     "@semantic-release/release-notes-generator": "^14.1.1",
+    "@sentry/cli": "^2.58.6",
     "@storybook/addon-a11y": "^10.6.0",
     "@storybook/addon-docs": "^10.6.0",
     "@storybook/addon-mcp": "^10.6.0",
@@ -192,6 +196,7 @@
     "pdfjs-dist@5.4.296": "patches/pdfjs-dist@5.4.296.patch"
   },
   "trustedDependencies": [
+    "@sentry/cli",
     "@swc/core",
     "core-js-pure",
     "esbuild",

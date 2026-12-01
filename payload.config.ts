@@ -5,9 +5,12 @@ import { fileURLToPath } from 'node:url'
 import { buildConfig } from 'payload'
 import { mongooseAdapter } from '@payloadcms/db-mongodb'
 import { redisKVAdapter } from '@payloadcms/kv-redis'
+import { sentryPlugin } from '@payloadcms/plugin-sentry'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { s3Storage } from '@payloadcms/storage-s3'
 
+import * as Sentry from '@sentry/nextjs'
+import { captureException as captureExceptionFromNode } from '@sentry/node'
 import sharp from 'sharp'
 
 import { BLOCKS } from '@/blocks'
@@ -18,6 +21,7 @@ import { scopeJobsList } from '@/jobs-queue/lib/jobsListFilter'
 import { TASKS } from '@/jobs-queue/tasks'
 import { WORKFLOWS } from '@/jobs-queue/workflows'
 import { authenticated } from '@/lib/access/authenticated'
+import { SENTRY_ENABLED, sharedSentryOptions } from '@/lib/sentry/options'
 import { useSendAdapter } from '@/lib/useSendAdapter'
 import { documentTasksPlugin } from '@/plugins/documentTasks'
 import { redirectsPlugin } from '@/plugins/redirects'
@@ -28,6 +32,21 @@ import { SKILL_TYPE } from '@/types/select-options'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+/**
+ * Outside Next's bundler (the job worker, the Payload CLI) `@sentry/nextjs`
+ * resolves to a CJS build whose `export * from '@sentry/node'` leaves
+ * `captureException` undefined; `@sentry/node`'s resolves everywhere.
+ */
+const SentryForPlugin = {
+  ...Sentry,
+  captureException: captureExceptionFromNode,
+}
+
+// `instrumentation.ts` only runs inside Next; the job worker loads this config through tsx.
+if (SENTRY_ENABLED && !process.env.NEXT_RUNTIME) {
+  Sentry.init(sharedSentryOptions)
+}
 
 export const config = buildConfig({
   admin: {
@@ -223,6 +242,34 @@ export const config = buildConfig({
     referencesPlugin(),
     documentTasksPlugin(),
     redirectsPlugin(),
+    /**
+     * Reports errors raised inside Payload (hooks, access control, the jobs queue,
+     * admin requests), which `onRequestError` doesn't see. Registered even without
+     * a DSN: disabling it drops the `AdminErrorBoundary` provider from the
+     * generated import map, which would then differ between the environment that
+     * generated it and production. Without a DSN the SDK no-ops.
+     */
+    sentryPlugin({
+      enabled: true,
+      Sentry: SentryForPlugin,
+      options: {
+        // 500s are captured by default; 401/403/404 are normal traffic
+        captureErrors: SENTRY_ENABLED ? [400, 409, 500] : [],
+        context: ({ defaultContext, req }) => ({
+          ...defaultContext,
+          tags: {
+            ...defaultContext.tags,
+            source: 'payload',
+          },
+          user: req?.user
+            ? {
+                id: String(req.user.id),
+                email: req.user.email,
+              }
+            : defaultContext.user,
+        }),
+      },
+    }),
     // nestedDocsPlugin({
     //   collections: [CollectionSlug['ResumeSkills']],
     //

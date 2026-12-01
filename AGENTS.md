@@ -139,7 +139,7 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   distinct from `hooks/`, don't conflate the two), `anthropic/` and `mapbox/` (external API
   clients, same shape as `unsplash/`), plus `actions/`, `fetchers/`, `date/`, `i18n/`, `jsonLd/`,
   `blog/`, `documentTasks/`, `lexical/`, `migrations/`, `redirects/`, `references/`, `seed/`,
-  `shiki/`, `sse/`,
+  `sentry/`, `shiki/`, `sse/`,
   `umami/`, `unsplash/`. A new external API client or hook goes in the matching subfolder; a
   handful of genuinely standalone utilities stay flat at the top of `src/lib/`.
 - **Collections/Blocks/Fields/Globals** are factory-function based — most fields (e.g.
@@ -235,6 +235,15 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   of the narrated text (`src/lib/blog/narrationText.ts`) with `audio.sourceHash`, not with
   `previousDoc`, so publishing an earlier-saved draft still records it. Without `OPENAI_API_KEY`
   the task skips.
+- **Error tracking**: the Sentry SDK (`@sentry/nextjs`) reports to a self-hosted Rustrak
+  instance, which implements the Sentry envelope and release API. `src/lib/sentry/options.ts`
+  holds the shared options; nothing initializes without `NEXT_PUBLIC_SENTRY_DSN`. Initialized in
+  `instrumentation.ts` (server, with `defaultIntegrations: false`: their `require()` patching
+  crashes Turbopack builds on boot), `instrumentation-client.ts` (browser and admin) and
+  `payload.config.ts` (job worker, outside Next). Errors arrive through `onRequestError`,
+  `app/global-error.tsx`, `ErrorBoundary` (tagged with its `name`) and `@payloadcms/plugin-sentry`
+  (hooks, access, jobs). Don't use `withSentryConfig`; source maps are uploaded by a `sentry-cli`
+  step in `build-and-deploy.yml` against the assembled `out/web`, which then deletes the client maps.
 - **Media attribution**: every media collection carries the `attribution` group
   (`AttributionField`, `src/fields/Attribution/`: author, studio/platform, license, notes).
   Read it through `resolveAttribution` (`src/lib/attribution.ts`), which also decides whether
