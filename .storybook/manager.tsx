@@ -93,23 +93,35 @@ addons.register('heene/preview-only', (api) => {
 const FOUNDATION_FOLDER = '[data-item-id^="foundations-"][data-nodetype="group"]'
 
 /**
- * Keeps the Foundations folders open. The sidebar holds its expanded state privately and offers no
- * setting for it, so each collapsed folder button is clicked open as the sidebar renders it; the
- * chevron is hidden and the button made inert so it can't be collapsed again.
+ * Keeps the Foundations folders open. The sidebar tree holds its expanded state privately and offers
+ * no setting for it, so the chevron of each collapsed folder row is clicked open as the tree renders
+ * it (or re-opened after a keyboard collapse); the row is made inert and keeps its folder icon,
+ * never swapping in the collapse arrow on hover or focus.
  */
 const expandFoundationFolders = () => {
-  for (const button of document.querySelectorAll<HTMLButtonElement>(
-    `${FOUNDATION_FOLDER} > button[aria-expanded="false"]`,
+  for (const chevron of document.querySelectorAll<HTMLButtonElement>(
+    `${FOUNDATION_FOLDER}[aria-expanded="false"] [slot="chevron"]`,
   )) {
-    button.click()
+    /**
+     * The tree focuses the pressed row once running CSS transitions end (on load, ~0.5s later), which
+     * draws a focus ring. Blur it after the tree's own focus handler, which refocuses the row when
+     * focus lands anywhere in the tree.
+     */
+    const row = chevron.closest<HTMLElement>(FOUNDATION_FOLDER)
+    row?.addEventListener('focusin', () => setTimeout(() => row.blur()), {
+      once: true,
+      signal: AbortSignal.timeout(2000),
+    })
+    chevron.click()
   }
 }
 
 const foundationFolderStyle = document.createElement('style')
 
 foundationFolderStyle.textContent = `
-  ${FOUNDATION_FOLDER} > button { pointer-events: none; }
-  ${FOUNDATION_FOLDER} > button > div > div:first-child > svg { visibility: hidden; }
+  ${FOUNDATION_FOLDER} { pointer-events: none; }
+  ${FOUNDATION_FOLDER} [slot="chevron"] .hover-only { display: none !important; }
+  ${FOUNDATION_FOLDER} [slot="chevron"] .static-only { display: flex !important; }
 `
 
 document.head.append(foundationFolderStyle)

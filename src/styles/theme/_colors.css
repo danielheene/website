@@ -321,11 +321,12 @@
   --color-black: #000;
   --color-white: #fff;
 
+  /* surfaces, as in shadcn: one white in light (cards set off by borders), stepped up in dark */
   --color-background: light-dark(oklch(1 0 0), oklch(0.145 0 0));
-  --color-foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
+  --color-foreground: light-dark(oklch(0.145 0 0), oklch(0.999 0 0));
 
   --color-card: light-dark(oklch(1 0 0), oklch(0.205 0 0));
-  --color-card-foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
+  --color-card-foreground: light-dark(oklch(0.205 0 0), oklch(0.995 0 0));
 
   --color-popover: light-dark(oklch(1 0 0), oklch(0.205 0 0));
   --color-popover-foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
@@ -333,11 +334,17 @@
   --color-primary: light-dark(oklch(0.462 0.282 266.79), oklch(0.462 0.282 266.79));
   --color-primary-foreground: light-dark(oklch(0.97 0.014 254.604), oklch(0.97 0.014 254.604));
 
+  /* status colors as text, icon or outline on `background`/`card`, readable in both themes */
+  --color-info-text: light-dark(var(--color-info-700), var(--color-info-400));
+  --color-success-text: light-dark(var(--color-success-700), var(--color-success-400));
+  --color-warning-text: light-dark(var(--color-warning-700), var(--color-warning-400));
+  --color-error-text: light-dark(var(--color-error-700), var(--color-error-400));
+
   --color-secondary: light-dark(oklch(0.967 0.001 286.375), oklch(0.274 0.006 286.033));
   --color-secondary-foreground: light-dark(oklch(0.21 0.006 285.885), oklch(0.985 0 0));
 
   --color-muted: light-dark(oklch(0.97 0 0), oklch(0.269 0 0));
-  --color-muted-foreground: light-dark(oklch(0.556 0 0), oklch(0.708 0 0));
+  --color-muted-foreground: light-dark(oklch(0.556 0 0), oklch(0.836 0 0));
 
   --color-accent: light-dark(oklch(0.97 0 0), oklch(0.269 0 0));
   --color-accent-foreground: light-dark(oklch(0.205 0 0), oklch(0.985 0 0));
@@ -348,7 +355,7 @@
 
   --color-input: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 15%));
 
-  --color-ring: light-dark(oklch(0.708 0 0), oklch(0.556 0 0));
+  --color-ring: light-dark(oklch(0.546 0.245 262.881), oklch(0.623 0.214 259.815));
 
   --color-chart-1: light-dark(oklch(0.87 0 0), oklch(0.87 0 0));
   --color-chart-2: light-dark(oklch(0.556 0 0), oklch(0.556 0 0));

@@ -1174,7 +1174,7 @@ export const PixelBlast = ({
       ref={containerRef}
       className={['relative h-full w-full overflow-hidden', className].filter(Boolean).join(' ')}
       style={style}
-      aria-label="PixelBlast interactive background"
+      aria-hidden="true"
     >
       <canvas ref={canvasRef} className="absolute inset-0 block size-full" aria-hidden="true" />
     </div>

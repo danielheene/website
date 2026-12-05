@@ -4,6 +4,7 @@ import { buildRouteIndex } from './buildRouteIndex'
 import { calculateReadingTime } from './calculateReadingTime'
 import { calculateSkillTag } from './calculateSkillTag'
 import { createResumeDocument } from './createResumeDocument'
+import { generateAudioPeaks } from './generateAudioPeaks'
 import { generateBlogPostAudio } from './generateBlogPostAudio'
 import { generateBlogPostExcerpt } from './generateBlogPostExcerpt'
 import { generateDocumentThumbnails } from './generateDocumentThumbnails'
@@ -25,6 +26,7 @@ import { syncSkillSorting } from './syncSkillSorting'
 export const TASKS = [
   generateDocumentThumbnails,
   generateVideoThumbnails,
+  generateAudioPeaks,
   calculateSkillTag,
   calculateReadingTime,
   generateMeta,

@@ -21,7 +21,8 @@ import { CollectionSlug } from '@/types/collections'
 import './UnsplashSearch.styles.css'
 
 export const UnsplashSearch = () => {
-  const { openModal, closeModal } = useModal()
+  const inputRef = useRef<HTMLInputElement>(null)
+  const { openModal, closeModal, isModalOpen } = useModal()
   const drawerSlug = useDrawerSlug('unsplash-search')
   const router = useRouter()
   // Only meaningful when this component happens to render inside an upload
@@ -71,6 +72,12 @@ export const UnsplashSearch = () => {
   }, [])
 
   useEffect(() => {
+    if (isModalOpen(drawerSlug) && inputRef.current) {
+      inputRef.current.focus()
+    }
+  })
+
+  useEffect(() => {
     const trimmed = query.trim()
 
     if (!trimmed) {
@@ -84,7 +91,9 @@ export const UnsplashSearch = () => {
       void runSearch(trimmed, 1)
     }, 400)
 
-    return () => clearTimeout(timeout)
+    return () => {
+      clearTimeout(timeout)
+    }
   }, [query, runSearch])
 
   const handleLoadMore = useCallback(() => {
@@ -141,6 +150,7 @@ export const UnsplashSearch = () => {
           ) : (
             <>
               <input
+                ref={inputRef}
                 aria-label="Search Unsplash"
                 className="payload-form-input w-full"
                 onChange={(event) => setQuery(event.target.value)}
@@ -199,6 +209,7 @@ export const UnsplashSearch = () => {
                       disabled={isSearching}
                       onClick={handleLoadMore}
                       type="button"
+                      className="mx-auto"
                     >
                       {isSearching ? 'Loading…' : 'Load more'}
                     </Button>

@@ -7,6 +7,7 @@ const meta = {
   component: Switch,
   args: {
     checked: false,
+    'aria-label': 'Dark mode',
   },
   argTypes: {
     checked: {
@@ -47,8 +48,8 @@ export const Interactive: Story = {
 export const BothStates: Story = {
   render: () => (
     <div className="flex items-center gap-4">
-      <Switch checked={false} />
-      <Switch checked={true} />
+      <Switch checked={false} aria-label="Off" />
+      <Switch checked={true} aria-label="On" />
     </div>
   ),
 }

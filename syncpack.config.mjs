@@ -174,7 +174,7 @@ export default {
       label: 'Storybook packages share a release train',
       dependencies: ['storybook', '@storybook/**'],
       packages: ['**'],
-      pinVersion: '^10.6.0',
+      pinVersion: '^11.0.0',
     },
     {
       label: 'Vitest packages share a release train',

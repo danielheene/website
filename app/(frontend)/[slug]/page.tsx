@@ -145,7 +145,12 @@ async function Page({ params }: PageProps<'/[slug]'>) {
                 enableGutter={false}
                 enableProse={false}
                 highlightedCode={highlightedHeroCode}
-                className="textshadow-lg font-mono text-4xl leading-tight text-balance shadow-primary/75 [&_h1]:text-4xl [&_h2]:text-3xl [&_h3]:text-2xl [&_p]:text-4xl"
+                className={cn([
+                  'textshadow-lg font-mono text-4xl leading-tight text-balance shadow-primary/75',
+                  // the h1 matches the page title it replaces
+                  '[&_h1]:text-5xl [&_h1]:leading-tight md:[&_h1]:text-6xl [&_h2]:text-5xl [&_h3]:text-4xl [&_h4]:text-3xl',
+                  '[&_:is(h1,h2,h3,h4,p)+:is(h1,h2,h3,h4,p)]:mt-4',
+                ])}
               />
             </Suspense>
           </div>

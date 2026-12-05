@@ -31,7 +31,7 @@ export const Headline = memo(function Headline({
     <Comp
       className={cn([
         'font-mono text-inherit',
-        variant === 'page-title' && 'text-6xl leading-tight',
+        variant === 'page-title' && 'text-5xl leading-tight md:text-6xl',
         variant === 'section' && 'text-5xl',
         variant === 'subline' && 'text-3xl',
         variant === 'default' && 'text-xl',

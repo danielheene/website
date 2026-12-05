@@ -61,9 +61,9 @@ export const EmailLayout = ({ children, previewText, context, site }: EmailLayou
       </Head>
       {/* Body copies its styles onto an inner cell without its classes, which loses the dark
           overrides, so the page background and type sit on a full-width Section instead */}
-      <Body className="m-0 p-0">
+      <Body className="dark:bg-muted-dark m-0 bg-muted p-0">
         <Preview>{previewText}</Preview>
-        <Section className="dark:bg-muted-dark dark:text-foreground-dark bg-muted font-sans text-sm text-foreground">
+        <Section className="dark:bg-muted-dark dark:text-foreground-dark m-0! bg-muted p-0! font-sans text-sm text-foreground">
           <Container className="dark:bg-background-dark dark:text-foreground-dark mx-auto max-w-[640px] bg-background text-foreground">
             <Section className="mobile:px-4 p-6">
               <Link href={site.url} className="inline-block">

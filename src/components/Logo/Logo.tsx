@@ -44,7 +44,9 @@ export const Logo = ({
         color === LogoColor.White && 'text-white [&>.contrast]:fill-primary',
         color === LogoColor.Black && 'text-black [&>.contrast]:fill-white',
         color === LogoColor.Primary && 'text-primary [&>.contrast]:fill-white',
-        color === LogoColor.Inherit && 'text-inherit',
+        // the letters cut out of the square variants take the surface the logo sits on
+        color === LogoColor.Inherit &&
+          'text-inherit [&>.contrast]:fill-(--logo-contrast-color,var(--color-background))',
         blink && '[&>.bar]:animate-blink',
         classNameProp,
       ]),

@@ -14,7 +14,7 @@ export const buttonStyles = tv({
     'bg-(--button-background-color) bg-clip-padding',
     'border border-(--button-border-color)',
     'cursor-pointer transition-all duration-300 outline-none select-none',
-    'focus-visible:ring-2 focus-visible:ring-ring/30',
+    'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
     'not-aria-[haspopup]:active:translate-y-px',
     'disabled:pointer-events-none disabled:opacity-50',
     'aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20',
@@ -49,9 +49,9 @@ export const buttonStyles = tv({
         '[--button-border-color:var(--color-transparent)] hover:[--button-border-color:var(--color-border)]',
       ],
       destructive: [
-        '[--button-text-color:var(--color-destructive)] hover:[--button-text-color:var(--color-destructive)]',
-        '[--button-background-color:color-mix(in_oklch,var(--color-destructive)_10%,var(--color-foreground)_90%)] hover:[--button-background-color:color-mix(in_oklch,var(--color-destructive)_20%,var(--color-foreground)_80%)]',
-        '[--button-border-color:color-mix(in_oklch,var(--color-destructive)_40%,var(--color-foreground)_60%)] hover:[--button-border-color:color-mix(in_oklch,var(--color-destructive)_60%,var(--color-foreground)_40%)]',
+        '[--button-text-color:var(--color-error-text)] hover:[--button-text-color:var(--color-error-text)]',
+        '[--button-background-color:color-mix(in_oklch,var(--color-destructive)_10%,var(--color-background)_90%)] hover:[--button-background-color:color-mix(in_oklch,var(--color-destructive)_20%,var(--color-background)_80%)]',
+        '[--button-border-color:color-mix(in_oklch,var(--color-destructive)_40%,var(--color-background)_60%)] hover:[--button-border-color:color-mix(in_oklch,var(--color-destructive)_60%,var(--color-background)_40%)]',
         'focus-visible:ring-destructive/20',
       ],
       link: [

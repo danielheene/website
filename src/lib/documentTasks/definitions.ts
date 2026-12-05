@@ -15,6 +15,7 @@ export const DOCUMENT_TASKS = [
   TaskSlug.GenerateBlogPostAudio,
   TaskSlug.ProcessImage,
   TaskSlug.GenerateVideoThumbnails,
+  TaskSlug.GenerateAudioPeaks,
   TaskSlug.GenerateDocumentThumbnails,
   TaskSlug.CalculateSkillTag,
   TaskSlug.SyncReferences,
@@ -115,6 +116,14 @@ export const DOCUMENT_TASK_DEFINITIONS: Record<DocumentTask, DocumentTaskDefinit
     description: 'Extracts the poster frame of the video again, replacing the current one.',
     keyPrefix: 'generate-video-thumbnails',
     collections: [CollectionSlug.MediaVideos],
+    steps: [],
+  },
+  [TaskSlug.GenerateAudioPeaks]: {
+    label: 'Regenerate waveform',
+    description:
+      'Decodes the audio again and measures the loudness the player draws as its waveform.',
+    keyPrefix: 'generate-audio-peaks',
+    collections: [CollectionSlug.MediaAudios],
     steps: [],
   },
   [TaskSlug.GenerateDocumentThumbnails]: {

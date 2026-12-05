@@ -3,7 +3,6 @@ import Link from 'next/link'
 import { Button } from '@/components/Button'
 import { HeroMedia } from '@/components/HeroMedia'
 import { toSlideItems } from '@/components/HeroMedia/toSlideItems'
-import { Icon } from '@/components/Icon'
 import { TrackNotFound } from '@/components/UmamiLinkTracking'
 import { fetchSiteSettingsCached } from '@/lib/fetchers'
 import { CollectionSlug } from '@/types/collections'
@@ -36,15 +35,12 @@ export default async function NotFound() {
     >
       <TrackNotFound />
       <div className="container flex flex-col items-center py-32 text-center">
-        <div className="mb-20 font-pp-supply-mono drop-shadow-md">
+        <div className="mb-12 font-mono drop-shadow-md">
           <h1 className="text-9xl">404</h1>
           <p className="text-3xl">This page could not be found.</p>
         </div>
-        <Button variant="secondary" size="lg" className="px-8 py-4 font-mono text-4xl" asChild>
-          <Link href="/">
-            <span>GO TO HOMEPAGE</span>
-            <Icon name="mdi:arrow-forward" className="ml-8 text-[110%] leading-[1em]" />
-          </Link>
+        <Button variant="inverse" size="lg" endIcon="mdi:arrow-forward" asChild>
+          <Link href="/">Go to homepage</Link>
         </Button>
       </div>
     </HeroMedia>

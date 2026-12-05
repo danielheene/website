@@ -235,6 +235,7 @@ export interface Config {
     tasks: {
       generateDocumentThumbnails: TaskGenerateDocumentThumbnails;
       generateVideoThumbnails: TaskGenerateVideoThumbnails;
+      generateAudioPeaks: TaskGenerateAudioPeaks;
       calculateSkillTag: TaskCalculateSkillTag;
       calculateReadingTime: TaskCalculateReadingTime;
       generateMeta: TaskGenerateMeta;
@@ -1102,6 +1103,7 @@ export interface Topic {
 export interface MediaAudio {
   id: string;
   checksum?: string | null;
+  peaks?: number[];
   /**
    * Shown on the legal page wherever this file is used on the site.
    */
@@ -1484,6 +1486,7 @@ export interface PayloadJob {
           | 'inline'
           | 'generateDocumentThumbnails'
           | 'generateVideoThumbnails'
+          | 'generateAudioPeaks'
           | 'calculateSkillTag'
           | 'calculateReadingTime'
           | 'generateMeta'
@@ -1544,6 +1547,7 @@ export interface PayloadJob {
         | 'inline'
         | 'generateDocumentThumbnails'
         | 'generateVideoThumbnails'
+        | 'generateAudioPeaks'
         | 'calculateSkillTag'
         | 'calculateReadingTime'
         | 'generateMeta'
@@ -1653,7 +1657,6 @@ export interface ResumeJobData {
  */
 export interface ResumeSkillTagData {
   id: string;
-  _order?: string | null;
   icon?: string | null;
   title: string;
   slug: string;
@@ -1670,8 +1673,9 @@ export interface ResumeSkillTagData {
     totalDocs?: number;
   };
   generatorFlags?: GeneratorFlag[];
-  updatedAt: string;
   createdAt: string;
+  updatedAt: string;
+  deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
 }
 /**
@@ -2262,6 +2266,7 @@ export interface FilesSelect<T extends boolean = true> {
  */
 export interface AudiosSelect<T extends boolean = true> {
   checksum?: T;
+  peaks?: T;
   attribution?:
     | T
     | {
@@ -2389,7 +2394,6 @@ export interface ResumeSkillsSelect<T extends boolean = true> {
  * via the `definition` "resume-skill-tags_select".
  */
 export interface ResumeSkillTagsSelect<T extends boolean = true> {
-  _order?: T;
   icon?: T;
   title?: T;
   slug?: T;
@@ -2398,8 +2402,9 @@ export interface ResumeSkillTagsSelect<T extends boolean = true> {
   relatedJobs?: T;
   relatedSkills?: T;
   generatorFlags?: T;
-  updatedAt?: T;
   createdAt?: T;
+  updatedAt?: T;
+  deletedAt?: T;
   _status?: T;
 }
 /**
@@ -3026,6 +3031,20 @@ export interface TaskGenerateVideoThumbnails {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskGenerateAudioPeaks".
+ */
+export interface TaskGenerateAudioPeaks {
+  input: {
+    collection: string;
+    id: string;
+    ref?: string | null;
+  };
+  output: {
+    updated?: boolean | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TaskCalculateSkillTag".
  */
 export interface TaskCalculateSkillTag {
@@ -3361,6 +3380,7 @@ export interface TaskRegenerate {
       | 'generateBlogPostAudio'
       | 'processImage'
       | 'generateVideoThumbnails'
+      | 'generateAudioPeaks'
       | 'generateDocumentThumbnails'
       | 'calculateSkillTag'
       | 'syncReferences'

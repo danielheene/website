@@ -72,8 +72,7 @@ export const FieldComponent = memo(
                   'absolute bottom-4 left-1/2 -translate-x-1/2',
                   'm-0 px-4 py-2 font-mono leading-none text-inherit',
                   'rounded-md border-none',
-                  variant === 'default' &&
-                    'hover:bg-primary-accent bg-primary text-primary-foreground',
+                  variant === 'default' && 'bg-primary text-primary-foreground hover:bg-primary/80',
                   variant === 'primary' && 'bg-white text-primary hover:bg-gray-300',
                 ])}
                 onClick={() => setShowFields(true)}

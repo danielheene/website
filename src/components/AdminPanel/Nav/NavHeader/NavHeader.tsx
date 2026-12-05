@@ -13,7 +13,7 @@ export const NavHeader = () => {
   return (
     <header className="nav-header">
       <Logo
-        color="white"
+        color="inherit"
         className="nav-header__logo"
         variant={!isMobile && !navOpen ? 'initials' : 'inline'}
       />

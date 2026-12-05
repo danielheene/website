@@ -10,7 +10,7 @@ import { revalidateMediaUsageHooks } from '@/lib/payloadHooks/revalidateMediaUsa
 import { AdminGroup } from '@/types/admin-panel'
 import { CollectionSlug } from '@/types/collections'
 
-import { generateThumbnail } from './hooks/generateThumbnail'
+import { generatePeaks } from './hooks/generatePeaks'
 
 const mediaUsageHooks = revalidateMediaUsageHooks(CollectionSlug.MediaAudios)
 
@@ -25,7 +25,7 @@ export const MediaAudios: CollectionConfig<CollectionSlug['MediaAudios']> = {
   },
   hooks: {
     beforeChange: [generateChecksum],
-    afterChange: [generateThumbnail, mediaUsageHooks.afterChange],
+    afterChange: [generatePeaks, mediaUsageHooks.afterChange],
     afterDelete: [mediaUsageHooks.afterDelete],
   },
   admin: {
@@ -75,6 +75,29 @@ export const MediaAudios: CollectionConfig<CollectionSlug['MediaAudios']> = {
         disableListColumn: true,
         disableListFilter: true,
       },
+    },
+
+    {
+      name: 'peaks',
+      type: 'json',
+      label: 'Waveform',
+      admin: {
+        readOnly: true,
+        description:
+          'Loudness per slice (0–1), measured by a job after upload; the player draws it.',
+        disableListColumn: true,
+        disableListFilter: true,
+        disableGroupBy: true,
+        condition: (data) => Array.isArray(data?.peaks),
+      },
+      typescriptSchema: [
+        () => ({
+          type: 'array',
+          items: {
+            type: 'number',
+          },
+        }),
+      ],
     },
 
     AttributionField(),

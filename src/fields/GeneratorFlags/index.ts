@@ -47,12 +47,26 @@ export type GeneratorFlag = (typeof GENERATOR_FLAGS)[number]
  */
 export const GENERATED_ASSET_FLAGS = GENERATOR_FLAGS.filter((flag) => flag !== 'unsplash-import')
 
-export const GeneratorFlagsField = (): TextField => ({
+type GeneratorFlags = Pick<
+  TextField['admin'],
+  'disableGroupBy' | 'disableBulkEdit' | 'disableListFilter' | 'disableListColumn'
+>
+
+export const GeneratorFlagsField = ({
+  disableGroupBy,
+  disableBulkEdit,
+  disableListFilter,
+  disableListColumn,
+}: GeneratorFlags = {}): TextField => ({
   name: 'generatorFlags',
   type: 'text',
   hasMany: true,
   admin: {
     hidden: true,
+    disableGroupBy,
+    disableBulkEdit,
+    disableListFilter,
+    disableListColumn,
   },
   hooks: {
     afterRead: [({ value }) => value ?? []],

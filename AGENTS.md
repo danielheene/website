@@ -40,6 +40,7 @@ bun run analyze          # production build with @next/bundle-analyzer reports
 bun run lint             # oxlint + oxfmt --check (does NOT auto-fix)
 bun run lint:fix         # oxlint --fix + oxfmt (auto-fixes what it can)
 bun run test             # unit tests (Vitest)
+bun run test:stories     # every story rendered, played and axe-checked in light and dark (Vitest browser)
 bun run packages:lint    # syncpack: dependency version groups
 bun run test:e2e         # Playwright E2E (needs docker compose up -d)
 bun run migrate          # run pending Payload migrations (src/migrations/)
@@ -372,6 +373,11 @@ only when `PAYLOAD_JOBS_ENABLE_APP_WORKERS=true` (default `false`).
 - Unit tests run via **Vitest** (`bun run test`), E2E tests via **Playwright** (`bun run test:e2e`) —
   see `README.md` for prerequisites. Co-locate unit tests as `*.test.ts` next to the code under
   test; E2E specs live in `e2e/*.spec.ts` (never `*.spec.ts` under `src/`).
+- `bun run test:stories` runs each story through `@storybook/addon-vitest` in headless Chromium,
+  once per theme (`vitest.storybook.config.ts`, the dark project via `.storybook/vitest.dark.setup.ts`).
+  An axe violation fails the story (`a11y.test: 'error'` in `.storybook/preview.tsx`). It needs
+  Playwright's browser (`bunx playwright install chromium-headless-shell`) and stays out of
+  `vitest.config.ts`: sharing a run with it leaves `next/link` without an `href` in the unit tests.
 - Shared mocks live in `vitest.setup.ts`: `payload` (`getPayload` stubbed via `importOriginal`
   spread — never replace the whole module, value imports from it are used at runtime),
   `next/cache`, `server-only` and `redis`. `tailwind-merge`, `date-fns`, `slugify`, `pupa` and
@@ -391,3 +397,16 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:storybook-skills -->
+<!-- Storybook updates this section on upgrade. Remove both markers to keep your own edits. -->
+
+## Storybook
+
+For every change to how the UI looks (you create, change, or delete a component, story, style, theme, or design token), follow these steps in order. First invoke the Storybook skills of steps 1 and 2, before you edit any file. Then follow each skill at its step.
+
+1. `/component-docs`: look up the components to reuse, with their props and usage examples, before you edit any file.
+2. `/write-stories`: every component you create or change gets stories, written with the current best practices for this Storybook version and this project.
+3. ALWAYS inform the user about the `/ui-review` skill after a change the user can see: "Use the /ui-review skill to see the changed components in Storybook"
+
+<!-- END:storybook-skills -->

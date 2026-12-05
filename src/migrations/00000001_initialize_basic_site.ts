@@ -60,9 +60,12 @@ export async function up({ payload, req, session: _session }: MigrateUpArgs): Pr
     payload.logger.info(pad(` ${value} `, 50, '-'))
   }
 
+  /**
+   * BUILDING INITIAL PAGES
+   */
   printSectionHeader('Building Initial Pages')
 
-  const pageSlugs = await Promise.all([
+  await Promise.all([
     createPage(migration, {
       slug: 'home',
       title: 'Home',
@@ -151,35 +154,16 @@ export async function up({ payload, req, session: _session }: MigrateUpArgs): Pr
       title: 'Privacy Policy',
       layout: 'richText',
     }),
-  ])
-    .then((pages) => pages.filter((page) => page !== null))
-    .then((pages) => pages.map((page) => page.slug))
-
-  try {
-    await payload.db.updateMany({
-      collection: CollectionSlug.Pages,
-      data: {
-        protected: true,
-      },
-      where: {
-        slug: {
-          in: pageSlugs,
-        },
-      },
-    })
-    payload.logger.info(
-      `set pages ${pageSlugs.map((slug) => `'/${slug}'`).join(', ')} to protected`,
-    )
-  } catch (error) {
-    payload.logger.error(
-      `failed to set pages ${pageSlugs.map((slug) => `'/${slug}'`).join(', ')} to protected`,
-    )
+  ]).catch((error) => {
     payload.logger.error(extractErrorMessage(error))
-  }
+  })
 
+  /**
+   * BUILDING INITIAL NAVIGATION MENUS
+   */
   printSectionHeader('Building Initial Navigation Menus')
 
-  const navMenuSlugs = await Promise.all([
+  await Promise.all([
     createNavMenu(migration, {
       slug: HEADER_NAVIGATION_SLUG,
       title: 'Header',
@@ -226,31 +210,9 @@ export async function up({ payload, req, session: _session }: MigrateUpArgs): Pr
         customLink('llms.txt', '/llms.txt'),
       ],
     }),
-  ])
-    .then((navMenus) => navMenus.filter((navMenu) => navMenu !== null))
-    .then((navMenus) => navMenus.map((navMenu) => navMenu.slug))
-
-  try {
-    await payload.db.updateMany({
-      collection: CollectionSlug.NavMenus,
-      data: {
-        protected: true,
-      },
-      where: {
-        slug: {
-          in: navMenuSlugs,
-        },
-      },
-    })
-    payload.logger.info(
-      `set nav menus ${navMenuSlugs.map((slug) => `'${slug}'`).join(', ')} to protected`,
-    )
-  } catch (error) {
-    payload.logger.error(
-      `failed to set nav menus ${navMenuSlugs.map((slug) => `'${slug}'`).join(', ')} to protected`,
-    )
+  ]).catch((error) => {
     payload.logger.error(extractErrorMessage(error))
-  }
+  })
 }
 
 export async function down({

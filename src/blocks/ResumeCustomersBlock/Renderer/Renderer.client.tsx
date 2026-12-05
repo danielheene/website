@@ -61,7 +61,7 @@ export const ResumeCustomersBlockClientRenderer = ({
         />
 
         <div className="relative z-20 container flex justify-center">
-          <Reveal className="flex w-full max-w-4xl flex-col items-center justify-center gap-8 bg-primary p-8 text-center shadow-2xl sm:aspect-video lg:gap-12 lg:p-16">
+          <Reveal className="flex w-full max-w-4xl flex-col items-center justify-center gap-8 rounded-2xl bg-white/65 p-8 text-center text-primary shadow-2xl backdrop-blur-lg sm:aspect-video lg:gap-12 lg:p-16">
             {title && (
               <Headline variant="section" data-reveal-item>
                 {title}

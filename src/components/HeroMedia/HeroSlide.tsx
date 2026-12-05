@@ -119,7 +119,9 @@ export const HeroSlide = ({
           blurDataURL={item.blurDataURL}
           className="object-cover"
           fill
-          priority={priority}
+          // the first slide is the page's LCP image; `priority` is deprecated since Next 16
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : undefined}
           sizes="100vw"
           url={item.url}
         />

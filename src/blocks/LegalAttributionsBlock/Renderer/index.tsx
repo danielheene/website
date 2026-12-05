@@ -38,7 +38,7 @@ export const LegalAttributionsBlockRenderer = async (): Promise<JSX.Element | nu
       <ul className={cn(['m-0 flex list-none flex-col gap-6 p-0'])}>
         {credits.map((credit) => (
           <li key={`${credit.collection}:${credit.id}`} className="flex flex-row items-start gap-4">
-            <div className="relative flex aspect-4/3 w-24 shrink-0 items-center justify-center overflow-hidden bg-muted">
+            <div className="relative flex aspect-square w-24 shrink-0 items-center justify-center overflow-hidden bg-muted">
               {credit.thumbnailUrl ? (
                 <ImageMedia
                   url={credit.thumbnailUrl}

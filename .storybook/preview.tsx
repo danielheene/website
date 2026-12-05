@@ -26,6 +26,10 @@ export default definePreview({
       rsc: true,
     },
     layout: 'centered',
+    // axe violations fail the story's Vitest test (`bun run test:stories`)
+    a11y: {
+      test: 'error',
+    },
     controls: {
       matchers: {
         color: /(background|color)$/i,
@@ -38,9 +42,9 @@ export default definePreview({
     } as DocsTypes['parameters']['docs'],
   },
   tags: ['autodocs'],
-  // toggled by the toolbar buttons in manager.tsx
+  // toggled by the toolbar buttons in manager.tsx; the dark Vitest project starts dark
   initialGlobals: {
-    [DARK_MODE_GLOBAL]: false,
+    [DARK_MODE_GLOBAL]: globalThis.STORYBOOK_DARK_MODE === true,
     [DUO_TONE_GLOBAL]: false,
   },
   decorators: [

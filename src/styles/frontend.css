@@ -121,7 +121,7 @@
       text-decoration: var(--shiki-light-text-decoration);
     }
 
-    [data-theme='dark'] & {
+    :is(.dark, [data-theme='dark']) & {
       .shiki,
       .shiki span {
         color: var(--shiki-dark);
@@ -230,11 +230,11 @@
     }
 
     :where(ul > li):not(:where([class~='not-prose'], [class~='not-prose'] *))::marker {
-      color: var(--primary);
+      color: var(--color-primary);
     }
 
     :where(ol > li):not(:where([class~='not-prose'], [class~='not-prose'] *))::marker {
-      color: var(--muted-foreground);
+      color: var(--color-muted-foreground);
     }
 
     /* hr */
@@ -288,7 +288,7 @@
     /* kbd */
     :where(kbd):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
       @apply font-mono text-sm text-foreground rounded-md border border-border px-1.5 py-0.5;
-      box-shadow: 0 1px 0 color-mix(in oklab, var(--foreground) 10%, transparent);
+      box-shadow: 0 1px 0 color-mix(in oklab, var(--color-foreground) 10%, transparent);
     }
 
     /* tables */
@@ -404,6 +404,13 @@
  */
 #header {
   view-transition-name: site-header;
+}
+
+/* A page that opens on a backdrop (`data-header-backdrop`, e.g. HeroMedia) gets a white header. */
+body:has([data-header-backdrop]) #header {
+  --color-foreground: var(--color-white);
+  --logo-contrast-color: var(--color-primary);
+  color: var(--color-white);
 }
 
 ::view-transition {

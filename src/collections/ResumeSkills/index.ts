@@ -2,9 +2,12 @@ import type { CollectionConfig, Field } from 'payload'
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 import { convertLexicalToPlaintext } from '@payloadcms/richtext-lexical/plaintext'
 
-import { truncate } from 'lodash-es'
+import { get, truncate } from 'lodash-es'
 
-import { hideVersionsTabForSingleVersion } from '@/collections/shared/singleVersionDrafts'
+import {
+  hideVersionsTabForSingleVersion,
+  SINGLE_VERSION_DRAFTS,
+} from '@/collections/shared/singleVersionDrafts'
 import { BilingualRichTextField } from '@/fields/BilingualRichText'
 import { GeneratorFlagsField } from '@/fields/GeneratorFlags'
 import { SkillTypeField } from '@/fields/SkillType'
@@ -50,6 +53,7 @@ export const ResumeSkills: CollectionConfig<CollectionSlug['ResumeSkills']> = {
     update: authenticated,
     create: authenticated,
     delete: authenticated,
+    readVersions: authenticated,
   },
   hooks: {
     afterChange: [enqueueCalculateSkillTagType, revalidateResumeDataHooks.afterChange],
@@ -60,13 +64,14 @@ export const ResumeSkills: CollectionConfig<CollectionSlug['ResumeSkills']> = {
     useAsTitle: 'title',
     group: AdminGroup.Resume,
     groupBy: true,
-    defaultColumns: ['title', 'type', '_status'],
+    defaultColumns: ['id', 'title', '_status'],
     disableCopyToLocale: true,
-    pagination: {
-      defaultLimit: 50,
-      limits: [50, 100],
-    },
     components: {
+      beforeListTable: [
+        '@/fields/SkillType/components/GroupByHeaderBadges#GroupByHeaderBadges',
+        '@/collections/ResumeSkills/components/AdjustListViewColumnWIdths',
+      ],
+
       listMenuItems: ['@/components/AdminPanel/SyncSkillSortingAction#SyncSkillSortingAction'],
       views: {
         edit: {
@@ -127,21 +132,12 @@ export const ResumeSkills: CollectionConfig<CollectionSlug['ResumeSkills']> = {
       hooks: {
         afterRead: [
           ({ siblingData }) => {
-            const content = (
-              siblingData as
-                | {
-                    content?: {
-                      en?: SerializedEditorState
-                    }
-                  }
-                | undefined
-            )?.content?.en
+            // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion
+            const data = get(siblingData, 'content.en') as SerializedEditorState
 
-            if (!content) return ''
+            if (!data) return ''
 
-            const textValue = convertLexicalToPlaintext({
-              data: content,
-            }).trim()
+            const textValue = convertLexicalToPlaintext({ data }).trim()
 
             return truncate(textValue, {
               length: 35,
@@ -156,6 +152,9 @@ export const ResumeSkills: CollectionConfig<CollectionSlug['ResumeSkills']> = {
       overrides: {
         admin: {
           position: 'sidebar',
+          disableListFilter: true,
+          disableBulkEdit: true,
+          disableListColumn: true,
         },
       },
     }),
@@ -224,7 +223,7 @@ export const ResumeSkills: CollectionConfig<CollectionSlug['ResumeSkills']> = {
 
     withoutListColumn(GeneratorFlagsField()),
 
-    /* ------------ Timestamps (declared only to drop their list columns) ------------ */
+    /* ------------ ID + Timestamps (declared only to drop their list columns) ------------ */
     ...TIMESTAMP_FIELDS.map((name): Field => ({
       name,
       type: 'date',
@@ -233,15 +232,11 @@ export const ResumeSkills: CollectionConfig<CollectionSlug['ResumeSkills']> = {
         hidden: true,
         disableBulkEdit: true,
         disableListColumn: true,
+        disableListFilter: true,
+        disableGroupBy: true,
       },
     })),
   ],
   trash: true,
-  versions: {
-    drafts: {
-      autosave: false,
-      schedulePublish: true,
-    },
-    maxPerDoc: 1,
-  },
+  versions: SINGLE_VERSION_DRAFTS,
 }

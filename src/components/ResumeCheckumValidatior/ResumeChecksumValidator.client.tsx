@@ -193,8 +193,8 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
   }, [handlePaste])
 
   return (
-    <div className="flex flex-col gap-8 md:flex-row md:items-start md:gap-32">
-      <div className="md:w-1/2">
+    <div className="grid grid-cols-1 gap-32 md:grid-cols-2">
+      <div className="">
         <label
           htmlFor={id}
           className={cn([
@@ -213,7 +213,7 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
             ],
             'border-(--dropzone-border-color) bg-(--dropzone-background-color) text-(--dropzone-text-color)',
             'group relative flex flex-col items-center justify-center gap-3 text-center',
-            'aspect-21-9 cursor-pointer rounded-md border-2 border-solid transition-colors',
+            'aspect-4-3 cursor-pointer rounded-md border-2 border-solid transition-colors',
           ])}
           onPointerEnter={() => setHoverActive(true)}
           onPointerOver={() => setHoverActive(true)}
@@ -256,26 +256,17 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
           accept="application/pdf"
           ref={inputRef}
           onChange={handleChange}
-          className="sr-only"
+          className="hidden"
         />
       </div>
 
-      <div className="flex flex-col gap-4 md:w-1/2">
-        <p className="text-sm text-muted-foreground md:text-base">
-          Every generated PDF gets a SHA-256 checksum — think of it like a fingerprint. Drop a file
-          in to check whether its checksum matches one this site has generated.
+      <div className="flex min-h-full flex-col gap-4 text-base text-foreground">
+        <p>
+          Every time a PDF file is generated, its SHA-256 checksum is also saved—think of it as a
+          digital fingerprint. As soon as you drop a file into the drop zone or select it from the
+          file selection menu, the system checks whether your file's fingerprint matches any of the
+          known ones.
         </p>
-        {state === 'INITIAL' && (
-          <p className="text-sm text-muted-foreground md:text-base">
-            Your browser computes the file's SHA-256 checksum locally and compares it against every
-            resume this site has generated. Only that checksum is sent — never the document itself.
-            Full details in the{' '}
-            <Link href="/privacy-policy" className="underline underline-offset-4">
-              Privacy Policy
-            </Link>
-            .
-          </p>
-        )}
 
         {state === 'LOADED' && result && result.newerVersions > 0 && (
           <Banner variant="warning">
@@ -301,6 +292,19 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
             generated. Treat it as untrusted.
           </Banner>
         )}
+
+        <p className="mt-auto text-muted-foreground">
+          <strong>Privacy Notice:</strong>
+          <br />
+          The SHA-256 checksum of the file you provide is generated directly in your browser. Only
+          the checksum itself is then transmitted for verification. Neither the document itself is
+          transmitted, nor does the checksum reveal any information about the document's content.
+          For detailed information, please see the{' '}
+          <Link href="/privacy-policy" className="underline underline-offset-4">
+            Privacy Policy
+          </Link>
+          .
+        </p>
       </div>
     </div>
   )

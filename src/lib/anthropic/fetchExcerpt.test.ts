@@ -54,6 +54,50 @@ describe('fetchAnthropicExcerpt', () => {
     expect(generateTextMock).not.toHaveBeenCalled()
   })
 
+  // regression: Payload's default converters rendered blocks as "unknown node", which the model
+  // then copied into the excerpt
+  it('leaves nodes without a converter out of the prompt', async () => {
+    const document = paragraphDocument('Visible text.')
+
+    document.root.children.push({
+      type: 'some-unregistered-node',
+      format: '',
+      indent: 0,
+      version: 1,
+      direction: 'ltr',
+      children: [],
+    })
+
+    generateTextMock.mockResolvedValue({
+      text: '<p>Summary.</p>',
+      finishReason: 'stop',
+    })
+
+    await fetchAnthropicExcerpt(document as never)
+
+    const [call] = generateTextMock.mock.calls.at(-1)
+
+    expect(call.prompt).toContain('Visible text.')
+    expect(call.prompt).not.toMatch(/unknown node/i)
+  })
+
+  it('returns null without calling the model when the content has only unrenderable nodes', async () => {
+    const document = paragraphDocument('')
+
+    document.root.children.push({
+      type: 'some-unregistered-node',
+      format: '',
+      indent: 0,
+      version: 1,
+      direction: 'ltr',
+      children: [],
+    })
+    generateTextMock.mockClear()
+
+    await expect(fetchAnthropicExcerpt(document as never)).resolves.toBeNull()
+    expect(generateTextMock).not.toHaveBeenCalled()
+  })
+
   it('sends the source HTML to the model and parses the excerpt result back into Lexical', async () => {
     generateTextMock.mockResolvedValue({
       text: '<p>A short summary of the post.</p>',

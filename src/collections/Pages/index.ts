@@ -181,6 +181,8 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
               name: 'content',
               editorVariant: 'post',
               modifyBlocks: (blocks) => [...blocks, BlockSlug.TwoColumnContent],
+              // custom hero content replaces the page title, so it may hold the page's h1
+              headingSizes: ['h1', 'h2', 'h3', 'h4'],
               overrides: {
                 admin: {
                   condition: (_, siblingData) => siblingData?.contentType === 'custom',

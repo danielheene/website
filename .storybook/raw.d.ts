@@ -3,3 +3,6 @@ declare module '*?raw' {
   const content: string
   export default content
 }
+
+// set by .storybook/vitest.dark.setup.ts for the dark Storybook Vitest project
+declare var STORYBOOK_DARK_MODE: boolean | undefined

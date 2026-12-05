@@ -7,6 +7,7 @@
 export const TaskSlug = {
   GenerateDocumentThumbnails: 'generateDocumentThumbnails',
   GenerateVideoThumbnails: 'generateVideoThumbnails',
+  GenerateAudioPeaks: 'generateAudioPeaks',
   CalculateSkillTag: 'calculateSkillTag',
   CalculateReadingTime: 'calculateReadingTime',
   GenerateMeta: 'generateMeta',
