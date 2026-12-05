@@ -1,3 +1,10 @@
+# [1.17.0-rc.12](https://github.com/danielheene/website/compare/v1.17.0-rc.11...v1.17.0-rc.12) (2026-12-05)
+
+
+### Features
+
+* **ui:** shared components, story tests, editor typography and Sentry/Rustrak ([#156](https://github.com/danielheene/website/issues/156)) ([8b35fa6](https://github.com/danielheene/website/commit/8b35fa6c05ea8372625f3e0d2e6b2cdeb4cdae52))
+
 # [1.17.0-rc.11](https://github.com/danielheene/website/compare/v1.17.0-rc.10...v1.17.0-rc.11) (2026-11-30)
 
 
