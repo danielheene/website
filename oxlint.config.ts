@@ -105,6 +105,7 @@ export default defineConfig({
     'typescript/no-unsafe-assignment': 'warn',
     'typescript/no-useless-default-assignment': 'warn',
     'typescript/no-redundant-type-constituents': 'off',
+    'typescript/no-base-to-string': 'off',
 
     'react/rules-of-hooks': 'error',
     'react/exhaustive-deps': 'warn',

@@ -309,7 +309,7 @@ export const TranslateControls: UIFieldClientComponent = ({
       className={cn([
         fieldBaseClass,
         'bilingual-rich-text-translate-controls',
-        'flex flex-row items-center justify-center gap-1.5',
+        'flex flex-row items-center justify-center gap-1.5 pt-[25px]',
         layout === 'row' && 'md:flex-col',
       ])}
     >

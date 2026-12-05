@@ -94,7 +94,7 @@ export default async function ResumeDocumentShell(props: PageProps<'/resume/[slu
 const ResumeValidator = () => (
   <section className="bg-background pt-40 pb-16 text-foreground sm:pb-20">
     <div className="container">
-      <h1 className="mb-10 font-mono text-2xl font-medium tracking-tight md:mb-12 md:text-3xl">
+      <h1 className="mb-10 font-mono text-4xl font-medium tracking-tight md:mb-12 md:text-5xl">
         Validate a document
       </h1>
       <Suspense
@@ -166,13 +166,24 @@ async function ResumeDocument({ params }: PageProps<'/resume/[slug]'>) {
   })
 
   return (
-    <div className="bg-linear-to-b from-purple-500 via-indigo-500 to-background">
+    <div>
       <JsonLd nodes={structuredData} />
-      <section className={cn(['relative overflow-hidden', 'flex flex-col justify-center'])}>
+      <section
+        // turns the overlaid site header white (see `#header` in frontend.css)
+        data-header-backdrop
+        className={cn([
+          'relative overflow-hidden',
+          'flex flex-col justify-center',
+          // both stops stay dark enough for the white text in either theme
+          'bg-linear-to-b from-primary-700 to-primary-500',
+          'text-primary-foreground [--color-foreground:var(--color-primary-foreground)]',
+          '[--color-border:color-mix(in_oklab,var(--color-primary-foreground)_40%,transparent)]',
+        ])}
+      >
         <div className="container flex flex-col py-24 sm:py-32 lg:flex-row lg:items-center lg:gap-16 lg:py-30 xl:gap-32 xl:py-40">
           <div className="flex flex-col gap-8 text-primary-foreground lg:w-1/2 lg:gap-10">
             <div>
-              <h1 className="font-mono text-3xl font-medium tracking-tight md:text-4xl">
+              <h1 className="font-mono text-4xl font-medium tracking-tight md:text-5xl">
                 Resume Document
               </h1>
               {resume.createdAt && (

@@ -2,9 +2,11 @@ import type { DefaultServerCellComponentProps, TextFieldClient } from 'payload'
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 import { type JSXConvertersFunction, RichText } from '@payloadcms/richtext-lexical/react'
 
-import TitleCellClient from '@/collections/ResumeSkillTags/components/TitleCell.client'
+import { LinkedTitleCell } from '@/components/AdminPanel/LinkedTitleCell'
 
-type TitleCellProps = DefaultServerCellComponentProps<TextFieldClient, string>
+type TitleCellProps = DefaultServerCellComponentProps<TextFieldClient, string> & {
+  viewType?: string
+}
 
 /** Keeps the inline editor's single paragraph inline so the cell stays one flowing line. */
 const inlineConverters: JSXConvertersFunction = ({ defaultConverters }) => ({
@@ -22,7 +24,8 @@ const inlineConverters: JSXConvertersFunction = ({ defaultConverters }) => ({
  * Renders the skill's English content instead of the plain-text `title`, so
  * bold passages show in the list view.
  */
-export const TitleCell = ({ rowData, collectionSlug }: TitleCellProps) => {
+export const TitleCell = ({ rowData, collectionSlug, link, linkURL, viewType }: TitleCellProps) => {
+  // SAFETY: `content` is a localized rich text group (BilingualRichTextField), so `en` holds editor state
   const content = (
     rowData.content as
       | {
@@ -32,17 +35,20 @@ export const TitleCell = ({ rowData, collectionSlug }: TitleCellProps) => {
   )?.en
 
   return (
-    <TitleCellClient
-      titleValue={
+    <LinkedTitleCell
+      title={
         content ? (
           <RichText data={content} converters={inlineConverters} disableContainer />
         ) : (
           '<No Content>'
         )
       }
-      doc={JSON.parse(JSON.stringify(rowData))}
-      docID={rowData.id}
+      // plain JSON: the row crosses the server/client boundary and reaches `onSelect`
+      rowData={JSON.parse(JSON.stringify(rowData))}
       collectionSlug={collectionSlug}
+      link={link}
+      linkURL={linkURL}
+      viewType={viewType}
     />
   )
 }

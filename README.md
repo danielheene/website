@@ -25,6 +25,7 @@ This repository contains the source code for the personal website, blog, and res
   - **AI Metadata, Alt-Text, Excerpts & Translation**: Anthropic Claude via the [AI SDK](https://ai-sdk.dev/) (`src/lib/anthropic/`)
   - **Address & Geocoding**: Mapbox
   - **Stock Photos**: Unsplash API (Optional)
+  - **Error Tracking & Tracing**: Sentry SDK reporting to a self-hosted [Rustrak](https://github.com/rustrak/rustrak) instance (Optional)
   - **Icons**: Self-hosted Iconify API (`https://icons.heene.io`)
   - **Dev Tunnel**: Cloudflare Tunnel (Optional, `bun run dev --tunnel`)
 
@@ -254,6 +255,18 @@ The source of truth is declared as a Zod schema in `src/types/environment.ts`. I
 | `ANTHROPIC_API_KEY` | **Required** | API key for Anthropic Claude (alt-text, meta descriptions, blog excerpts, resume translation). |
 | `MAPBOX_API_KEY` | **Required** | Mapbox access token for address and coordinate lookups. |
 | `UNSPLASH_ACCESS_KEY` | Optional | Unsplash API access key for stock photo search & direct media import. |
+
+### Error Tracking (Sentry SDK → Rustrak, Optional)
+
+| Variable | Type / Requirement | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SENTRY_DSN` | Optional (URL) | Rustrak project DSN; without it the SDK stays inert. Inlined at build time. |
+| `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | Optional | Environment name on every event (`production` samples traces at 10%). |
+| `NEXT_PUBLIC_SENTRY_RELEASE` | Optional | Set by `next.config.ts` to `<name>@<version>`; not configured by hand. |
+| `SENTRY_TRACES_SAMPLE_RATE` | Optional | Trace sample rate (`0` to `1`), overriding the default. |
+| `SENTRY_URL` | Optional (URL) | Rustrak base URL for the deploy workflow's source map upload. |
+| `SENTRY_AUTH_TOKEN` | Optional | Token for the source map upload; the step is skipped without it. |
+| `SENTRY_ORG` / `SENTRY_PROJECT` | Optional | Organization and project slugs for the source map upload. |
 
 ### Cloudflare Tunnel (Optional)
 

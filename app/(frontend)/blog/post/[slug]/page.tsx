@@ -124,7 +124,7 @@ async function BlogPost({ params }: PageProps<'/blog/post/[slug]'>) {
       <div className="flex flex-1 items-center justify-center">
         <section className="w-full">
           <HeroMedia fallbackAlt={title} slides={hero?.slides}>
-            <div className="pt-40 pb-16">
+            <div className="bg-ease-to-t from-primary/30 to-transparent pt-40 pb-16">
               <div className="container flex flex-col items-center gap-8 text-center">
                 <nav aria-label="breadcrumb">
                   <ol className="flex flex-wrap items-center justify-center gap-1.5 text-sm wrap-break-word text-white/70 sm:gap-2.5">

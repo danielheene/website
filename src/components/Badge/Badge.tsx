@@ -13,11 +13,13 @@ export const badgeStyles = tv({
   ]),
   variants: {
     color: {
-      primary: '[--badge-color:var(--color-primary-600)]',
-      info: '[--badge-color:var(--color-info-600)]',
-      success: '[--badge-color:var(--color-success-600)]',
-      warning: '[--badge-color:var(--color-warning-700)]',
-      error: '[--badge-color:var(--color-error-600)]',
+      // the brand blue is the same in both themes
+      primary: '[--badge-color:var(--color-primary)]',
+      // the status colors follow the theme (darker in light, lighter in dark); the palette stays fixed
+      info: '[--badge-color:var(--color-info-text)]',
+      success: '[--badge-color:var(--color-success-text)]',
+      warning: '[--badge-color:var(--color-warning-text)]',
+      error: '[--badge-color:var(--color-error-text)]',
       red: '[--badge-color:var(--color-red-600)]',
       orange: '[--badge-color:var(--color-orange-700)]',
       amber: '[--badge-color:var(--color-amber-700)]',
@@ -51,7 +53,9 @@ export const badgeStyles = tv({
       outline: cn([
         '[--badge-border-color:var(--badge-color)]',
         '[--badge-background-color:var(--color-transparent)]',
-        '[--badge-text-color:var(--badge-color)]',
+        // the palette's 600s read below 4.5:1 as text on either background; a third of the
+        // foreground darkens them in light and lightens them in dark
+        '[--badge-text-color:color-mix(in_oklab,var(--badge-color)_70%,var(--color-foreground)_30%)]',
       ]),
     },
     size: {

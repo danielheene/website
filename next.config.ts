@@ -10,6 +10,8 @@ import z from 'zod'
 
 import { envSchema } from '@/types/environment'
 
+import { name as packageName, version as packageVersion } from './package.json'
+
 let server: ChildProcess | null = null
 
 export default async function buildConfig(phase: PHASE_TYPE): Promise<NextConfig> {
@@ -23,7 +25,8 @@ export default async function buildConfig(phase: PHASE_TYPE): Promise<NextConfig
 
   const nextConfig: NextConfig = {
     poweredByHeader: false,
-    productionBrowserSourceMaps: false,
+    // uploaded to Rustrak by the deploy workflow, which deletes them before the image is built
+    productionBrowserSourceMaps: true,
     reactStrictMode: true,
     cacheComponents: true,
     partialPrefetching: true,
@@ -44,6 +47,11 @@ export default async function buildConfig(phase: PHASE_TYPE): Promise<NextConfig
         // 'svgo',
         'usehooks-ts',
       ],
+    },
+
+    env: {
+      // the release Sentry events carry; the deploy workflow's source map upload uses the same value
+      NEXT_PUBLIC_SENTRY_RELEASE: `${packageName}@${packageVersion}`,
     },
 
     /**

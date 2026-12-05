@@ -52,6 +52,8 @@ import { TitleCell as TitleCell_3a407bf736e5866813b6184057396d3e } from '@/colle
 import { Cell as Cell_822978a92ed8f57ad8d5da5db15f09dd } from '@/fields/SkillType/components/Cell'
 import { FieldComponent as FieldComponent_413a10a2944a606962b03541e8b89884 } from '@/fields/SkillType/components/FieldComponent'
 import { SyncSkillSortingAction as SyncSkillSortingAction_da283495eedb677fdd7a740b1ed467f2 } from '@/components/AdminPanel/SyncSkillSortingAction'
+import { GroupByHeaderBadges as GroupByHeaderBadges_ff1dc17fea8e3507af5452096af32a5f } from '@/fields/SkillType/components/GroupByHeaderBadges'
+import { default as default_6abfbdc3466373553cbf5f8485b78c82 } from '@/collections/ResumeSkills/components/AdjustListViewColumnWIdths'
 import { TitleCell as TitleCell_eab0adc6b2c3bb5719752856cbc2ffde } from '@/collections/ResumeSkillTags/components/TitleCell'
 import { JobsQueueTabs as JobsQueueTabs_507e78068112f224b6312ac61b483f9c } from '@/components/AdminPanel/JobsQueueTabs'
 import { default as default_eab0cf681484e45124c7c61673362c49 } from '@/fields/Template/Components/FieldComponent'
@@ -68,6 +70,7 @@ import { Nav as Nav_a316a6ec12a12cd0fe58ccec01a444ca } from '@/components/AdminP
 import { Icon as Icon_a316a6ec12a12cd0fe58ccec01a444ca } from '@/components/AdminPanel'
 import { Logo as Logo_a316a6ec12a12cd0fe58ccec01a444ca } from '@/components/AdminPanel'
 import { TooltipProvider as TooltipProvider_a316a6ec12a12cd0fe58ccec01a444ca } from '@/components/AdminPanel'
+import { AdminErrorBoundary as AdminErrorBoundary_e5a9e14bdbe97e70ba60697217fe7688 } from '@payloadcms/plugin-sentry/client'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 import { StatusBannersWidget as StatusBannersWidget_520e3069c7e11d3b5b05991c8b487452 } from '@/widgets/StatusBannersWidget'
 import { ScheduledJobsWidget as ScheduledJobsWidget_5a82a9e565d2b9686dc0a96e9db621b7 } from '@/widgets/ScheduledJobsWidget'
@@ -130,6 +133,8 @@ export const importMap = {
   "@/fields/SkillType/components/Cell#Cell": Cell_822978a92ed8f57ad8d5da5db15f09dd,
   "@/fields/SkillType/components/FieldComponent#FieldComponent": FieldComponent_413a10a2944a606962b03541e8b89884,
   "@/components/AdminPanel/SyncSkillSortingAction#SyncSkillSortingAction": SyncSkillSortingAction_da283495eedb677fdd7a740b1ed467f2,
+  "@/fields/SkillType/components/GroupByHeaderBadges#GroupByHeaderBadges": GroupByHeaderBadges_ff1dc17fea8e3507af5452096af32a5f,
+  "@/collections/ResumeSkills/components/AdjustListViewColumnWIdths#default": default_6abfbdc3466373553cbf5f8485b78c82,
   "@/collections/ResumeSkillTags/components/TitleCell#TitleCell": TitleCell_eab0adc6b2c3bb5719752856cbc2ffde,
   "@/components/AdminPanel/JobsQueueTabs#JobsQueueTabs": JobsQueueTabs_507e78068112f224b6312ac61b483f9c,
   "@/fields/Template/Components/FieldComponent#default": default_eab0cf681484e45124c7c61673362c49,
@@ -146,6 +151,7 @@ export const importMap = {
   "@/components/AdminPanel#Icon": Icon_a316a6ec12a12cd0fe58ccec01a444ca,
   "@/components/AdminPanel#Logo": Logo_a316a6ec12a12cd0fe58ccec01a444ca,
   "@/components/AdminPanel#TooltipProvider": TooltipProvider_a316a6ec12a12cd0fe58ccec01a444ca,
+  "@payloadcms/plugin-sentry/client#AdminErrorBoundary": AdminErrorBoundary_e5a9e14bdbe97e70ba60697217fe7688,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24,
   "@/widgets/StatusBannersWidget#StatusBannersWidget": StatusBannersWidget_520e3069c7e11d3b5b05991c8b487452,
   "@/widgets/ScheduledJobsWidget#ScheduledJobsWidget": ScheduledJobsWidget_5a82a9e565d2b9686dc0a96e9db621b7,

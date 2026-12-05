@@ -10,6 +10,7 @@ import { cn } from 'tailwind-variants'
 import { Button } from '@/components/Button'
 import { Icon } from '@/components/Icon'
 import { ImageMedia } from '@/components/ImageMedia'
+import { SegmentedControl } from '@/components/SegmentedControl'
 
 /** How long the cross-fade takes: quick, so a page is never half-visible for long. */
 const FADE_MS = 400
@@ -167,19 +168,17 @@ export const ResumePreviewCarousel = ({ pages, className }: ResumePreviewCarouse
       <PageSlides key={locale} pages={pages[locale]} onFirstPageLoaded={handleFirstPageLoaded} />
 
       {locales.length > 1 && (
-        <fieldset aria-label="Preview language" className="flex gap-2 font-mono">
-          {locales.map((option) => (
-            <Button
-              key={option}
-              size="sm"
-              variant={option === locale ? 'default' : 'outline'}
-              aria-pressed={option === locale}
-              onClick={() => setLocale(option)}
-            >
-              {LOCALE_LABELS[option]}
-            </Button>
-          ))}
-        </fieldset>
+        <SegmentedControl<ResumePreviewLocale>
+          aria-label="Preview language"
+          // the carousel sits on the brand backdrop, where a `default` (primary) segment would vanish
+          activeVariant="inverse"
+          value={locale}
+          onValueChange={setLocale}
+          items={locales.map((option) => ({
+            value: option,
+            label: LOCALE_LABELS[option],
+          }))}
+        />
       )}
     </div>
   )

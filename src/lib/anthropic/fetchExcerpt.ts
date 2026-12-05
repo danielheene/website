@@ -1,9 +1,9 @@
-import { convertLexicalToHTML } from '@payloadcms/richtext-lexical/html'
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 
 import dedent from 'dedent'
 
 import { generateAnthropicText } from '@/lib/anthropic/generateAnthropicText'
+import { postContentToHtml } from '@/lib/blog/postContentToHtml'
 import { parseHtmlToLexical } from '@/lib/lexical/parseHtmlToLexical'
 
 /**
@@ -15,10 +15,9 @@ import { parseHtmlToLexical } from '@/lib/lexical/parseHtmlToLexical'
 export const fetchAnthropicExcerpt = async (
   value: SerializedEditorState,
 ): Promise<SerializedEditorState | null> => {
-  const html = convertLexicalToHTML({
-    data: value,
-    disableContainer: true,
-  })
+  // the post's own converters: Payload's defaults turn every block into "unknown node", which
+  // Claude then copied into the excerpt
+  const html = postContentToHtml(value)
 
   if (!html.trim()) return null
 

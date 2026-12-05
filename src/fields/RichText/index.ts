@@ -64,6 +64,11 @@ const getRichTextFeatureSize = (variant: RichTextEditorVariant): RichTextFeature
 
 type ModifyBlocksFunc = (blocks: BlockSlugValue[]) => BlockSlugValue[]
 
+export type RichTextHeadingSize = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
+
+// h1 is the page title's; only a field that stands in for the title offers it
+const DEFAULT_HEADING_SIZES: RichTextHeadingSize[] = ['h2', 'h3', 'h4']
+
 export type RichTextFieldOverrides = Partial<
   OmitDeep<
     PayloadRichTextField,
@@ -83,6 +88,8 @@ type RichTextFieldProps = {
   editorVariant?: RichTextEditorVariant
   modifyBlocks?: ModifyBlocksFunc
   modifyInlineBlocks?: ModifyBlocksFunc
+  /** The heading levels the editor offers (from the `content` variant on). */
+  headingSizes?: RichTextHeadingSize[]
   overrides?: RichTextFieldOverrides
 }
 
@@ -91,10 +98,17 @@ export const RichTextField = ({
   editorVariant = RichTextEditorVariant.Minimal,
   modifyBlocks = (blocks) => blocks,
   modifyInlineBlocks = (inlineBlocks) => inlineBlocks,
+  headingSizes = DEFAULT_HEADING_SIZES,
   overrides = {},
 }: RichTextFieldProps): PayloadRichTextField => {
   const featureSize = getRichTextFeatureSize(editorVariant)
-  const editor = createRichTextEditor({ featureSize, modifyBlocks, modifyInlineBlocks })
+
+  const editor = createRichTextEditor({
+    featureSize,
+    modifyBlocks,
+    modifyInlineBlocks,
+    headingSizes,
+  })
 
   return deepMerge<PayloadRichTextField, RichTextFieldOverrides>(
     {
@@ -139,12 +153,14 @@ type CreateRichTextEditorOptions = {
   featureSize: RichTextFeatureSize
   modifyBlocks?: ModifyBlocksFunc
   modifyInlineBlocks?: ModifyBlocksFunc
+  headingSizes: RichTextHeadingSize[]
 }
 
 function createRichTextEditor({
   featureSize,
   modifyBlocks,
   modifyInlineBlocks,
+  headingSizes,
 }: CreateRichTextEditorOptions): RichTextAdapterProvider {
   let features: FeatureProviderServer<unknown, unknown, unknown>[] = []
 
@@ -221,7 +237,7 @@ function createRichTextEditor({
       ParagraphFeature(),
       AlignFeature(),
       HeadingFeature({
-        enabledHeadingSizes: ['h2', 'h3', 'h4'],
+        enabledHeadingSizes: headingSizes,
       }),
       OrderedListFeature(),
       UnorderedListFeature(),

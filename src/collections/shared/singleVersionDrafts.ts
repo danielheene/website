@@ -8,7 +8,7 @@ import type { CollectionConfig, DocumentTabCondition } from 'payload'
 export const SINGLE_VERSION_DRAFTS: NonNullable<CollectionConfig['versions']> = {
   drafts: {
     autosave: {
-      interval: 750,
+      interval: 500,
       showSaveDraftButton: false,
     },
     schedulePublish: true,

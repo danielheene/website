@@ -51,6 +51,7 @@ export default defineMain({
     '@storybook/addon-docs',
     '@storybook/addon-onboarding',
     '@storybook/addon-mcp',
+    '@storybook/addon-vitest',
   ],
   typescript: {
     // react-docgen-typescript needs the TypeScript JS API (`ts.sys`), which

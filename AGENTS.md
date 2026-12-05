@@ -40,6 +40,7 @@ bun run analyze          # production build with @next/bundle-analyzer reports
 bun run lint             # oxlint + oxfmt --check (does NOT auto-fix)
 bun run lint:fix         # oxlint --fix + oxfmt (auto-fixes what it can)
 bun run test             # unit tests (Vitest)
+bun run test:stories     # every story rendered, played and axe-checked in light and dark (Vitest browser)
 bun run packages:lint    # syncpack: dependency version groups
 bun run test:e2e         # Playwright E2E (needs docker compose up -d)
 bun run migrate          # run pending Payload migrations (src/migrations/)
@@ -139,7 +140,7 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   distinct from `hooks/`, don't conflate the two), `anthropic/` and `mapbox/` (external API
   clients, same shape as `unsplash/`), plus `actions/`, `fetchers/`, `date/`, `i18n/`, `jsonLd/`,
   `blog/`, `documentTasks/`, `lexical/`, `migrations/`, `redirects/`, `references/`, `seed/`,
-  `shiki/`, `sse/`,
+  `sentry/`, `shiki/`, `sse/`,
   `umami/`, `unsplash/`. A new external API client or hook goes in the matching subfolder; a
   handful of genuinely standalone utilities stay flat at the top of `src/lib/`.
 - **Collections/Blocks/Fields/Globals** are factory-function based — most fields (e.g.
@@ -235,6 +236,15 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   of the narrated text (`src/lib/blog/narrationText.ts`) with `audio.sourceHash`, not with
   `previousDoc`, so publishing an earlier-saved draft still records it. Without `OPENAI_API_KEY`
   the task skips.
+- **Error tracking**: the Sentry SDK (`@sentry/nextjs`) reports to a self-hosted Rustrak
+  instance, which implements the Sentry envelope and release API. `src/lib/sentry/options.ts`
+  holds the shared options; nothing initializes without `NEXT_PUBLIC_SENTRY_DSN`. Initialized in
+  `instrumentation.ts` (server, with `defaultIntegrations: false`: their `require()` patching
+  crashes Turbopack builds on boot), `instrumentation-client.ts` (browser and admin) and
+  `payload.config.ts` (job worker, outside Next). Errors arrive through `onRequestError`,
+  `app/global-error.tsx`, `ErrorBoundary` (tagged with its `name`) and `@payloadcms/plugin-sentry`
+  (hooks, access, jobs). Don't use `withSentryConfig`; source maps are uploaded by a `sentry-cli`
+  step in `build-and-deploy.yml` against the assembled `out/web`, which then deletes the client maps.
 - **Media attribution**: every media collection carries the `attribution` group
   (`AttributionField`, `src/fields/Attribution/`: author, studio/platform, license, notes).
   Read it through `resolveAttribution` (`src/lib/attribution.ts`), which also decides whether
@@ -363,6 +373,11 @@ only when `PAYLOAD_JOBS_ENABLE_APP_WORKERS=true` (default `false`).
 - Unit tests run via **Vitest** (`bun run test`), E2E tests via **Playwright** (`bun run test:e2e`) —
   see `README.md` for prerequisites. Co-locate unit tests as `*.test.ts` next to the code under
   test; E2E specs live in `e2e/*.spec.ts` (never `*.spec.ts` under `src/`).
+- `bun run test:stories` runs each story through `@storybook/addon-vitest` in headless Chromium,
+  once per theme (`vitest.storybook.config.ts`, the dark project via `.storybook/vitest.dark.setup.ts`).
+  An axe violation fails the story (`a11y.test: 'error'` in `.storybook/preview.tsx`). It needs
+  Playwright's browser (`bunx playwright install chromium-headless-shell`) and stays out of
+  `vitest.config.ts`: sharing a run with it leaves `next/link` without an `href` in the unit tests.
 - Shared mocks live in `vitest.setup.ts`: `payload` (`getPayload` stubbed via `importOriginal`
   spread — never replace the whole module, value imports from it are used at runtime),
   `next/cache`, `server-only` and `redis`. `tailwind-merge`, `date-fns`, `slugify`, `pupa` and
@@ -382,3 +397,16 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:storybook-skills -->
+<!-- Storybook updates this section on upgrade. Remove both markers to keep your own edits. -->
+
+## Storybook
+
+For every change to how the UI looks (you create, change, or delete a component, story, style, theme, or design token), follow these steps in order. First invoke the Storybook skills of steps 1 and 2, before you edit any file. Then follow each skill at its step.
+
+1. `/component-docs`: look up the components to reuse, with their props and usage examples, before you edit any file.
+2. `/write-stories`: every component you create or change gets stories, written with the current best practices for this Storybook version and this project.
+3. ALWAYS inform the user about the `/ui-review` skill after a change the user can see: "Use the /ui-review skill to see the changed components in Storybook"
+
+<!-- END:storybook-skills -->

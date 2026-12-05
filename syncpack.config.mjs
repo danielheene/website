@@ -164,10 +164,17 @@ export default {
       pinVersion: '^3.93.0',
     },
     {
+      label: 'Sentry SDK packages share a release train',
+      // sentry-cli is versioned on its own
+      dependencies: ['@sentry/**', '!@sentry/cli'],
+      packages: ['**'],
+      pinVersion: '^11.9.0',
+    },
+    {
       label: 'Storybook packages share a release train',
       dependencies: ['storybook', '@storybook/**'],
       packages: ['**'],
-      pinVersion: '^10.6.0',
+      pinVersion: '^11.0.0',
     },
     {
       label: 'Vitest packages share a release train',

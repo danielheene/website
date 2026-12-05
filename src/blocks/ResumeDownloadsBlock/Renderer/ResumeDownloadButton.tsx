@@ -28,7 +28,7 @@ export const ResumeDownloadButton = ({
     <Button
       variant="outline"
       className={cn(
-        'h-auto w-full border-border bg-card px-4 py-2 font-mono text-card-foreground uppercase',
+        'h-auto w-full rounded-lg border-border bg-card px-4 py-2 font-mono text-card-foreground uppercase',
         className,
       )}
       asChild
