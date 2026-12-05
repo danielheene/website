@@ -251,10 +251,10 @@ jobs:
         if: env.HAS_SENTRY_AUTH_TOKEN == 'true'
         run: |
           release="$(node -p "const p = require('./package.json'); p.name + '@' + p.version")"
-          paths="out/web/.next/server/app out/web/.next/static/chunks"
-          bun x sentry-cli --url "$SENTRY_URL" sourcemaps inject $paths
+          paths=(out/web/.next/server/app out/web/.next/static/chunks)
+          bun x sentry-cli --url "$SENTRY_URL" sourcemaps inject "${paths[@]}"
           bun x sentry-cli --url "$SENTRY_URL" releases new "$release"
-          bun x sentry-cli --url "$SENTRY_URL" sourcemaps upload --release "$release" $paths
+          bun x sentry-cli --url "$SENTRY_URL" sourcemaps upload --release "$release" "${paths[@]}"
           bun x sentry-cli --url "$SENTRY_URL" releases finalize "$release"
         env:
           SENTRY_URL: ${{ secrets.SENTRY_URL }}

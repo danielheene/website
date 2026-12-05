@@ -13,6 +13,8 @@ const storybookProject = (theme: 'light' | 'dark'): TestProjectInlineConfigurati
   test: {
     name: `storybook:${theme}`,
     setupFiles: theme === 'dark' ? ['./.storybook/vitest.dark.setup.ts'] : [],
+    // the shader stories render WebGL in software on CI runners, which can take longer than 15s
+    testTimeout: 60_000,
     browser: {
       enabled: true,
       headless: true,
