@@ -1,11 +1,10 @@
-'use server'
-
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import { extractErrorMessage } from '@/lib/extractErrorMessage'
-import { BilingualLanguage, reduceDataToBilingualLanguage } from '@/lib/i18n'
+import { reduceDataToBilingualLanguage } from '@/lib/i18n'
 import { resolveRelations } from '@/lib/resolveRelation'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 import { GlobalData, RegisteredGlobalSlug } from '@/types/globals'
 
 /**

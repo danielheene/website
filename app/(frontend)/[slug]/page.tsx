@@ -1,24 +1,35 @@
-import { Suspense } from 'react'
+import { Suspense, Fragment } from 'react'
 import type { Metadata } from 'next'
 import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { cn } from 'tailwind-variants'
+
 import { RenderBlocks } from '@/blocks/RenderBlocks'
-import { ArticleSidebar, TableOfContents } from '@/components/ArticleSidebar'
+import { RESUME_PAGE_SLUG } from '@/collections/Pages/constants'
+import { ArticleLayout } from '@/components/ArticleLayout'
 import { Headline } from '@/components/Headline'
 import { HeroMedia } from '@/components/HeroMedia'
-import { PageContainer } from '@/components/PageContainer'
+import { PageFallback } from '@/components/PageFallback'
+import { ResumeSectionsNav } from '@/components/ResumeSectionsNav'
 import { RichText } from '@/components/RichText'
 import { extractHeadings } from '@/lib/extractHeadings'
-import { extractSections } from '@/lib/extractSections'
+import {
+  fetchResumeJobsCached,
+  fetchResumeProjectsCached,
+  fetchResumeSkillTagsCached,
+} from '@/lib/fetchers'
 import { fetchPageBySlug } from '@/lib/fetchers/fetchPageBySlug'
 import { generateMeta } from '@/lib/generateMeta'
+import { careerGraph, JsonLd, pageGraph } from '@/lib/jsonLd'
 import { isEmptyValue } from '@/lib/lexical/isEmptyValue'
 import { placeholderParams } from '@/lib/placeholderParams'
 import { highlightRichText } from '@/lib/shiki/highlightRichText'
 import { CollectionSlug } from '@/types/collections'
+import type { LinkGroupData } from '@/types/payload'
+import { PAGE_LAYOUT } from '@/types/select-options'
 
 export async function generateStaticParams() {
   const payload = await getPayload({
@@ -52,7 +63,7 @@ export async function generateStaticParams() {
 
 export default async function PageShell(props: PageProps<'/[slug]'>) {
   return (
-    <Suspense>
+    <Suspense fallback={<PageFallback />}>
       <Page {...props} />
     </Suspense>
   )
@@ -66,15 +77,16 @@ async function Page({ params }: PageProps<'/[slug]'>) {
 
   if (!page) notFound()
 
-  const { title, layout, hero, content } = page
+  const { title, layout, hero, richText, sections, links } = page
+  // SAFETY: the fetcher reduces localized fields to one language, which only
+  // changes the static type; the stored link group has the LinkGroupData shape.
+  const linkGroup = links as LinkGroupData
 
-  const legalHeadings =
-    layout === 'legal'
-      ? (content ?? []).flatMap((block) => {
-          const lexical = (block as { content?: unknown }).content
-
-          return extractHeadings(lexical)
-        })
+  // Only the resume page gets the section navigation. Same extraction
+  // `RenderBlocks` runs, so these ids match the rendered anchors.
+  const resumeNavSections =
+    layout === PAGE_LAYOUT.SECTIONS && slug === RESUME_PAGE_SLUG
+      ? extractHeadings(sections ?? []).filter(({ kind }) => kind === 'section')
       : []
 
   const useCustomHeroContent = hero?.contentType === 'custom' && !isEmptyValue(hero.content)
@@ -83,69 +95,88 @@ async function Page({ params }: PageProps<'/[slug]'>) {
     ? await highlightRichText(hero?.content)
     : undefined
 
+  const siteUrl = process.env.SERVER_URL
+  const isResume = slug === RESUME_PAGE_SLUG
+
+  const [jobs, skillTags, projects] = isResume
+    ? await Promise.all([
+        fetchResumeJobsCached(),
+        fetchResumeSkillTagsCached(),
+        fetchResumeProjectsCached(),
+      ])
+    : [[], [], []]
+
   return (
-    <PageContainer layout={layout} sections={extractSections(content)}>
+    <Fragment>
+      <JsonLd
+        nodes={[
+          ...pageGraph({
+            siteUrl,
+            slug,
+            title,
+            description: page.meta?.description,
+            hero,
+            createdAt: page.createdAt,
+            updatedAt: page.updatedAt,
+            isProfile: isResume,
+          }),
+          ...(isResume
+            ? careerGraph({
+                siteUrl,
+                jobs,
+                skillTags,
+                projects,
+              })
+            : []),
+        ]}
+      />
       <HeroMedia
-        align={useCustomHeroContent ? 'center' : 'bottom'}
-        className="border-b-2 border-b-primary"
+        align="center"
+        // a hero holding only the title doesn't need the full first screen
+        className={cn(['border-b-2 border-b-primary', !useCustomHeroContent && 'min-h-[66vh]'])}
         fallbackAlt={title || 'Hero Image'}
         slides={hero?.slides}
       >
         {useCustomHeroContent ? (
-          <div className="py-20">
-            <div className="container">
-              {/* RichText is a Client Component that calls randomUUID(), which
-                  Cache Components requires to sit behind a Suspense boundary. */}
-              <Suspense fallback={<div className="h-24 animate-pulse rounded-lg bg-muted" />}>
-                <RichText
-                  data={hero.content}
-                  enableGutter={false}
-                  enableProse={false}
-                  highlightedCode={highlightedHeroCode}
-                  className="textshadow-lg font-mono text-4xl leading-tight text-balance text-foreground shadow-primary/75 [&_h1]:text-4xl [&_h2]:text-3xl [&_h3]:text-2xl [&_p]:text-4xl"
-                />
-              </Suspense>
-            </div>
+          <div className="container py-20">
+            <Suspense fallback={<div className="h-24 animate-pulse rounded-lg bg-muted" />}>
+              <RichText
+                data={hero.content}
+                enableGutter={false}
+                enableProse={false}
+                highlightedCode={highlightedHeroCode}
+                eagerImages
+                className={cn([
+                  'textshadow-lg font-mono text-4xl leading-tight text-balance shadow-primary/75',
+                  // the h1 matches the page title it replaces
+                  '[&_h1]:text-5xl [&_h1]:leading-tight md:[&_h1]:text-6xl [&_h2]:text-5xl [&_h3]:text-4xl [&_h4]:text-3xl',
+                  '[&_:is(h1,h2,h3,h4,p)+:is(h1,h2,h3,h4,p)]:mt-4',
+                ])}
+              />
+            </Suspense>
           </div>
         ) : (
           title && (
-            <div className="pt-40 pb-20">
-              <div className="container">
-                <Headline
-                  variant="page-title"
-                  className="textshadow-lg text-balance text-foreground shadow-primary/75"
-                >
-                  {title}
-                </Headline>
-              </div>
+            <div className="container py-20">
+              <Headline
+                variant="page-title"
+                className="textshadow-lg text-center text-balance shadow-primary/75"
+              >
+                {title}
+              </Headline>
             </div>
           )
         )}
       </HeroMedia>
-      {layout === 'legal' ? (
-        <div className="container py-20">
-          <div className="mx-auto grid w-full max-w-7xl items-start gap-16 lg:grid-cols-12">
-            <div className="min-w-0 lg:col-span-8 [&_h2]:scroll-mt-24 [&_h3]:scroll-mt-24 [&_h4]:scroll-mt-24">
-              <RenderBlocks blocks={content} />
-            </div>
-            <ArticleSidebar
-              className="w-auto lg:col-span-4"
-              sections={[
-                legalHeadings &&
-                  legalHeadings.length > 0 && {
-                    title: 'On This Page',
-                    children: <TableOfContents headings={legalHeadings} />,
-                  },
-              ]}
-            />
-          </div>
-        </div>
+      {layout === PAGE_LAYOUT.SECTIONS ? (
+        <RenderBlocks blocks={sections} />
       ) : (
-        <RenderBlocks blocks={content} />
+        <ArticleLayout content={richText} links={linkGroup} />
       )}
 
       {/*{draft && <LivePreviewListener />}*/}
-    </PageContainer>
+      {resumeNavSections && <ResumeSectionsNav sections={resumeNavSections} />}
+    </Fragment>
   )
 }
 
@@ -155,5 +186,6 @@ export async function generateMetadata({ params }: PageProps<'/[slug]'>): Promis
 
   return generateMeta({
     doc,
+    collection: CollectionSlug.Pages,
   })
 }

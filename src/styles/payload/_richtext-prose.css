@@ -1,0 +1,108 @@
+/*
+ * The Lexical editor's text in the frontend's `.prose` look (src/styles/frontend.css), so a
+ * heading, quote or list reads in the admin as it will on the site. Payload's own theme classes
+ * (`LexicalEditorTheme__*`) are the hooks; the checklist boxes, tables and blocks keep Payload's
+ * drawing.
+ */
+.rich-text-lexical .ContentEditable__root {
+  @apply font-sans text-base leading-relaxed text-foreground;
+
+  & > :first-child {
+    @apply mt-0;
+  }
+
+  .LexicalEditorTheme__paragraph {
+    @apply my-5 text-base leading-relaxed text-foreground;
+  }
+
+  :is(
+    .LexicalEditorTheme__h1,
+    .LexicalEditorTheme__h2,
+    .LexicalEditorTheme__h3,
+    .LexicalEditorTheme__h4,
+    .LexicalEditorTheme__h5,
+    .LexicalEditorTheme__h6
+  ) {
+    @apply mt-8 mb-3 font-mono leading-tight font-bold tracking-normal text-foreground;
+  }
+
+  .LexicalEditorTheme__h1 {
+    @apply text-4xl;
+  }
+
+  .LexicalEditorTheme__h2 {
+    @apply text-3xl;
+  }
+
+  .LexicalEditorTheme__h3 {
+    @apply text-2xl font-semibold;
+  }
+
+  .LexicalEditorTheme__h4 {
+    @apply text-xl font-semibold;
+  }
+
+  .LexicalEditorTheme__h5 {
+    @apply text-lg font-medium;
+  }
+
+  .LexicalEditorTheme__h6 {
+    @apply text-base font-medium;
+  }
+
+  .LexicalEditorTheme__quote {
+    @apply mx-0 my-6 border-l-2 border-primary py-0 pl-4 text-base leading-relaxed text-muted-foreground italic;
+  }
+
+  .LexicalEditorTheme__ul {
+    @apply my-5 list-disc pl-6;
+  }
+
+  :is(
+    .LexicalEditorTheme__ol1,
+    .LexicalEditorTheme__ol2,
+    .LexicalEditorTheme__ol3,
+    .LexicalEditorTheme__ol4,
+    .LexicalEditorTheme__ol5
+  ) {
+    @apply my-5 list-decimal pl-6;
+  }
+
+  /* nested lists sit inside an item of their own, which keeps Payload's `list-style: none` */
+  .LexicalEditorTheme__listItem:not(
+    .LexicalEditorTheme__nestedListItem,
+    .LexicalEditorTheme__listItemChecked,
+    .LexicalEditorTheme__listItemUnchecked
+  ) {
+    @apply mx-0 my-2 text-base leading-relaxed text-foreground;
+  }
+
+  .LexicalEditorTheme__ul > .LexicalEditorTheme__listItem::marker {
+    color: var(--color-primary);
+  }
+
+  :is(.LexicalEditorTheme__ol1, .LexicalEditorTheme__ol2, .LexicalEditorTheme__ol3)
+    > .LexicalEditorTheme__listItem::marker {
+    color: var(--color-muted-foreground);
+  }
+
+  .LexicalEditorTheme__link {
+    @apply border-b-0 font-semibold text-inherit underline decoration-border underline-offset-4;
+  }
+
+  .LexicalEditorTheme__textBold {
+    @apply font-bold;
+  }
+
+  .LexicalEditorTheme__textCode {
+    @apply rounded-md border-0 bg-muted px-1.5 py-0.5 font-mono text-sm text-foreground;
+  }
+
+  .LexicalEditorTheme__hr {
+    @apply my-8;
+
+    &::after {
+      @apply h-px bg-border;
+    }
+  }
+}

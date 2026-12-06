@@ -1,16 +1,18 @@
 import type { CollectionConfig } from 'payload'
 
+import { AttributionField } from '@/fields/Attribution'
 import { GeneratorFlagsField } from '@/fields/GeneratorFlags'
 import { scopeMediaAssets } from '@/fields/GeneratorFlags/baseFilter'
-import { RichTextField } from '@/fields/RichText'
 import { anyone } from '@/lib/access/anyone'
 import { authenticated } from '@/lib/access/authenticated'
 import { generateChecksum } from '@/lib/payloadHooks/collection'
+import { revalidateMediaUsageHooks } from '@/lib/payloadHooks/revalidateMediaUsage'
 import { AdminGroup } from '@/types/admin-panel'
 import { CollectionSlug } from '@/types/collections'
 
-import { generateAlt } from './hooks/generateAlt'
-import { generateBlurDataURL } from './hooks/generateBlurDataURL'
+import { enqueueProcessImage } from './hooks/enqueueProcessImage'
+
+const mediaUsageHooks = revalidateMediaUsageHooks(CollectionSlug.MediaImages)
 
 export const MediaImages: CollectionConfig<CollectionSlug['MediaImages']> = {
   slug: CollectionSlug.MediaImages,
@@ -22,7 +24,9 @@ export const MediaImages: CollectionConfig<CollectionSlug['MediaImages']> = {
     plural: 'Images',
   },
   hooks: {
-    beforeChange: [generateChecksum, generateBlurDataURL, generateAlt],
+    beforeChange: [generateChecksum],
+    afterChange: [enqueueProcessImage, mediaUsageHooks.afterChange],
+    afterDelete: [mediaUsageHooks.afterDelete],
   },
   admin: {
     baseFilter: scopeMediaAssets,
@@ -47,6 +51,8 @@ export const MediaImages: CollectionConfig<CollectionSlug['MediaImages']> = {
     alt: true,
     width: true,
     height: true,
+    // structured data credits the image wherever it is shown
+    attribution: true,
   },
   access: {
     create: authenticated,
@@ -68,7 +74,7 @@ export const MediaImages: CollectionConfig<CollectionSlug['MediaImages']> = {
         name: 'thumbnail',
         width: 500,
         height: 500,
-        fit: 'contain',
+        fit: 'cover',
         background: 'transparent',
         position: 'center',
         generateImageName: ({ originalName, sizeName, extension }) => {
@@ -119,10 +125,7 @@ export const MediaImages: CollectionConfig<CollectionSlug['MediaImages']> = {
         disableListFilter: true,
       },
     },
-    RichTextField({
-      name: 'credits',
-      editorVariant: 'caption',
-    }),
+    AttributionField(),
     {
       name: 'blurDataURL',
       type: 'text',

@@ -1,8 +1,6 @@
-'use server'
-
 import { fetchGlobalUserSettings } from '@/lib/fetchers'
-import { BilingualLanguage } from '@/lib/i18n'
 import { DocumentSectionType, IntroductionSection } from '@/pdf/types'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 
 export const buildIntroductionSection = async (
   locale: BilingualLanguage,

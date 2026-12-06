@@ -34,7 +34,16 @@ export const PDFGeneratorSettings: GlobalConfig<GlobalSlug['PDFGeneratorSettings
     group: AdminGroup.Settings,
     components: {
       elements: {
-        beforeDocumentControls: ['@/globals/PDFGeneratorSettings/components/GenerateButton'],
+        beforeDocumentControls: [
+          {
+            path: '@/components/AdminPanel/SyncSkillSortingAction#SyncSkillSortingAction',
+            clientProps: {
+              variant: 'button',
+            },
+          },
+          '@/globals/PDFGeneratorSettings/components/PreviewButton',
+          '@/globals/PDFGeneratorSettings/components/GenerateButton',
+        ],
       },
     },
   },
@@ -158,6 +167,7 @@ export const PDFGeneratorSettings: GlobalConfig<GlobalSlug['PDFGeneratorSettings
 
           label: false,
           type: 'json',
+          required: true,
 
           typescriptSchema: [
             () => ({

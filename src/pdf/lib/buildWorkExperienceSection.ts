@@ -1,13 +1,7 @@
-'use server'
-
 import { fetchResumeJobs } from '@/lib/fetchers'
-import {
-  type BilingualLanguage,
-  generateExperienceInterval,
-  reduceDataToBilingualLanguage,
-  translate,
-} from '@/lib/i18n'
+import { generateExperienceInterval, reduceDataToBilingualLanguage, translate } from '@/lib/i18n'
 import { DocumentSectionType, WorkExperienceSection } from '@/pdf/types'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 
 export const buildWorkExperienceSection = async (
   locale: BilingualLanguage,

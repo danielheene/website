@@ -7,31 +7,32 @@
   @apply inline-flex justify-center items-center;
   @apply m-0 min-h-10 no-underline transition-all duration-150;
 
+  /* the frontend Button's `default` and `outline` variants, so both apps read alike in either theme */
   &.btn--style-primary,
   &.list-header__create-new-button,
   &.list-create-new-doc__create-new-button {
-    @apply bg-primary text-white;
+    @apply border border-primary bg-primary text-primary-foreground;
 
     &:not(.btn--disabled):hover,
     &:not(:disabled):hover {
-      @apply brightness-150 text-white;
+      @apply border-primary/80 bg-primary/80 text-primary-foreground;
     }
 
     &.btn--disabled,
     &:disabled {
-      @apply bg-primary-300;
+      @apply opacity-50;
     }
   }
 
   &.btn--style-secondary {
-    @apply bg-white text-primary;
+    @apply border border-border bg-transparent text-foreground;
 
     &:not(.btn--disabled):hover {
-      @apply bg-white text-primary-600 shadow-sm shadow-primary/30;
+      @apply border-border bg-muted text-foreground;
     }
 
     &.btn--disabled {
-      @apply bg-white saturate-50 contrast-50;
+      @apply opacity-50;
     }
   }
 

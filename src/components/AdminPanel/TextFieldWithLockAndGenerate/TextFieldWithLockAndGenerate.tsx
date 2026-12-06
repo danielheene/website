@@ -1,7 +1,6 @@
 'use client'
 
-import type React from 'react'
-import { useCallback, useState } from 'react'
+import React, { useCallback, useState } from 'react'
 import type { TextFieldClientProps } from 'payload'
 
 import './TextFieldWithLockAndGenerate.styles.css'
@@ -33,7 +32,7 @@ export const TextFieldWithLockAndGenerate: React.FC<TextFieldWithLockAndGenerate
   hasGenerate,
   hasLock,
   path,
-  readOnly: readOnlyFromProps,
+  readOnly,
   generateFunction,
   inputRef,
 }) => {
@@ -47,7 +46,7 @@ export const TextFieldWithLockAndGenerate: React.FC<TextFieldWithLockAndGenerate
     path,
   })
 
-  const [isLocked, setIsLocked] = useState<boolean>(hasLock && readOnlyFromProps !== true)
+  const [isLocked, setIsLocked] = useState<boolean>(hasLock && readOnly !== true && Boolean(value))
 
   const handleUnlockClick = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault()
@@ -62,7 +61,7 @@ export const TextFieldWithLockAndGenerate: React.FC<TextFieldWithLockAndGenerate
     (event: React.MouseEvent<HTMLButtonElement>) => {
       event.preventDefault()
 
-      Promise.resolve(generateFunction()).then((nextValue) => {
+      void Promise.resolve(generateFunction()).then((nextValue) => {
         if (nextValue && nextValue !== value) setValue(nextValue)
       })
     },
@@ -75,7 +74,7 @@ export const TextFieldWithLockAndGenerate: React.FC<TextFieldWithLockAndGenerate
         <FieldLabel label={label} path={path} htmlFor={inputRef?.current?.id} />
       </div>
       <div className="input-wrapper">
-        {hasLock && !readOnlyFromProps && (
+        {hasLock && !readOnly && (
           <button
             type="button"
             className="input-button input-button--lock"
@@ -99,10 +98,10 @@ export const TextFieldWithLockAndGenerate: React.FC<TextFieldWithLockAndGenerate
           onChange={setValue}
           placeholder={placeholder}
           path={path || name}
-          readOnly={Boolean(readOnlyFromProps || isLocked)}
+          readOnly={Boolean(readOnly || isLocked)}
           inputRef={inputRef}
         />
-        {hasGenerate && !readOnlyFromProps && (
+        {hasGenerate && !readOnly && (
           <button
             type="button"
             className="input-button input-button--generate"

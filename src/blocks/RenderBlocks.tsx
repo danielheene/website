@@ -1,18 +1,20 @@
 import { ElementType, Suspense } from 'react'
 
 import { ErrorBoundary } from '@/components/ErrorBoundary'
+import { extractHeadings, getBlockAnchors } from '@/lib/extractHeadings'
 import { type BlockData, BlockSlug, RegisteredBlockSlug } from '@/types/blocks'
 
 import { CodeBlockRenderer } from './CodeBlock/Renderer'
 import { FeatureCardsBlockRenderer } from './FeatureCardsBlock/Renderer'
-import { LegalAuthorshipsBlockRenderer } from './LegalAuthorshipsBlock/Renderer'
-import { LegalPublisherBlockRenderer } from './LegalPublisherBlock/Renderer'
+import { LegalAttributionsBlockRenderer } from './LegalAttributionsBlock/Renderer'
+import { LegalPublisherInformationBlockRenderer } from './LegalPublisherInformationBlock/Renderer'
 import { LinkGroupBlockRenderer } from './LinkGroupBlock/Renderer'
 import { ResumeAboutMeBlockRenderer } from './ResumeAboutMeBlock/Renderer'
 import { ResumeContactBlockRenderer } from './ResumeContactBlock/Renderer'
 import { ResumeCustomersBlockRenderer } from './ResumeCustomersBlock/Renderer'
 import { ResumeDownloadsBlockRenderer } from './ResumeDownloadsBlock/Renderer'
 import { ResumeExperienceBlockRenderer } from './ResumeExperienceBlock/Renderer'
+import { ResumeFeatureCardsBlockRenderer } from './ResumeFeatureCardsBlock/Renderer'
 import { ResumeProjectsBlockRenderer } from './ResumeProjectsBlock/Renderer'
 import { RichTextBlockRenderer } from './RichTextBlock/Renderer'
 import { TrendingBlogPostsBlockRenderer } from './TrendingBlogPostsBlock/Renderer'
@@ -23,14 +25,15 @@ const blockComponentMap = {
   [BlockSlug.Code]: CodeBlockRenderer,
   [BlockSlug.FeatureCards]: FeatureCardsBlockRenderer,
   [BlockSlug.TrendingBlogPosts]: TrendingBlogPostsBlockRenderer,
-  [BlockSlug.LegalPublisher]: LegalPublisherBlockRenderer,
-  [BlockSlug.LegalAuthorships]: LegalAuthorshipsBlockRenderer,
+  [BlockSlug.LegalPublisherInformation]: LegalPublisherInformationBlockRenderer,
+  [BlockSlug.LegalAttributions]: LegalAttributionsBlockRenderer,
   [BlockSlug.ResumeAboutMe]: ResumeAboutMeBlockRenderer,
   [BlockSlug.ResumeCustomers]: ResumeCustomersBlockRenderer,
   [BlockSlug.ResumeContact]: ResumeContactBlockRenderer,
   [BlockSlug.ResumeDownloads]: ResumeDownloadsBlockRenderer,
   [BlockSlug.ResumeExperience]: ResumeExperienceBlockRenderer,
   [BlockSlug.ResumeProjects]: ResumeProjectsBlockRenderer,
+  [BlockSlug.ResumeFeatureCards]: ResumeFeatureCardsBlockRenderer,
 }
 
 interface BlockRendererProps {
@@ -39,6 +42,10 @@ interface BlockRendererProps {
 
 export const RenderBlocks = ({ blocks }: BlockRendererProps) => {
   const hasBlocks = blocks && Array.isArray(blocks) && blocks.length > 0
+
+  // One shared extraction, so section and heading ids are unique across the
+  // page and match the navigation built from `extractHeadings(blocks)`.
+  const headings = hasBlocks ? extractHeadings(blocks) : []
 
   return hasBlocks
     ? blocks.map((block, index) => {
@@ -59,7 +66,7 @@ export const RenderBlocks = ({ blocks }: BlockRendererProps) => {
               */
               <ErrorBoundary key={index} name={blockType}>
                 <Suspense>
-                  <Block {...block} />
+                  <Block {...block} {...getBlockAnchors(headings, index)} />
                 </Suspense>
               </ErrorBoundary>
             )

@@ -42,7 +42,7 @@ export const REDIRECT_STATUS_CODES = [
  * Rows are created manually by editors, and automatically by
  * `createSlugChangeRedirect` when a document's slug changes.
  */
-export const Redirects: CollectionConfig = {
+export const Redirects: CollectionConfig<CollectionSlug['Redirects']> = {
   slug: CollectionSlug.Redirects,
   labels: {
     singular: 'Redirect',

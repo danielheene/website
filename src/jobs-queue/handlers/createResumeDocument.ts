@@ -28,16 +28,17 @@ const run: TaskHandler<TaskSlug['CreateResumeDocument']> = async ({ input, req: 
     data: {
       title: documentTitle,
       slug: documentSlug,
+      generatorFlags: [],
       createdAt,
       jobId,
       document_en: {
-        relationTo: CollectionSlug.MediaDocuments,
+        relationTo: CollectionSlug.MediaFiles,
         value: resumeFileIdEn,
       },
       checksum_en: resumeFileChecksumEn,
       thumbnails_en: toMediaImageRelations(resumeThumbnailIdsEn),
       document_de: {
-        relationTo: CollectionSlug.MediaDocuments,
+        relationTo: CollectionSlug.MediaFiles,
         value: resumeFileIdDe,
       },
       checksum_de: resumeFileChecksumDe,

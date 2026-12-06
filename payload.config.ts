@@ -5,20 +5,25 @@ import { fileURLToPath } from 'node:url'
 import { buildConfig } from 'payload'
 import { mongooseAdapter } from '@payloadcms/db-mongodb'
 import { redisKVAdapter } from '@payloadcms/kv-redis'
-import { importExportPlugin } from '@payloadcms/plugin-import-export'
+import { sentryPlugin } from '@payloadcms/plugin-sentry'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { s3Storage } from '@payloadcms/storage-s3'
 
+import * as Sentry from '@sentry/nextjs'
+import { captureException as captureExceptionFromNode } from '@sentry/node'
 import sharp from 'sharp'
 
 import { BLOCKS } from '@/blocks'
 import { COLLECTIONS } from '@/collections'
+import { GENERATOR_FLAGS } from '@/fields/GeneratorFlags'
 import { GLOBALS } from '@/globals'
 import { scopeJobsList } from '@/jobs-queue/lib/jobsListFilter'
 import { TASKS } from '@/jobs-queue/tasks'
 import { WORKFLOWS } from '@/jobs-queue/workflows'
 import { authenticated } from '@/lib/access/authenticated'
+import { SENTRY_ENABLED, sharedSentryOptions } from '@/lib/sentry/options'
 import { useSendAdapter } from '@/lib/useSendAdapter'
+import { documentTasksPlugin } from '@/plugins/documentTasks'
 import { redirectsPlugin } from '@/plugins/redirects'
 import { referencesPlugin } from '@/plugins/references'
 import { CollectionSlug } from '@/types/collections'
@@ -27,6 +32,21 @@ import { SKILL_TYPE } from '@/types/select-options'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+/**
+ * Outside Next's bundler (the job worker, the Payload CLI) `@sentry/nextjs`
+ * resolves to a CJS build whose `export * from '@sentry/node'` leaves
+ * `captureException` undefined; `@sentry/node`'s resolves everywhere.
+ */
+const SentryForPlugin = {
+  ...Sentry,
+  captureException: captureExceptionFromNode,
+}
+
+// `instrumentation.ts` only runs inside Next; the job worker loads this config through tsx.
+if (SENTRY_ENABLED && !process.env.NEXT_RUNTIME) {
+  Sentry.init(sharedSentryOptions)
+}
 
 export const config = buildConfig({
   admin: {
@@ -220,41 +240,35 @@ export const config = buildConfig({
   localization: false,
   plugins: [
     referencesPlugin(),
+    documentTasksPlugin(),
     redirectsPlugin(),
-    importExportPlugin({
-      overrideImportCollection: ({ collection }) => {
-        return {
-          ...collection,
-          slug: CollectionSlug.PayloadImports,
-        }
+    /**
+     * Reports errors raised inside Payload (hooks, access control, the jobs queue,
+     * admin requests), which `onRequestError` doesn't see. Registered even without
+     * a DSN: disabling it drops the `AdminErrorBoundary` provider from the
+     * generated import map, which would then differ between the environment that
+     * generated it and production. Without a DSN the SDK no-ops.
+     */
+    sentryPlugin({
+      enabled: true,
+      Sentry: SentryForPlugin,
+      options: {
+        // 500s are captured by default; 401/403/404 are normal traffic
+        captureErrors: SENTRY_ENABLED ? [400, 409, 500] : [],
+        context: ({ defaultContext, req }) => ({
+          ...defaultContext,
+          tags: {
+            ...defaultContext.tags,
+            source: 'payload',
+          },
+          user: req?.user
+            ? {
+                id: String(req.user.id),
+                email: req.user.email,
+              }
+            : defaultContext.user,
+        }),
       },
-      collections: [
-        CollectionSlug.BlogPosts,
-        CollectionSlug.BlogTopics,
-        CollectionSlug.Pages,
-        CollectionSlug.ResumeCustomers,
-        CollectionSlug.ResumeJobs,
-        CollectionSlug.ResumeProjects,
-        CollectionSlug.ResumeSkills,
-        CollectionSlug.ResumeSkillTags,
-      ].map((slug) => ({
-        slug,
-        export: {
-          format: 'json',
-          disableJobsQueue: true,
-          disableSave: true,
-          limit: 10000,
-          batchSize: 1000,
-        },
-        import: {
-          // Run synchronously in the same request so req.file.data is still
-          // available — avoids a URL round-trip to S3 that fails inside Docker.
-          disableJobsQueue: true,
-          defaultVersionStatus: 'published',
-          limit: 10000,
-          batchSize: 1000,
-        },
-      })),
     }),
     // nestedDocsPlugin({
     //   collections: [CollectionSlug['ResumeSkills']],
@@ -270,14 +284,12 @@ export const config = buildConfig({
         [CollectionSlug.MediaVideos]: {
           prefix: CollectionSlug.MediaVideos,
         },
-        [CollectionSlug.MediaDocuments]: {
-          prefix: CollectionSlug.MediaDocuments,
+        [CollectionSlug.MediaFiles]: {
+          // the collection was named `documents`; its stored objects stay under that key prefix
+          prefix: 'documents',
         },
         [CollectionSlug.MediaAudios]: {
           prefix: CollectionSlug.MediaAudios,
-        },
-        [CollectionSlug.PayloadImports]: {
-          prefix: CollectionSlug.PayloadImports,
         },
       },
       useCompositePrefixes: true,
@@ -306,6 +318,19 @@ export const config = buildConfig({
         ...jsonSchema,
         definitions: {
           ...jsonSchema.definitions,
+          GeneratorFlag: {
+            title: 'GeneratorFlag',
+            type: 'string',
+            enum: [...GENERATOR_FLAGS],
+          },
+          GeneratorFlags: {
+            title: 'GeneratorFlags',
+            type: 'array',
+            items: {
+              $ref: '#/definitions/GeneratorFlag',
+            },
+            additionalItems: false,
+          },
           SkillType: {
             title: 'SkillType',
             type: 'string',

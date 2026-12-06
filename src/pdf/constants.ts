@@ -129,7 +129,7 @@ export const textStyles = {
       fontWeight: 500,
     } as Styles[string]
   },
-  get debugText() {
+  get draftText() {
     return {
       fontSize: 178,
       fontFamily: PPSupplyMono,

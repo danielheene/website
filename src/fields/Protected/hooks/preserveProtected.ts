@@ -13,7 +13,7 @@ import type { FieldHook, TypeWithID } from 'payload'
  * structural pages, not user-facing state.
  */
 export const preserveProtected: FieldHook<TypeWithID, boolean> = ({ operation, previousValue }) => {
-  if (operation === 'update') return previousValue ?? false
+  if (operation === 'update') return previousValue !== undefined ? previousValue : false
 
   return false
 }

@@ -1,7 +1,5 @@
 import { CheckboxField, deepMerge } from 'payload'
 
-import { preserveProtected } from './hooks/preserveProtected'
-
 type ProtectedFieldOverrides = Partial<
   Omit<
     CheckboxField,
@@ -51,7 +49,8 @@ export const ProtectedField = ({
         disableBulkEdit: true,
       },
       hooks: {
-        beforeChange: [preserveProtected],
+        // beforeChange: [preserveProtected],
+        // afterRead: [({ value }) => (value !== undefined ? value : false)],
       },
     },
     overrides,

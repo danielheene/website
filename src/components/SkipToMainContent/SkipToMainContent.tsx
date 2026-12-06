@@ -13,9 +13,14 @@ export const SkipToMainContent = ({ targetId }: SkipToMainContentProps): JSX.Ele
   const handleClick = useCallback(
     (event) => {
       event.preventDefault()
-      document.getElementById(targetId)?.scrollIntoView({
+
+      const target = document.getElementById(targetId)
+
+      target?.scrollIntoView({
         behavior: 'smooth',
       })
+      // move keyboard focus too, so the next Tab continues inside the main content
+      target?.focus({ preventScroll: true })
     },
     [targetId],
   )

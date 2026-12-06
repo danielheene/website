@@ -3,8 +3,8 @@ import dedent from 'dedent'
 import { get } from 'lodash-es'
 import pupa from 'pupa'
 
-import type { BilingualLanguage } from '@/lib/i18n/shared'
 import { AdminGroupValue } from '@/types/admin-panel'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 import type { LanguageCode, LanguageProficiency, SkillType } from '@/types/payload'
 
 const translations = {

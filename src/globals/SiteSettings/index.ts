@@ -7,7 +7,7 @@ import { TemplateField } from '@/fields/Template'
 import { authenticated } from '@/lib/access/authenticated'
 import { generateResumeDocumentHook } from '@/lib/payloadHooks/global'
 import { AdminGroup } from '@/types/admin-panel'
-import { GlobalData, GlobalSlug } from '@/types/globals'
+import { GlobalSlug } from '@/types/globals'
 
 import { revalidateDocument } from './hooks/revalidateDocument'
 
@@ -24,21 +24,11 @@ const NavEntries = (): ArrayField => ({
     },
   },
   hooks: {
-    afterRead: [async ({ value = [] }) => value],
+    afterRead: [({ value = [] }) => value],
   },
   interfaceName: 'NavEntries',
   fields: [...LinkField().fields],
 })
-
-export const SiteSettingsDefaults: Pick<GlobalData<GlobalSlug['SiteSettings']>, 'general'> = {
-  general: {
-    siteName: process.env.SERVER_HOST,
-    category: 'website',
-    siteHost: process.env.SERVER_HOST,
-    siteURL: process.env.SERVER_URL,
-    titleTemplate: '{{title}} | {{siteName}}',
-  },
-}
 
 export const SiteSettings: GlobalConfig = {
   slug: GlobalSlug.SiteSettings,
@@ -72,9 +62,6 @@ export const SiteSettings: GlobalConfig = {
               name: 'general',
               interfaceName: 'GeneralSettings',
               required: true,
-              defaultValue: {
-                ...SiteSettingsDefaults.general,
-              },
               fields: [
                 {
                   type: 'row',
@@ -82,8 +69,10 @@ export const SiteSettings: GlobalConfig = {
                     {
                       name: 'siteName',
                       label: 'Site Name',
-                      defaultValue: SiteSettingsDefaults.general.siteName,
                       type: 'text',
+                      hooks: {
+                        afterRead: [({ value }) => value || process.env.SERVER_HOST],
+                      },
                       admin: {
                         width: '50%',
                         description: 'The name of the site.',
@@ -92,7 +81,9 @@ export const SiteSettings: GlobalConfig = {
                     {
                       name: 'category',
                       type: 'text',
-                      defaultValue: SiteSettingsDefaults.general.category,
+                      hooks: {
+                        afterRead: [({ value }) => value || 'website'],
+                      },
                       admin: {
                         width: '50%',
                         description: 'This category is used for generating website metadata.',
@@ -107,7 +98,10 @@ export const SiteSettings: GlobalConfig = {
                       name: 'siteHost',
                       label: 'Site Host',
                       type: 'text',
-                      defaultValue: SiteSettingsDefaults.general.siteHost,
+                      virtual: true,
+                      hooks: {
+                        afterRead: [() => process.env.SERVER_HOST],
+                      },
                       admin: {
                         readOnly: true,
                         width: '50%',
@@ -118,7 +112,10 @@ export const SiteSettings: GlobalConfig = {
                       name: 'siteURL',
                       label: 'Site URL',
                       type: 'text',
-                      defaultValue: SiteSettingsDefaults.general.siteURL,
+                      virtual: true,
+                      hooks: {
+                        afterRead: [() => process.env.SERVER_URL],
+                      },
                       admin: {
                         readOnly: true,
                         width: '50%',
@@ -136,9 +133,10 @@ export const SiteSettings: GlobalConfig = {
                     'Title refers to the actual document title which is suffixed with siteName.',
                   renderLocale: ['en'],
                   data: {
-                    title: 'Lorem ipsum dolor sit amet',
+                    title:
+                      'This is an extra long example title template that is used for generating the title tag value on each page.',
                   },
-                  defaultValue: SiteSettingsDefaults.general.titleTemplate,
+                  defaultValue: '{title | trunc50 } | {siteName}',
                 }),
 
                 {
@@ -157,9 +155,13 @@ export const SiteSettings: GlobalConfig = {
                   },
                   fields: [
                     SectionGroupField({
-                      label: 'Default Opengraph Image',
+                      label: 'OpenGraph Image Background Fallback',
                       description: `
-                        This image is used as fallback if no document image is available
+                        Background of a page's Open Graph image when its hero has no image. The
+                        title, description and logo are still drawn on top, so this is not used
+                        as a complete Open Graph image. Left empty, the cards fall back to
+                        public/og-background-fallback.webp, which is also served on its own when
+                        a card fails to render
                       `,
                       hideGutter: true,
                       overrides: {
@@ -169,7 +171,7 @@ export const SiteSettings: GlobalConfig = {
                       },
                       fields: [
                         HeroSlidesField({
-                          name: 'defaultOpengraphImage',
+                          name: 'fallbackOgBackground',
                           position: undefined,
                           editorVariant: 'single',
                         }),
@@ -178,7 +180,8 @@ export const SiteSettings: GlobalConfig = {
                     SectionGroupField({
                       label: 'Error Page Hero',
                       description: `
-                        The selected item is used to render the error page hero
+                        The selected item is used to render the error page hero. Left empty, the
+                        error page falls back to public/not-found-fallback.webp
                       `,
                       hideGutter: true,
                       overrides: {
@@ -218,81 +221,6 @@ export const SiteSettings: GlobalConfig = {
                 {
                   name: 'mainNavigation',
                   label: 'Main Navigation',
-                  fields: [NavEntries()],
-                },
-              ],
-            },
-          ],
-        },
-
-        /**
-         * Footer Settings
-         */
-        {
-          name: 'footer',
-          label: 'Footer',
-          interfaceName: 'FooterSettings',
-          fields: [
-            {
-              type: 'tabs',
-              admin: {
-                className: 'tabs-field--vertical',
-              },
-              tabs: [
-                {
-                  name: 'column1',
-                  label: 'Column #1',
-                  fields: [
-                    {
-                      type: 'checkbox',
-                      name: 'isActive',
-                      defaultValue: false,
-                      label: 'Is Active',
-                    },
-                    {
-                      type: 'text',
-                      name: 'title',
-                    },
-                    NavEntries(),
-                  ],
-                },
-                {
-                  name: 'column2',
-                  label: 'Column #2',
-                  fields: [
-                    {
-                      type: 'checkbox',
-                      name: 'isActive',
-                      defaultValue: false,
-                      label: 'Is Active',
-                    },
-                    {
-                      type: 'text',
-                      name: 'title',
-                    },
-                    NavEntries(),
-                  ],
-                },
-                {
-                  name: 'column3',
-                  label: 'Column #3',
-                  fields: [
-                    {
-                      type: 'checkbox',
-                      name: 'isActive',
-                      defaultValue: false,
-                      label: 'Is Active',
-                    },
-                    {
-                      type: 'text',
-                      name: 'title',
-                    },
-                    NavEntries(),
-                  ],
-                },
-                {
-                  name: 'legalPages',
-                  label: 'Legal Pages',
                   fields: [NavEntries()],
                 },
               ],

@@ -1,8 +1,5 @@
-// oxlint-disable -- reason
-
-import { cache, Suspense } from 'react'
+import { Suspense } from 'react'
 import type { Metadata } from 'next'
-import { cacheLife, cacheTag } from 'next/cache'
 import { draftMode } from 'next/headers'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -11,21 +8,17 @@ import { getPayload } from 'payload'
 
 import { format } from 'date-fns'
 
-import { ArticleSidebar, TableOfContents } from '@/components/ArticleSidebar'
-import { LinkList } from '@/components/ArticleSidebar/LinkList'
+import { ArticleLayout } from '@/components/ArticleLayout'
 import { HeroMedia } from '@/components/HeroMedia'
-import { RichText } from '@/components/RichText'
-import { extractHeadings } from '@/lib/extractHeadings'
+import { PageFallback } from '@/components/PageFallback'
+import { postAudioSection } from '@/components/PostAudio'
+import { fetchPostBySlug } from '@/lib/fetchers/fetchPostBySlug'
 import { generateMeta } from '@/lib/generateMeta'
-import { reduceDataToBilingualLanguage } from '@/lib/i18n'
-import { generateBlogPosting, generateBreadcrumbList } from '@/lib/jsonLd'
+import { JsonLd, pixels, postGraph } from '@/lib/jsonLd'
+import { ogImageMetadata } from '@/lib/og/ogImageMetadata'
 import { placeholderParams } from '@/lib/placeholderParams'
-import { resolveRelations } from '@/lib/resolveRelation'
-import { highlightRichText } from '@/lib/shiki/highlightRichText'
-import { CollectionData, CollectionSlug } from '@/types/collections'
+import { CollectionSlug } from '@/types/collections'
 import { LinkGroupData } from '@/types/payload'
-
-import { size } from './opengraph-image'
 
 export async function generateStaticParams() {
   const payload = await getPayload({
@@ -33,11 +26,25 @@ export async function generateStaticParams() {
   })
 
   const { docs = [] } = await payload.find({
-    collection: CollectionSlug['BlogPosts'],
+    collection: CollectionSlug.BlogPosts,
     draft: false,
     limit: 1000,
     overrideAccess: false,
     pagination: false,
+    where: {
+      or: [
+        {
+          _status: {
+            equals: 'published',
+          },
+        },
+        {
+          _status: {
+            exists: false,
+          },
+        },
+      ],
+    },
     select: {
       slug: true,
     },
@@ -52,82 +59,80 @@ export async function generateStaticParams() {
   }))
 }
 
-type PageProps = {
-  params: Promise<{
-    slug?: string
-  }>
+export default async function BlogPostShell(props: PageProps<'/blog/post/[slug]'>) {
+  return (
+    <Suspense fallback={<PageFallback />}>
+      <BlogPost {...props} />
+    </Suspense>
+  )
 }
 
-export default async function Page({ params: paramsPromise }: PageProps) {
-  const { slug } = await paramsPromise
+async function BlogPost({ params }: PageProps<'/blog/post/[slug]'>) {
+  const { slug } = await params
+  const { isEnabled: draft } = await draftMode()
 
-  const post = await queryPostBySlug({
-    slug,
-  })
+  const post = await fetchPostBySlug({ slug, draft })
+
   if (!post) return notFound()
 
   const { title, content, hero, createdAt, updatedAt, topics, links } = post
-  const baseUrl = process.env.SERVER_URL || 'https://danielheene.de'
-  const postUrl = `${baseUrl}/posts/${slug}`
-
-  const headings = extractHeadings(content)
-  // Shiki is server-only, so code blocks are highlighted here and handed to
-  // RichText, which renders on the client
-  const highlightedCode = await highlightRichText(content)
+  // SAFETY: the fetcher reduces localized fields to one language, which only
+  // changes the static type; the stored link group has the LinkGroupData shape.
+  const linkGroup = links as LinkGroupData
+  const baseUrl = process.env.SERVER_URL
 
   // topics are a polymorphic hasMany relation — only populated entries are usable
   const topicList = (topics ?? [])
     .map(({ value }) => value)
     .filter((value) => typeof value === 'object' && value !== null)
+
   const primaryTopic = topicList[0]
 
-  const heroImageData = {
-    url: `${baseUrl}/blog/post/${slug}/opengraph-image`,
-    width: size.width,
-    height: size.height,
-    alt: title,
-  }
-
-  // Generate BlogPosting schema
-  const blogPostingSchema = generateBlogPosting({
-    headline: title,
-    url: postUrl,
-    datePublished: createdAt,
-    dateModified: updatedAt || createdAt,
-    image: heroImageData,
-    author: {
-      name: 'Daniel Heene',
-      url: baseUrl,
+  const ogImage = ogImageMetadata(
+    {
+      collection: CollectionSlug.BlogPosts,
+      slug,
     },
-    // keywords: postTags,
+    title,
+    updatedAt,
+  )
+
+  const structuredData = postGraph({
+    siteUrl: baseUrl,
+    slug,
+    title,
+    description: post.meta?.description,
+    excerpt: post.excerpt,
+    createdAt,
+    updatedAt,
+    hero,
+    topics,
+    wordCount: post.wordCount,
+    readingTime: post.readingTime,
+    ogImage: {
+      '@type': 'ImageObject',
+      url: new URL(ogImage.url, baseUrl).href,
+      width: pixels(ogImage.width),
+      height: pixels(ogImage.height),
+      caption: ogImage.alt,
+    },
   })
 
-  // Generate BreadcrumbList schema
-  const breadcrumbSchema = generateBreadcrumbList([
-    {
-      name: 'Home',
-      url: baseUrl,
-    },
-    // {
-    //   name: categoryName,
-    //   url: `${baseUrl}/categories/${categorySlug}`,
-    // },
-    {
-      name: title,
-    },
-  ])
-
   return (
-    <div className="flex  w-full flex-col bg-background text-foreground">
+    <div className="flex w-full flex-col bg-background text-foreground">
+      <JsonLd nodes={structuredData} />
       <div className="flex flex-1 items-center justify-center">
-        <section className="pb-32 w-full">
+        <section className="w-full">
           <HeroMedia fallbackAlt={title} slides={hero?.slides}>
-            <div className="pt-40 pb-16">
+            <div className="bg-ease-to-t from-primary/30 to-transparent pt-40 pb-16">
               <div className="container flex flex-col items-center gap-8 text-center">
                 <nav aria-label="breadcrumb">
-                  <ol className="text-foreground/70 gap-1.5 text-sm sm:gap-2.5 flex flex-wrap items-center justify-center wrap-break-word">
-                    <li className="gap-1.5 inline-flex items-center">
-                      <Link className="hover:text-foreground transition-colors" href="/blog">
+                  <ol className="flex flex-wrap items-center justify-center gap-1.5 text-sm wrap-break-word text-white/70 sm:gap-2.5">
+                    <li className="inline-flex items-center gap-1.5">
+                      <Link
+                        className="inline-flex min-h-6 items-center transition-colors hover:text-white"
+                        href="/blog"
+                      >
                         Blog
                       </Link>
                     </li>
@@ -136,9 +141,9 @@ export default async function Page({ params: paramsPromise }: PageProps) {
                         <li aria-hidden="true" className="[&>svg]:size-3.5">
                           /
                         </li>
-                        <li className="gap-1.5 inline-flex items-center">
+                        <li className="inline-flex items-center gap-1.5">
                           <Link
-                            className="hover:text-foreground transition-colors"
+                            className="inline-flex min-h-6 items-center transition-colors hover:text-white"
                             href={`/blog/${primaryTopic.slug}`}
                           >
                             {primaryTopic.title}
@@ -148,15 +153,21 @@ export default async function Page({ params: paramsPromise }: PageProps) {
                     )}
                   </ol>
                 </nav>
-                <div className="flex w-full max-w-5xl  flex-col gap-5 text-white">
-                  <div className="flex items-center justify-center gap-2.5 font-mono font-semibold text-sm text-white/80">
+                <div className="flex w-full max-w-5xl flex-col gap-5">
+                  <div className="flex items-center justify-center gap-2.5 font-mono text-sm font-semibold text-white/80">
                     <time dateTime={createdAt}>{format(createdAt, 'MMMM d, yyyy')}</time>
+                    {post.readingTime > 0 && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>{post.readingTime} min read</span>
+                      </>
+                    )}
                   </div>
-                  <h1 className="text-[2.5rem] leading-[1.1] font-semibold font-mono text-balance md:text-6xl lg:text-7xl">
+                  <h1 className="font-mono text-[2.5rem] leading-[1.1] font-semibold text-balance md:text-6xl lg:text-7xl">
                     {title}
                   </h1>
                   {post.meta?.description && (
-                    <p className="text-xl leading-[1.4] text-pretty text-foreground/80">
+                    <p className="text-xl leading-[1.4] text-pretty text-white/80">
                       {post.meta.description}
                     </p>
                   )}
@@ -166,7 +177,7 @@ export default async function Page({ params: paramsPromise }: PageProps) {
                         <li key={topic.id}>
                           <Link
                             href={`/blog/${topic.slug}`}
-                            className="rounded-full border border-foreground/25 bg-background/30 px-3 py-1 font-mono text-xs backdrop-blur-sm transition-colors hover:bg-background/60"
+                            className="rounded-full border border-white/25 bg-white/10 px-3 py-1 font-mono text-xs backdrop-blur-sm transition-colors hover:bg-white/20"
                           >
                             {topic.title}
                           </Link>
@@ -179,116 +190,26 @@ export default async function Page({ params: paramsPromise }: PageProps) {
             </div>
           </HeroMedia>
 
-          <div className="container pt-20">
-            <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12 gap-16 items-start">
-              {/* scroll-mt keeps TOC anchor targets clear of the fixed header */}
-              <article className="min-w-0 lg:col-span-8 [&_h2]:scroll-mt-24 [&_h3]:scroll-mt-24 [&_h4]:scroll-mt-24">
-                {content ? (
-                  // RichText is a Client Component that calls randomUUID(), which
-                  // Cache Components requires to sit behind a Suspense boundary
-                  <Suspense fallback={<div className="h-96 animate-pulse rounded-lg bg-muted" />}>
-                    <RichText
-                      data={content}
-                      enableGutter={false}
-                      highlightedCode={highlightedCode}
-                    />
-                  </Suspense>
-                ) : (
-                  <p className="text-muted-foreground">This post has no content yet.</p>
-                )}
-              </article>
-
-              <ArticleSidebar
-                className="lg:col-span-4 w-auto"
-                sections={[
-                  headings &&
-                    headings.length > 0 && {
-                      title: 'On This Page',
-                      children: <TableOfContents headings={headings} />,
-                    },
-
-                  links &&
-                    links.length > 0 && {
-                      title: 'Links',
-                      children: <LinkList links={links as LinkGroupData} />,
-                    },
-                ].filter(Boolean)}
-              />
-            </div>
-          </div>
+          <ArticleLayout
+            sidebarLead={postAudioSection(post.audio?.file)}
+            content={content}
+            links={linkGroup}
+            emptyMessage="This post has no content yet."
+          />
         </section>
       </div>
     </div>
   )
 }
 
-export async function generateMetadata({ params: paramsPromise }: PageProps): Promise<Metadata> {
-  const { slug } = await paramsPromise
-  const doc = await queryPostBySlug({
-    slug,
-  })
+export async function generateMetadata({
+  params,
+}: PageProps<'/blog/post/[slug]'>): Promise<Metadata> {
+  const { slug } = await params
+  const doc = await fetchPostBySlug({ slug })
+
   return generateMeta({
     doc,
+    collection: CollectionSlug.BlogPosts,
   })
 }
-
-const queryPublishedPostBySlug = async (
-  slug: string,
-): Promise<CollectionData<CollectionSlug['BlogPosts']>> => {
-  'use cache'
-  cacheLife('max')
-  cacheTag(CollectionSlug.BlogPosts)
-
-  const payload = await getPayload({
-    config,
-  })
-
-  const { docs = [] } = await payload.find({
-    collection: CollectionSlug['BlogPosts'],
-    draft: false,
-    limit: 1,
-    pagination: false,
-    overrideAccess: false,
-    where: {
-      slug: {
-        equals: slug,
-      },
-    },
-  })
-
-  if (!docs[0]) return null
-
-  return reduceDataToBilingualLanguage(await resolveRelations(docs[0]))
-}
-
-const queryDraftPostBySlug = async (
-  slug: string,
-): Promise<CollectionData<CollectionSlug['BlogPosts']>> => {
-  const payload = await getPayload({
-    config,
-  })
-
-  const { docs = [] } = await payload.find({
-    collection: CollectionSlug['BlogPosts'],
-    draft: true,
-    limit: 1,
-    pagination: false,
-    overrideAccess: true,
-    where: {
-      slug: {
-        equals: slug,
-      },
-    },
-  })
-
-  if (!docs[0]) return null
-
-  return reduceDataToBilingualLanguage(await resolveRelations(docs[0]))
-}
-
-export const queryPostBySlug = cache(
-  async ({ slug }: { slug: string }): Promise<CollectionData<CollectionSlug['BlogPosts']>> => {
-    const { isEnabled: draft } = await draftMode()
-    return draft ? queryDraftPostBySlug(slug) : queryPublishedPostBySlug(slug)
-  },
-)

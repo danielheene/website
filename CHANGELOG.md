@@ -1,3 +1,90 @@
+# [1.17.0-rc.12](https://github.com/danielheene/website/compare/v1.17.0-rc.11...v1.17.0-rc.12) (2026-12-05)
+
+
+### Features
+
+* **ui:** shared components, story tests, editor typography and Sentry/Rustrak ([#156](https://github.com/danielheene/website/issues/156)) ([8b35fa6](https://github.com/danielheene/website/commit/8b35fa6c05ea8372625f3e0d2e6b2cdeb4cdae52))
+
+# [1.17.0-rc.11](https://github.com/danielheene/website/compare/v1.17.0-rc.10...v1.17.0-rc.11) (2026-11-30)
+
+
+### Bug Fixes
+
+* **revalidation:** tag groups for related content and draft-aware résumé fetchers ([#154](https://github.com/danielheene/website/issues/154)) ([0dad594](https://github.com/danielheene/website/commit/0dad5940b77fc4fedbbaf2b6bffd73757a062a99))
+
+# [1.17.0-rc.10](https://github.com/danielheene/website/compare/v1.17.0-rc.9...v1.17.0-rc.10) (2026-11-20)
+
+
+### Features
+
+* **analytics:** track theme, contact, copy, link and 404 events in Umami ([#149](https://github.com/danielheene/website/issues/149)) ([43ace21](https://github.com/danielheene/website/commit/43ace21b4a154c2989976c57fb0bc5c956845343))
+
+# [1.17.0-rc.9](https://github.com/danielheene/website/compare/v1.17.0-rc.8...v1.17.0-rc.9) (2026-11-20)
+
+
+### Features
+
+* **media:** rename the documents collection to files and accept more file types ([#148](https://github.com/danielheene/website/issues/148)) ([2fd0049](https://github.com/danielheene/website/commit/2fd0049ffbda9fcebbff0a8b38e1bb2cbf125198))
+
+# [1.17.0-rc.8](https://github.com/danielheene/website/compare/v1.17.0-rc.7...v1.17.0-rc.8) (2026-11-20)
+
+
+### Features
+
+* **media:** structured attribution field for all media, replacing the credits rich text ([#147](https://github.com/danielheene/website/issues/147)) ([58c0e6a](https://github.com/danielheene/website/commit/58c0e6a81716c135550a5e2b0610afc7796974ae))
+
+# [1.17.0-rc.7](https://github.com/danielheene/website/compare/v1.17.0-rc.6...v1.17.0-rc.7) (2026-11-20)
+
+
+### Bug Fixes
+
+* **cache:** trending-posts caching, missing invalidations, dead Turbopack setting ([#146](https://github.com/danielheene/website/issues/146)) ([71f1887](https://github.com/danielheene/website/commit/71f188798145d577aacebed5e46e4b7d2469d65f))
+
+# [1.17.0-rc.6](https://github.com/danielheene/website/compare/v1.17.0-rc.5...v1.17.0-rc.6) (2026-11-20)
+
+
+### Bug Fixes
+
+* **routing:** real 404s from a route index shared with the sitemap ([#145](https://github.com/danielheene/website/issues/145)) ([414832e](https://github.com/danielheene/website/commit/414832e418d81be48c16fcf14c6852b95a29d7b6))
+
+# [1.17.0-rc.5](https://github.com/danielheene/website/compare/v1.17.0-rc.4...v1.17.0-rc.5) (2026-11-19)
+
+
+### Bug Fixes
+
+* **build:** keep image symlinks relative and build production with Turbopack ([#143](https://github.com/danielheene/website/issues/143)) ([6087670](https://github.com/danielheene/website/commit/608767095c36041877a780cd8ff8797b2db0e2e5))
+
+
+### Performance Improvements
+
+* **resume:** serve customer logos from an endpoint and mask the marquee tiles ([#144](https://github.com/danielheene/website/issues/144)) ([32433a2](https://github.com/danielheene/website/commit/32433a25f5a3a4545290497dafaa977ae921f0a9))
+
+# [1.17.0-rc.5](https://github.com/danielheene/website/compare/v1.17.0-rc.4...v1.17.0-rc.5) (2026-11-19)
+
+
+### Bug Fixes
+
+* **build:** keep image symlinks relative and build production with Turbopack ([#143](https://github.com/danielheene/website/issues/143)) ([6087670](https://github.com/danielheene/website/commit/608767095c36041877a780cd8ff8797b2db0e2e5))
+
+
+### Performance Improvements
+
+* **resume:** serve customer logos from an endpoint and mask the marquee tiles ([#144](https://github.com/danielheene/website/issues/144)) ([32433a2](https://github.com/danielheene/website/commit/32433a25f5a3a4545290497dafaa977ae921f0a9))
+
+# [1.17.0-rc.4](https://github.com/danielheene/website/compare/v1.17.0-rc.3...v1.17.0-rc.4) (2026-11-19)
+
+
+### Bug Fixes
+
+* **status:** keep the live service status out of prerendering ([#141](https://github.com/danielheene/website/issues/141)) ([c52595c](https://github.com/danielheene/website/commit/c52595cedbfe7d86e3c64d24f11a59a76b124c62))
+
+# [1.17.0-rc.3](https://github.com/danielheene/website/compare/v1.17.0-rc.2...v1.17.0-rc.3) (2026-11-19)
+
+
+### Features
+
+* Open Graph route, structured data, feed caching, customers marquee and phone number ([#140](https://github.com/danielheene/website/issues/140)) ([3c155ed](https://github.com/danielheene/website/commit/3c155edfb643618dd647b5bc1f5f1a6985409850))
+
 # [1.17.0](https://github.com/danielheene/website/compare/v1.16.0...v1.17.0) (2026-11-06)
 
 

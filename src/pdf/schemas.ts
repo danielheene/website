@@ -21,7 +21,7 @@ export const documentHeaderSchema = z.strictObject({
     city: z.string(),
   }),
   telephone: z.object({
-    label: z.string(),
+    label: z.string().min(1),
     href: z.templateLiteral(['tel:', z.e164()]),
   }),
   email: z.object({
@@ -98,6 +98,7 @@ export const documentSectionSchema = z.union([
 ])
 
 export const documentSchema = z.strictObject({
+  isDraftMode: z.boolean(),
   locale: z.literal(['en', 'de']).default('en'),
   documentUrl: z.url(),
   document: z.strictObject({

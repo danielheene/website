@@ -144,9 +144,9 @@ export const AdminPanelNavigation: AdminNavigationGroup[] = [
       },
       {
         type: AdminNavigationType.Collection,
-        slug: CollectionSlug.MediaDocuments,
-        label: 'Documents',
-        icon: 'ri:file-text-line',
+        slug: CollectionSlug.MediaFiles,
+        label: 'Files',
+        icon: 'ri:file-line',
       },
     ],
   },
@@ -160,6 +160,12 @@ export const AdminPanelNavigation: AdminNavigationGroup[] = [
         slug: GlobalSlug.SiteSettings,
         label: 'Site Settings',
         icon: 'material-symbols:settings',
+      },
+      {
+        type: AdminNavigationType.Collection,
+        slug: CollectionSlug.NavMenus,
+        label: 'Navigation',
+        icon: 'material-symbols:menu',
       },
       {
         type: AdminNavigationType.Global,

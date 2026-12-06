@@ -1,8 +1,7 @@
-'use server'
-
 import { fetchPDFGeneratorSettings, fetchResumeSkills } from '@/lib/fetchers'
-import { type BilingualLanguage, translate } from '@/lib/i18n'
+import { translate } from '@/lib/i18n'
 import { DocumentSectionType, SkillSection } from '@/pdf/types'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 import { SkillTypeSortable } from '@/types/payload'
 
 export const buildSkillSections = async (locale: BilingualLanguage): Promise<SkillSection[]> => {

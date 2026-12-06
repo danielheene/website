@@ -1,38 +1,37 @@
-import { revalidatePath, revalidateTag } from 'next/cache'
 import type { CollectionAfterChangeHook } from 'payload'
 
-import { CollectionSlug } from '@/types/collections'
+import { revalidateCache } from '@/lib/revalidation/revalidateCache'
+import { CONTENT_TAGS } from '@/lib/revalidation/tags'
 import type { Page } from '@/types/payload'
 
-export const revalidatePage: CollectionAfterChangeHook<Page> = ({
+export const toPagePath = (slug: string) => (slug === 'home' ? '/' : `/${slug}`)
+
+export const revalidatePage: CollectionAfterChangeHook<Page> = async ({
   doc,
   previousDoc,
   req: { context, payload },
 }) => {
   if (context.skipRevalidate) return doc
 
-  // Revalidation throws outside a Next context (e.g. a scheduled publish run
-  // by the standalone jobs worker) — see revalidateLatestResumeDocument. That
-  // must not fail the write itself.
-  try {
-    if (doc._status && doc._status === 'published') {
-      const path = doc.slug === 'home' ? '/' : `/${doc.slug}`
-      payload.logger.info(`Revalidating page at path: ${path}`)
-      revalidatePath(path)
-    }
+  const wasPublished = previousDoc?._status === 'published'
+  const paths: string[] = []
 
-    if (previousDoc?._status === 'published' && doc._status !== 'published') {
-      const oldPath = previousDoc.slug === 'home' ? '/' : `/${previousDoc.slug}`
-      payload.logger.info(`Revalidating old page at path: ${oldPath}`)
-      revalidatePath(oldPath)
-    }
-
-    // the sitemap caches page queries under this tag
-    revalidateTag(CollectionSlug.Pages, 'max')
-  } catch {
-    // No Next context to revalidate from — cached reads pick the change up
-    // once their cacheLife expires.
+  if (doc._status === 'published') {
+    paths.push(toPagePath(doc.slug))
   }
+
+  // unpublished or renamed: the old path still holds the published version
+  if (wasPublished && (doc._status !== 'published' || previousDoc.slug !== doc.slug)) {
+    paths.push(toPagePath(previousDoc.slug))
+  }
+
+  payload.logger.info(`Revalidating pages: ${paths.join(', ') || '(tags only)'}`)
+
+  await revalidateCache({
+    // the sitemap caches page queries under the pages tag; posts, topics and menus link pages
+    tags: CONTENT_TAGS,
+    paths,
+  })
 
   return doc
 }

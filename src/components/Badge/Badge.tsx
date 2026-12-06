@@ -5,19 +5,21 @@ import { cn, tv, VariantProps } from 'tailwind-variants'
 
 export const badgeStyles = tv({
   base: cn([
-    'flex w-fit items-center px-[0.5em] py-[0.25em]',
-    'font-mono font-medium select-none',
-    'border whitespace-nowrap',
+    'border-(--badge-border-color) bg-(--badge-background-color)',
+    'text-(length:--badge-text-size) leading-(--badge-text-size) text-(--badge-text-color)',
+    'flex w-fit items-center px-[0.5em] py-[0.4em]',
+    'font-mono font-normal select-none',
+    'rounded-sm border whitespace-nowrap',
   ]),
   variants: {
     color: {
-      neutral: '[--badge-color:var(--color-neutral-600)]',
-      primary: '[--badge-color:var(--color-primary-600)]',
-      info: '[--badge-color:var(--color-info-600)]',
-      success: '[--badge-color:var(--color-success-600)]',
-      warning: '[--badge-color:var(--color-warning-700)]',
-      error: '[--badge-color:var(--color-error-600)]',
-      secondary: '[--badge-color:var(--color-secondary-700)]',
+      // the brand blue is the same in both themes
+      primary: '[--badge-color:var(--color-primary)]',
+      // the status colors follow the theme (darker in light, lighter in dark); the palette stays fixed
+      info: '[--badge-color:var(--color-info-text)]',
+      success: '[--badge-color:var(--color-success-text)]',
+      warning: '[--badge-color:var(--color-warning-text)]',
+      error: '[--badge-color:var(--color-error-text)]',
       red: '[--badge-color:var(--color-red-600)]',
       orange: '[--badge-color:var(--color-orange-700)]',
       amber: '[--badge-color:var(--color-amber-700)]',
@@ -35,32 +37,35 @@ export const badgeStyles = tv({
       fuchsia: '[--badge-color:var(--color-fuchsia-600)]',
       pink: '[--badge-color:var(--color-pink-600)]',
       rose: '[--badge-color:var(--color-rose-600)]',
-      slate: '[--badge-color:var(--color-slate-600)]',
       gray: '[--badge-color:var(--color-gray-600)]',
-      zinc: '[--badge-color:var(--color-zinc-600)]',
-      stone: '[--badge-color:var(--color-stone-600)]',
     },
     style: {
-      solid: cn(['border-(--badge-color)', 'bg-(--badge-color)', 'text-white']),
+      solid: cn([
+        '[--badge-border-color:var(--badge-color)]',
+        '[--badge-background-color:var(--badge-color)]',
+        '[--badge-text-color:contrast-color(var(--badge-color))]',
+      ]),
       light: cn([
-        'border-(--badge-color)',
-        'bg-[color-mix(in_oklab,var(--badge-color)_10%,var(--color-background)_90%)]',
-        'text-[color-mix(in_oklab,var(--badge-color)_75%,var(--color-foreground)_25%)]',
+        '[--badge-border-color:var(--badge-color)]',
+        '[--badge-background-color:color-mix(in_oklab,var(--badge-color)_15%,var(--color-transparent)_85%)]',
+        '[--badge-text-color:color-mix(in_oklab,var(--badge-color)_10%,contrast-color(var(--color-background))_90%)]',
       ]),
       outline: cn([
-        'border-(--badge-color)',
-        'bg-transparent',
-        'text-[color-mix(in_oklab,var(--badge-color)_75%,var(--color-foreground)_25%)]',
+        '[--badge-border-color:var(--badge-color)]',
+        '[--badge-background-color:var(--color-transparent)]',
+        // the palette's 600s read below 4.5:1 as text on either background; a third of the
+        // foreground darkens them in light and lightens them in dark
+        '[--badge-text-color:color-mix(in_oklab,var(--badge-color)_70%,var(--color-foreground)_30%)]',
       ]),
     },
     size: {
-      sm: 'text-[0.625rem]',
-      md: 'text-[0.750rem]',
-      lg: 'text-[0.875rem]',
+      sm: '[--badge-text-size:0.875rem]',
+      md: '[--badge-text-size:1rem]',
+      lg: '[--badge-text-size:1.25rem]',
     },
   },
   defaultVariants: {
-    color: 'neutral',
+    color: 'gray',
     style: 'light',
     size: 'md',
   },

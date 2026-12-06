@@ -1,10 +1,5 @@
-'use server'
-
-import Link from 'next/link'
-
 import { Headline } from '@/components/Headline'
-import { toSlideItems } from '@/components/HeroMedia/toSlideItems'
-import { ImageMedia } from '@/components/ImageMedia'
+import { getPostCardMedia, PostCard } from '@/components/PostCard'
 import { fetchTrendingBlogPosts } from '@/lib/fetchers/fetchTrendingBlogPosts'
 import { reduceDataToBilingualLanguage } from '@/lib/i18n'
 
@@ -33,54 +28,24 @@ export const TrendingBlogPostsBlockRenderer = async ({
   const resolvedHeading = heading ? reduceDataToBilingualLanguage(heading) : undefined
 
   return (
-    <section className="container mx-auto px-4 py-16">
+    <section className="container py-16">
       {resolvedHeading && (
         <Headline variant="section" className="mb-8">
           {resolvedHeading}
         </Headline>
       )}
-      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-        {posts.map(({ slug, post }) => {
-          // Only the first slide represents this card — a video's poster
-          // stands in for its thumbnail, same as the blog list's PostCard.
-          const [firstSlide] = toSlideItems(post.hero?.slides, post.title)
-
-          const heroImageUrl =
-            firstSlide?.kind === 'image'
-              ? firstSlide.url
-              : firstSlide?.kind === 'video'
-                ? firstSlide.poster
-                : undefined
-
-          const heroImageAlt = firstSlide?.kind === 'image' ? firstSlide.alt : post.title
-
-          const heroImageBlurDataURL =
-            firstSlide?.kind === 'image' ? firstSlide.blurDataURL : undefined
-
-          return (
-            <Link
-              key={slug}
-              href={`/blog/post/${slug}`}
-              className="group flex flex-col gap-4 overflow-hidden rounded-sm border-4 border-primary bg-card transition-colors hover:border-primary-800"
-            >
-              {heroImageUrl && (
-                <div className="relative aspect-video w-full overflow-hidden">
-                  <ImageMedia
-                    url={heroImageUrl}
-                    alt={heroImageAlt ?? post.title}
-                    blurDataURL={heroImageBlurDataURL}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                    imgClassName="transition-transform duration-300 ease-in-out group-hover:scale-105"
-                  />
-                </div>
-              )}
-              <Headline as="h3" variant="subline" className="px-4 pb-4 text-xl">
-                {post.title}
-              </Headline>
-            </Link>
-          )
-        })}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {posts.map(({ slug, post }) => (
+          <PostCard
+            key={slug}
+            variant="compact"
+            headingLevel="h3"
+            href={`/blog/post/${slug}`}
+            title={post.title}
+            media={getPostCardMedia(post.hero?.slides, post.title)}
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+          />
+        ))}
       </div>
     </section>
   )

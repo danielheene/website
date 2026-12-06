@@ -12,8 +12,11 @@ import { SVGUploadField } from '@/fields/SVGUpload'
 import { TitleField } from '@/fields/Title'
 import { authenticated } from '@/lib/access/authenticated'
 import { authenticatedOrPublished } from '@/lib/access/authenticatedOrPublished'
+import { revalidateResumeDataHooks } from '@/lib/payloadHooks/revalidateResumeData'
 import { sanitizeSvg } from '@/lib/sanitizeSvg'
 import { CollectionSlug } from '@/types/collections'
+
+import { logoEndpoint } from './endpoints/logo'
 
 export const ResumeCustomers: CollectionConfig<CollectionSlug['ResumeCustomers']> = {
   slug: CollectionSlug.ResumeCustomers,
@@ -30,6 +33,10 @@ export const ResumeCustomers: CollectionConfig<CollectionSlug['ResumeCustomers']
     create: authenticated,
     delete: authenticated,
     readVersions: authenticated,
+  },
+  hooks: {
+    afterChange: [revalidateResumeDataHooks.afterChange],
+    afterDelete: [revalidateResumeDataHooks.afterDelete],
   },
   admin: {
     useAsTitle: 'title',
@@ -50,12 +57,11 @@ export const ResumeCustomers: CollectionConfig<CollectionSlug['ResumeCustomers']
       },
     },
   },
+  endpoints: [logoEndpoint],
   orderable: true,
   fields: [
     TitleField(),
-    SlugField({
-      fieldToUse: 'title',
-    }),
+    SlugField(),
     {
       type: 'row',
       admin: {
@@ -98,8 +104,8 @@ export const ResumeCustomers: CollectionConfig<CollectionSlug['ResumeCustomers']
                 /**
                  * Sanitizes on write, server-side. The admin panel runs uploads
                  * through `svgo` in the browser, but that is bypassable by
-                 * posting to the API — and this value is rendered with
-                 * `dangerouslySetInnerHTML` on the public resume page.
+                 * posting to the API — and the logo endpoint serves this value
+                 * as a public file.
                  */
                 beforeChange: [
                   ({ value }) => (typeof value === 'string' ? sanitizeSvg(value) : value),

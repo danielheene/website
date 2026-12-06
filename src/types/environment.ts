@@ -15,6 +15,12 @@ export const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
 
   SERVER_HOST: z.string().trim().min(1),
+
+  /**
+   * Host of the production site. An environment is production when its
+   * `SERVER_HOST` equals this (see `src/lib/isProductionHost.ts`).
+   */
+  PRODUCTION_HOST: z.string().trim().min(1),
   SERVER_URL: z.url(),
 
   /**
@@ -28,8 +34,15 @@ export const envSchema = z.object({
   STATUS_PAGE_HEARTBEAT_URL: z.url(),
 
   /**
-   * Base URL used by generateResumeDocumentRedirectURL to build the
-   * redirect target for /download/resume.pdf and localized resume jobs.
+   * Push monitor the worker's `heartbeatPing` job reports to every minute.
+   * Optional: without it the job only logs.
+   */
+  STATUS_PAGE_WORKER_HEARTBEAT_PUSH_URL: emptyAsUndefined(z.url()),
+
+  /**
+   * Base of the short link printed into each resume PDF, e.g.
+   * `https://resume.heene.io` for `https://resume.heene.io/<resume-slug>`
+   * (`generateResumeDocumentRedirectURL`).
    */
   RESUME_REDIRECT_URL_BASE: z.url(),
 
@@ -56,9 +69,9 @@ export const envSchema = z.object({
   /**
    * Self-hosted Iconify API.
    *
-   * Public because the browser resolves icon SVGs and runs picker searches
-   * against it directly; the cached `/api/icons/collection` route uses the same
-   * origin server-side.
+   * Public because the browser resolves icon SVGs, loads the picker's collections
+   * and runs its searches against it directly; the email icon route
+   * (`/api/icons/png`) uses the same origin server-side.
    */
   NEXT_PUBLIC_ICONIFY_API: z.url().default('https://icons.heene.io'),
 
@@ -67,10 +80,27 @@ export const envSchema = z.object({
   USESEND_DEFAULT_FROM_ADDRESS: z.email(),
   USESEND_DEFAULT_FROM_NAME: z.string().trim().min(1),
 
-  OPENAI_API_KEY: z.string(),
   ANTHROPIC_API_KEY: z.string(),
   MAPBOX_API_KEY: z.string(),
   UNSPLASH_ACCESS_KEY: emptyAsUndefined(z.string()),
+
+  /** Narrates published blog posts (`generateBlogPostAudio`); without it the task skips. */
+  OPENAI_API_KEY: emptyAsUndefined(z.string()),
+
+  /**
+   * Error tracking through the Sentry SDK, sent to the self-hosted Rustrak
+   * instance (`src/lib/sentry/options.ts`). Without a DSN the SDK stays inert.
+   */
+  NEXT_PUBLIC_SENTRY_DSN: emptyAsUndefined(z.url()),
+  NEXT_PUBLIC_SENTRY_ENVIRONMENT: emptyAsUndefined(z.string()),
+  NEXT_PUBLIC_SENTRY_RELEASE: emptyAsUndefined(z.string()),
+  SENTRY_TRACES_SAMPLE_RATE: emptyAsUndefined(z.string()),
+
+  /** Source map upload in the deploy workflow (`sentry-cli` against Rustrak). */
+  SENTRY_URL: emptyAsUndefined(z.url()),
+  SENTRY_AUTH_TOKEN: emptyAsUndefined(z.string()),
+  SENTRY_ORG: emptyAsUndefined(z.string()),
+  SENTRY_PROJECT: emptyAsUndefined(z.string()),
 
   /**
    * Cloudflare Tunnel is used to expose the app to the internet on local development

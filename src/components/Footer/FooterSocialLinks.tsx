@@ -1,25 +1,35 @@
-import { cn } from 'tailwind-variants'
+import { Suspense } from 'react'
+import { cacheTag, cacheLife } from 'next/cache'
 
-import { CMSLink } from '@/components/Link'
-import type { LinkFieldDataLean } from '@/fields/Link/lib/resolveLinkTarget'
+import { fetchGlobalUserSettingsCached } from '@/lib/fetchers'
+import { GlobalSlug } from '@/types/globals'
+
+import { FooterSocialLinksView, iconLink, type SocialLink } from './FooterSocialLinksView'
 
 interface FooterSocialLinksProps {
   className?: string
-  socialLinks: {
-    id: string
-    link: LinkFieldDataLean
-  }[]
 }
 
-export const FooterSocialLinks = ({ socialLinks, className }: FooterSocialLinksProps) => {
-  return (
-    <div className={cn('flex flex-col gap-2.5 lg:items-start', className)}>
-      <p className="font-mono">Drop me a message:</p>
-      <nav className="flex items-center gap-x-2.5">
-        {socialLinks.map(({ link, id }) => (
-          <CMSLink key={id} {...link} variant="outline" size="icon-lg" />
-        ))}
-      </nav>
-    </div>
-  )
+export const FooterSocialLinks = (props: FooterSocialLinksProps) => (
+  <Suspense>
+    <FooterSocialLinksRenderer {...props} />
+  </Suspense>
+)
+
+export const FooterSocialLinksRenderer = async ({ className }: FooterSocialLinksProps) => {
+  'use cache'
+  cacheTag(GlobalSlug.GlobalUserSettings)
+  cacheLife('max')
+
+  const { phoneNumber, email, sameAs = [] } = await fetchGlobalUserSettingsCached()
+
+  const socialLinks: SocialLink[] = [
+    ...(email ? [{ id: 'email', link: iconLink(`mailto:${email}`, 'Email', 'mail') }] : []),
+    ...(phoneNumber?.uri
+      ? [{ id: 'phoneNumber', link: iconLink(phoneNumber.uri, 'Phone Number', 'phone') }]
+      : []),
+    ...sameAs.map(({ id, name, url, icon }) => ({ id, link: iconLink(url, name, icon) })),
+  ]
+
+  return <FooterSocialLinksView links={socialLinks} className={className} />
 }

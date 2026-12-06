@@ -43,7 +43,7 @@ jobs:
         run: bun run lint
 
       - name: Check dependency version groups
-        run: bun run deps:lint
+        run: bun run packages:lint
 
       # Generated files are committed; a stale one means someone changed a
       # collection/field/block without running `bun run generate`.
@@ -94,12 +94,51 @@ jobs:
 
       - name: Upload coverage
         if: always()
-        uses: actions/upload-artifact@v4 # TODO: pin to a commit SHA like the other actions
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage
           path: coverage/
           retention-days: 7
           if-no-files-found: ignore
+
+  # Every story rendered, played and checked with axe, in light and in dark
+  # (vitest.storybook.config.ts). Needs Playwright's headless Chromium.
+  stories:
+    name: Story Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Resolve Playwright version
+        id: playwright
+        run: echo "version=$(bun x playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-headless-shell-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Playwright browser
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: bun x playwright install --with-deps chromium-headless-shell
+
+      - name: Install Playwright system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: bun x playwright install-deps chromium-headless-shell
+
+      # next.config.ts, which the Storybook framework loads, validates the environment
+      - name: Load .env.test into job environment
+        run: grep -v '^#' .env.test | grep -v '^$' >> "$GITHUB_ENV"
+
+      - name: Run story tests
+        run: bun run test:stories
 
   # E2E tests temporarily disabled
   # e2e:
@@ -230,7 +269,7 @@ jobs:
   #
   #     # Prerenders every route (PPR shells included) against the seeded database.
   #     - name: Build
-  #       run: bun x next build --webpack
+  #       run: bun x next build
   #       env:
   #         NODE_ENV: production
   #
