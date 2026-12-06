@@ -74,7 +74,8 @@ export default async function RootLayout({
         <AllProviders>
           <Header />
           <ViewTransition name="page-content" update="page-transition" default="none">
-            {children}
+            {/* one element for the name: React gives it to every top-level child, and a page has several */}
+            <div>{children}</div>
           </ViewTransition>
           <Footer />
         </AllProviders>

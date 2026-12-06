@@ -145,6 +145,7 @@ async function Page({ params }: PageProps<'/[slug]'>) {
                 enableGutter={false}
                 enableProse={false}
                 highlightedCode={highlightedHeroCode}
+                eagerImages
                 className={cn([
                   'textshadow-lg font-mono text-4xl leading-tight text-balance shadow-primary/75',
                   // the h1 matches the page title it replaces
