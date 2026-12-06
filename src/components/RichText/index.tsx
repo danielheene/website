@@ -2,7 +2,7 @@
 
 // import { MediaBlock } from '@/blocks/MediaBlock/Component'
 
-import type { HTMLAttributes, ReactNode } from 'react'
+import { createContext, type HTMLAttributes, type ReactNode, useContext } from 'react'
 import type {
   DefaultNodeTypes,
   DefaultTypedEditorState,
@@ -109,6 +109,7 @@ const buildJsxConverters =
     highlightedCode: HighlightedCodeMap,
     headingIds?: string[],
     renderedBlocks: Record<string, ReactNode> = {},
+    eagerImages = false,
   ): JSXConvertersFunction<NodeTypes> =>
   ({ defaultConverters }) => {
     /**
@@ -244,6 +245,8 @@ const buildJsxConverters =
                 height={value.height}
                 className="h-auto w-full rounded-lg"
                 sizes={UPLOAD_IMAGE_SIZES[size]}
+                loading={eagerImages ? 'eager' : 'lazy'}
+                fetchPriority={eagerImages ? 'high' : undefined}
               />
             </div>
           )
@@ -349,7 +352,14 @@ type Props = {
   headingIds?: string[]
   /** Server-rendered blocks by block id — see `renderServerBlocks`. */
   renderedBlocks?: Record<string, ReactNode>
+  /**
+   * Text in the first screen (a page hero): its images are likely LCP elements, so they load
+   * eagerly. Rich text nested in its blocks (columns) inherits the setting.
+   */
+  eagerImages?: boolean
 } & HTMLAttributes<HTMLDivElement>
+
+const EagerImagesContext = createContext(false)
 
 export function RichText(props: Props) {
   const {
@@ -359,22 +369,28 @@ export function RichText(props: Props) {
     highlightedCode = {},
     headingIds,
     renderedBlocks,
+    eagerImages: eagerImagesFromProps,
     ...rest
   } = props
 
+  const inheritedEagerImages = useContext(EagerImagesContext)
+  const eagerImages = eagerImagesFromProps ?? inheritedEagerImages
+
   return (
-    <ConvertRichText
-      converters={buildJsxConverters(highlightedCode, headingIds, renderedBlocks)}
-      className={cn([
-        // a new block formatting context, so floated (inline) uploads stay inside the text
-        'payload-richtext flow-root',
-        enableGutter && 'container',
-        !enableGutter && 'max-w-none',
-        enableProse && 'prose mx-auto',
-        className,
-      ])}
-      {...rest}
-    />
+    <EagerImagesContext value={eagerImages}>
+      <ConvertRichText
+        converters={buildJsxConverters(highlightedCode, headingIds, renderedBlocks, eagerImages)}
+        className={cn([
+          // a new block formatting context, so floated (inline) uploads stay inside the text
+          'payload-richtext flow-root',
+          enableGutter && 'container',
+          !enableGutter && 'max-w-none',
+          enableProse && 'prose mx-auto',
+          className,
+        ])}
+        {...rest}
+      />
+    </EagerImagesContext>
   )
 }
 
