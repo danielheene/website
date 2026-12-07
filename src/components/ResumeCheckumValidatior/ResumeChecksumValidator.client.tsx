@@ -58,7 +58,7 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
   const [dragActive, setDragActive] = useState(false)
   const [inputLabel, setInputLabel] = useState<string | null>(null)
 
-  const handleDragging = useCallback((event: DragEvent<HTMLLabelElement>) => {
+  const handleDragging = useCallback((event: DragEvent<HTMLDivElement>) => {
     event.preventDefault()
     setHoverActive(true)
 
@@ -73,7 +73,7 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
     return setDragActive(false)
   }, [])
 
-  const handleDraggingEnd = useCallback((event: DragEvent<HTMLLabelElement>) => {
+  const handleDraggingEnd = useCallback((event: DragEvent<HTMLDivElement>) => {
     event.preventDefault()
     setDragActive(false)
     setHoverActive(false)
@@ -112,7 +112,7 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
   )
 
   const handleDrop = useCallback(
-    (event: DragEvent<HTMLLabelElement>) => {
+    (event: DragEvent<HTMLDivElement>) => {
       event.preventDefault()
       event.stopPropagation()
 
@@ -189,7 +189,19 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
 
   return (
     <div className="grid grid-cols-1 gap-32 md:grid-cols-2">
-      <div className="">
+      {/* the drop zone; the label opens the file input for keyboard and click users */}
+      <div
+        onPointerEnter={() => setHoverActive(true)}
+        onPointerOver={() => setHoverActive(true)}
+        onPointerLeave={() => setHoverActive(false)}
+        onPointerOut={() => setHoverActive(false)}
+        onDragStart={handleDragging}
+        onDragEnter={handleDragging}
+        onDragOver={handleDragging}
+        onDragEnd={handleDraggingEnd}
+        onDragLeave={handleDraggingEnd}
+        onDrop={handleDrop}
+      >
         <label
           htmlFor={id}
           className={cn([
@@ -210,16 +222,6 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
             'group relative flex flex-col items-center justify-center gap-3 text-center',
             'aspect-4-3 cursor-pointer rounded-md border-2 border-solid transition-colors',
           ])}
-          onPointerEnter={() => setHoverActive(true)}
-          onPointerOver={() => setHoverActive(true)}
-          onPointerLeave={() => setHoverActive(false)}
-          onPointerOut={() => setHoverActive(false)}
-          onDragStart={handleDragging}
-          onDragEnter={handleDragging}
-          onDragOver={handleDragging}
-          onDragEnd={handleDraggingEnd}
-          onDragLeave={handleDraggingEnd}
-          onDrop={handleDrop}
         >
           <Icon
             name={
