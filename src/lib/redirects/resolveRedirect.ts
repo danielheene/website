@@ -1,5 +1,7 @@
 import type { Payload } from 'payload'
 
+import { isString } from 'lodash-es'
+
 import { normalizeRedirectPath } from '@/collections/Redirects/hooks/normalizeFromPath'
 import { generateContentPath } from '@/lib/generateContentPath'
 import { CollectionSlug } from '@/types/collections'
@@ -28,7 +30,7 @@ const destinationFor = (
   // resolving through the document keeps the target correct after a rename
   const document = target.value
 
-  if (typeof document === 'string' || !document.slug) return null
+  if (isString(document) || !document.slug) return null
 
   return generateContentPath(target.relationTo, document.slug)
 }

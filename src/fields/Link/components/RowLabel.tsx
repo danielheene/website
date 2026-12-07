@@ -4,8 +4,11 @@ import { useEffect, useState } from 'react'
 import type { ValueWithRelation } from 'payload'
 import { useField, useRowLabel } from '@payloadcms/ui'
 
+import { isString } from 'lodash-es'
+
 import { Icon } from '@/components/Icon'
 import type { LinkFieldDataLean } from '@/fields/Link/lib/resolveLinkTarget'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 
 type LinkEntryRowData = {
   link?: LinkFieldDataLean
@@ -51,7 +54,7 @@ export const LinkRowLabel = () => {
     // the hint logic below reads it directly from `data.link.doc.value`.
     const link = data?.link
 
-    if (typeof link?.doc?.value === 'object' && link.doc.value != null) return
+    if (isNonNullObject(link?.doc?.value) && link.doc.value != null) return
 
     let cancelled = false
     fetch(`/api/${relationTo}/${docId}?depth=0&select[title]=true`, {
@@ -61,9 +64,7 @@ export const LinkRowLabel = () => {
       // oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses the REST response body
       .then((doc: unknown) => {
         const title =
-          typeof doc === 'object' && doc !== null && 'title' in doc && typeof doc.title === 'string'
-            ? doc.title
-            : null
+          isNonNullObject(doc) && 'title' in doc && isString(doc.title) ? doc.title : null
 
         if (!cancelled) setFetched({ key: docKey, title })
       })
@@ -92,21 +93,20 @@ export const LinkRowLabel = () => {
     const { relationTo: rel, value } = link.doc
     const collectionLabel = COLLECTION_LABELS[rel ?? ''] ?? rel ?? ''
 
-    const docTitle =
-      typeof value === 'object' && value != null
-        ? ((
-            value as {
-              title?: string
-              slug?: string
-            }
-          ).title ??
-          (
-            value as {
-              slug?: string
-            }
-          ).slug ??
-          null)
-        : (fetchedTitle ?? (typeof value === 'string' ? value : null))
+    const docTitle = isNonNullObject(value)
+      ? ((
+          value as {
+            title?: string
+            slug?: string
+          }
+        ).title ??
+        (
+          value as {
+            slug?: string
+          }
+        ).slug ??
+        null)
+      : (fetchedTitle ?? (isString(value) ? value : null))
 
     if (collectionLabel || docTitle) {
       hint = docTitle ? `[${collectionLabel}: ${docTitle}]` : `[${collectionLabel}]`

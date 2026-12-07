@@ -16,6 +16,7 @@ import {
 import { useThrottledValue } from '@payloadcms/ui/hooks/useThrottledValue'
 import { mergeFieldStyles } from '@payloadcms/ui/shared'
 
+import { isString } from 'lodash-es'
 import isNumber from 'lodash-es/isNumber'
 import prettyMs from 'pretty-ms'
 import { cn } from 'tailwind-variants'
@@ -57,7 +58,7 @@ export const FieldComponent: NumberFieldClientComponent = ({
   })
 
   useEffect(() => {
-    if (typeof throttledLocalValue !== 'string' || !throttledLocalValue) return
+    if (!isString(throttledLocalValue) || !throttledLocalValue) return
 
     try {
       setFieldValue(timestring(throttledLocalValue, 'ms'))

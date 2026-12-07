@@ -1,6 +1,7 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { CollectionSlug, CollectionSlugValue, RegisteredCollectionSlug } from '@/types/collections'
 
 // oxlint-disable-next-line typescript/no-explicit-any -- matching any callable signature
@@ -84,7 +85,7 @@ export const resolveRelations = async <T>(data: T): Promise<ResolvedRelations<T>
        * Already-populated relation: keep the wrapper, resolve deeper relations
        * inside the referenced document.
        */
-      if (typeof node.value === 'object') {
+      if (isNonNullObject(node.value)) {
         return {
           ...node,
           relationTo: node.relationTo,
@@ -130,7 +131,7 @@ export const resolveRelations = async <T>(data: T): Promise<ResolvedRelations<T>
       }
     }
 
-    if (node && typeof node === 'object') {
+    if (isNonNullObject(node)) {
       const entries = await Promise.all(
         Object.entries(node).map(async ([key, value]) => [key, await walk(value, seen)] as const),
       )

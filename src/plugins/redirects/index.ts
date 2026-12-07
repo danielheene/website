@@ -1,5 +1,7 @@
 import type { CollectionConfig, Config, Plugin } from 'payload'
 
+import { isString } from 'lodash-es'
+
 import { Redirects } from '@/collections/Redirects'
 import { normalizeRedirectPath } from '@/collections/Redirects/hooks/normalizeFromPath'
 import { generateContentPath } from '@/lib/generateContentPath'
@@ -37,8 +39,8 @@ const withSlugChangeRedirect = (collection: CollectionConfig): CollectionConfig 
         const nextSlug: unknown = doc?.slug
 
         if (
-          typeof previousSlug !== 'string' ||
-          typeof nextSlug !== 'string' ||
+          !isString(previousSlug) ||
+          !isString(nextSlug) ||
           !previousSlug ||
           previousSlug === nextSlug
         ) {

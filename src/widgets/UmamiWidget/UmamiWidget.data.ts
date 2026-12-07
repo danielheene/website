@@ -3,6 +3,7 @@
 import { hoursToSeconds } from 'date-fns'
 
 import { requireSession } from '@/lib/actions/requireSession'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { get, set } from '@/lib/RedisHandler'
 import { getToken } from '@/lib/umami/getToken'
 
@@ -29,7 +30,7 @@ const fetcher = async <T extends object>(url: URL | string): Promise<T | null> =
 
     const json: unknown = await response.json()
 
-    if (typeof json !== 'object' || json === null || 'error' in json) return null
+    if (!isNonNullObject(json) || 'error' in json) return null
 
     // SAFETY: Umami answered without an error, so the body is the endpoint's documented response
     const data = json as T

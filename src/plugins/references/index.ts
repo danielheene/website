@@ -9,6 +9,8 @@ import type {
 } from 'payload'
 import { APIError } from 'payload'
 
+import { isString } from 'lodash-es'
+
 import { References } from '@/collections/References'
 import { type DocumentTaskDoc, enqueueDocumentTask } from '@/lib/documentTasks/enqueueDocumentTask'
 import { findTargetUsages, syncReferences, type TargetUsage } from '@/lib/references'
@@ -63,7 +65,7 @@ const labelFor = (payload: Payload, slug: string): string => {
   const labels = payload.collections?.[slug as keyof Payload['collections']]?.config?.labels
   const singular = labels?.singular
 
-  return typeof singular === 'string' && singular ? singular : slug
+  return isString(singular) && singular ? singular : slug
 }
 
 /**
@@ -110,7 +112,7 @@ const describeUsages = async (
               ([key]) => key === titleField,
             )?.[1]
 
-            if (typeof value === 'string' && value.trim()) title = value.trim()
+            if (isString(value) && value.trim()) title = value.trim()
           } catch {
             // fall through to the id
           }

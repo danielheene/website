@@ -1,5 +1,6 @@
 import { CollectionConfig, JSONField } from 'payload'
 
+import { isString } from 'lodash-es'
 import { cn } from 'tailwind-variants'
 
 import { GeneratorFlagsField } from '@/fields/GeneratorFlags'
@@ -75,7 +76,7 @@ export const ResumeDocuments: CollectionConfig<CollectionSlug['ResumeDocuments']
       url: ({ data }) =>
         generateContentURL({
           collection: CollectionSlug.ResumeDocuments,
-          slug: typeof data?.slug === 'string' ? data.slug : undefined,
+          slug: isString(data?.slug) ? data.slug : undefined,
         }),
     },
     defaultColumns: ['title', 'slug', 'createdAt'],

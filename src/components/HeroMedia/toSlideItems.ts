@@ -1,3 +1,4 @@
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { CollectionSlug } from '@/types/collections'
 import type { MediaImage, MediaVideo } from '@/types/payload'
 
@@ -98,10 +99,10 @@ export const toSlideItems = (slides: unknown, fallbackAlt: string): HeroMediaIte
       // Videos have no alt of their own; the generated thumbnail doubles as a
       // poster so the slide is not blank before the first frame decodes.
       const posterImage = (thumbnails ?? []).find(
-        (thumbnail) => typeof thumbnail?.value === 'object' && thumbnail.value?.url,
+        (thumbnail) => isNonNullObject(thumbnail?.value) && thumbnail.value?.url,
       )?.value
 
-      const posterObj = typeof posterImage === 'object' ? posterImage : undefined
+      const posterObj = isNonNullObject(posterImage) ? posterImage : undefined
 
       return [
         {

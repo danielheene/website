@@ -1,5 +1,7 @@
 import { deepMerge, type TextField } from 'payload'
 
+import { isString } from 'lodash-es'
+
 type TitleFieldOverrides = Partial<Omit<TextField, 'name' | 'type' | 'required' | 'validate'>>
 
 type TitleFieldProps = {
@@ -21,9 +23,7 @@ export const TitleField = ({
       required: true,
       label: 'Title', // force label, as label is also used in list views
       validate: (value: string | null | undefined) =>
-        typeof value === 'string' && value.trim().length >= minLength
-          ? true
-          : 'Document needs a Title',
+        isString(value) && value.trim().length >= minLength ? true : 'Document needs a Title',
       admin: {
         placeholder: 'Title',
         components: listViewThumbnailPath

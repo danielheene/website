@@ -3,6 +3,7 @@
 import { usePayloadAPI } from '@payloadcms/ui'
 
 import { buildMediaScopeWhere, MediaScope } from '@/fields/GeneratorFlags/baseFilter'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { CollectionSlug } from '@/types/collections'
 import type { MediaImage, MediaVideo } from '@/types/payload'
 
@@ -17,10 +18,10 @@ const resolveImageThumbnail = (doc: MediaImage): string | undefined =>
 
 const resolveVideoPoster = (doc: MediaVideo): string | undefined => {
   const populated = (doc.thumbnails ?? []).find(
-    (thumbnail) => typeof thumbnail?.value === 'object' && thumbnail.value !== null,
+    (thumbnail) => isNonNullObject(thumbnail?.value) && thumbnail.value !== null,
   )?.value
 
-  if (!populated || typeof populated !== 'object') return undefined
+  if (!isNonNullObject(populated)) return undefined
 
   return populated.sizes?.thumbnail?.url || populated.url || undefined
 }

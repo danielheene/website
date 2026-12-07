@@ -1,5 +1,7 @@
 import slugify from '@sindresorhus/slugify'
+import { isString } from 'lodash-es'
 
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { BlockSlug } from '@/types/blocks'
 
 export interface ExtractedHeading {
@@ -35,7 +37,7 @@ export const createHeadingIdGenerator = (): HeadingIdGenerator => {
 /** Concatenates the text of a Lexical node tree, ignoring non-text nodes. */
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses Lexical JSON and block data of any shape
 export const lexicalNodeText = (node: unknown): string => {
-  if (!node || typeof node !== 'object') return ''
+  if (!isNonNullObject(node)) return ''
 
   const { type, text, children } = node as {
     type?: string
@@ -43,7 +45,7 @@ export const lexicalNodeText = (node: unknown): string => {
     children?: unknown[]
   }
 
-  if (type === 'text' && typeof text === 'string') return text
+  if (type === 'text' && isString(text)) return text
 
   if (!Array.isArray(children)) return ''
 

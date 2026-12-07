@@ -1,9 +1,10 @@
 import { Block, Field } from 'payload'
 
-import { camelCase, kebabCase, startCase, upperFirst } from 'lodash-es'
+import { camelCase, kebabCase, startCase, upperFirst, isString } from 'lodash-es'
 
 import { ResumeLayoutBlockProps } from '@/components/AdminPanel'
 import { RichTextField } from '@/fields/RichText'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { BlockGroup, BlockSlugValue } from '@/types/blocks'
 
 export const ResumeBlockField = <
@@ -108,8 +109,7 @@ export const ResumeBlockField = <
                * resolve too, without a migration.
                */
               afterRead: [
-                ({ value }) =>
-                  typeof value === 'string' && value.trim() !== '' ? value : labels?.singular,
+                ({ value }) => (isString(value) && value.trim() !== '' ? value : labels?.singular),
               ],
             },
           },
@@ -157,17 +157,17 @@ const createLabelObject = (
     }
   | undefined => {
   const isComplexLabel =
-    typeof label === 'object' &&
+    isNonNullObject(label) &&
     'singular' in label &&
-    typeof label.singular === 'string' &&
+    isString(label.singular) &&
     label.singular !== '' &&
     'plural' in label &&
-    typeof label.plural === 'string' &&
+    isString(label.plural) &&
     label.plural !== ''
 
-  const isSimpleLabel = !isComplexLabel && typeof label === 'string' && label !== ''
+  const isSimpleLabel = !isComplexLabel && isString(label) && label !== ''
   const isMissingLabel = !isComplexLabel && !isSimpleLabel && typeof label === 'undefined'
-  const hasFallBack = typeof fallBack === 'string' && fallBack !== ''
+  const hasFallBack = isString(fallBack) && fallBack !== ''
 
   return isComplexLabel
     ? {

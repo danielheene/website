@@ -1,5 +1,7 @@
 import type { Payload } from 'payload'
 
+import { isString } from 'lodash-es'
+
 import { SHADER_PRESET_META } from '@/components/HeroMedia/shaderPresetMeta'
 import { generateSlug } from '@/lib/generateSlug'
 import { clearReferences } from '@/lib/references'
@@ -572,7 +574,7 @@ export const cleanPosts = async (
     for (const slide of post.hero?.slides ?? []) {
       if (slide.media?.relationTo === 'images') {
         const { value } = slide.media
-        mediaIds.add(typeof value === 'string' ? value : String(value.id))
+        mediaIds.add(isString(value) ? value : String(value.id))
       }
     }
   }

@@ -1,6 +1,6 @@
 import { type DefaultServerCellComponentProps, type TextFieldClient } from 'payload'
 
-import { get, upperFirst } from 'lodash-es'
+import { get, upperFirst, isString } from 'lodash-es'
 
 import { resolveRelations } from '@/lib/resolveRelation'
 
@@ -21,9 +21,9 @@ export const CellWithThumbnail = async (props: CellWithThumbnailProps) => {
 
   let titleValue: string | undefined
 
-  if (cellData && typeof cellData === 'string' && cellData.length > 0) {
+  if (cellData && isString(cellData) && cellData.length > 0) {
     titleValue = cellData
-  } else if ('name' in field && typeof field.name === 'string' && field.name.length > 0) {
+  } else if ('name' in field && isString(field.name) && field.name.length > 0) {
     titleValue = `<No ${upperFirst(field.name)}>`
   } else {
     titleValue = `<No Value>`
@@ -31,7 +31,7 @@ export const CellWithThumbnail = async (props: CellWithThumbnailProps) => {
 
   return (
     <CellWithThumbnailClient
-      thumbnailURL={typeof thumbnailURL === 'string' ? thumbnailURL : ''}
+      thumbnailURL={isString(thumbnailURL) ? thumbnailURL : ''}
       titleValue={titleValue}
       // SAFETY: a JSON round trip of the row leaves a plain object
       doc={JSON.parse(JSON.stringify(rowData)) as CellRowDoc}

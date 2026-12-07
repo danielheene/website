@@ -4,7 +4,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ArrayFieldClientProps, FormState } from 'payload'
 import { useField, useForm, useFormFields } from '@payloadcms/ui'
 
+import { isString } from 'lodash-es'
+
 import type { ShaderPresetKey } from '@/components/HeroMedia/shaderPresets'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { CollectionSlug } from '@/types/collections'
 import type { MediaImage, MediaVideo } from '@/types/payload'
 
@@ -135,14 +138,14 @@ export const useHeroSlideFieldEditor = (props: ArrayFieldClientProps) => {
   const hydratedIds = useRef(new Set<string>())
   useEffect(() => {
     for (const value of mediaByRow) {
-      if (!value || typeof value !== 'object') continue
+      if (!isNonNullObject(value)) continue
 
       const { relationTo, value: mediaValue } = value as {
         relationTo?: string
         value?: unknown
       }
 
-      if (typeof mediaValue !== 'string') continue
+      if (!isString(mediaValue)) continue
       const id = mediaValue
 
       if (hydratedIds.current.has(id) || thumbnailCache[id]) continue

@@ -1,5 +1,7 @@
 import { APIError, type CollectionBeforeChangeHook } from 'payload'
 
+import { isString } from 'lodash-es'
+
 import { CollectionSlug } from '@/types/collections'
 import type { Redirect } from '@/types/payload'
 
@@ -19,12 +21,12 @@ export const preventRedirectLoops: CollectionBeforeChangeHook<Redirect> = async 
 }) => {
   const { payload } = req
 
-  const from = typeof data.from === 'string' ? data.from : originalDoc?.from
+  const from = isString(data.from) ? data.from : originalDoc?.from
   const type = data.type ?? originalDoc?.type
   const toPath = data.toPath ?? originalDoc?.toPath
 
   // document targets resolve at request time and cannot be validated here
-  if (!from || type !== 'custom' || typeof toPath !== 'string' || !toPath) return data
+  if (!from || type !== 'custom' || !isString(toPath) || !toPath) return data
 
   if (/^https?:\/\//i.test(toPath)) return data
 
@@ -62,7 +64,7 @@ export const preventRedirectLoops: CollectionBeforeChangeHook<Redirect> = async 
 
     const next = docs[0]
 
-    if (!next || next.type !== 'custom' || typeof next.toPath !== 'string') return data
+    if (!next || next.type !== 'custom' || !isString(next.toPath)) return data
 
     if (next.toPath === from) {
       throw new APIError(

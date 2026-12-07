@@ -1,6 +1,6 @@
 import { UIFieldServerComponent, UIFieldServerProps } from 'payload'
 
-import { get } from 'lodash-es'
+import { get, isString } from 'lodash-es'
 
 import { FieldComponentClient } from './FieldComponent.client'
 
@@ -15,7 +15,7 @@ export const FieldComponent: UIFieldServerComponent = async ({
   fieldToUse,
 }: FieldComponentProps) => {
   const value: unknown = fieldToUse ? get(data, fieldToUse) : undefined
-  const adjustedValue = typeof value === 'string' ? value : ''
+  const adjustedValue = isString(value) ? value : ''
 
   return (
     <FieldComponentClient

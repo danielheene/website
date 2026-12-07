@@ -1,3 +1,4 @@
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { codeBlockKey, type HighlightedCodeMap } from '@/lib/shiki/codeBlockKey'
 import { BlockSlug } from '@/types/blocks'
 
@@ -25,7 +26,7 @@ const collectCodeNodes = (
     }
   >,
 ): void => {
-  if (!node || typeof node !== 'object') return
+  if (!isNonNullObject(node)) return
 
   const { type, fields, children } = node as LexicalNode
 

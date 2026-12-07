@@ -16,6 +16,7 @@ import {
   ListJSXConverter,
 } from '@payloadcms/richtext-lexical/react'
 
+import { isFunction } from 'lodash-es'
 import { cn } from 'tailwind-variants'
 
 // import { CodeBlock, CodeBlockProps } from '@/blocks/Code/Component'
@@ -38,6 +39,7 @@ import {
 } from '@/fields/RichText/uploadDisplay'
 import { createHeadingIdGenerator, lexicalNodeText } from '@/lib/extractHeadings'
 import { generateContentURL } from '@/lib/generateContentURL'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { codeBlockKey, type HighlightedCodeMap } from '@/lib/shiki/codeBlockKey'
 import { type BlockData, BlockSlug } from '@/types/blocks'
 import { CollectionSlug } from '@/types/collections'
@@ -49,7 +51,7 @@ type NodeTypes = DefaultNodeTypes | SerializedBlockNode<BlockData>
 const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
   const { value, relationTo } = linkNode.fields.doc!
 
-  if (typeof value !== 'object') {
+  if (!isNonNullObject(value)) {
     throw new Error('Expected value to be an object')
   }
 
@@ -168,7 +170,7 @@ const buildJsxConverters =
           )
         }
 
-        return typeof ListJSXConverter.listitem === 'function'
+        return isFunction(ListJSXConverter.listitem)
           ? ListJSXConverter.listitem(args)
           : ListJSXConverter.listitem
       },
@@ -230,7 +232,7 @@ const buildJsxConverters =
 
           // populated only when the rich text was loaded deep enough
           const captions = video?.captions
-          const captionsURL = captions && typeof captions === 'object' ? captions.url : undefined
+          const captionsURL = isNonNullObject(captions) ? captions.url : undefined
 
           return (
             <div className={layoutClass}>

@@ -3,6 +3,7 @@
 import { HTMLAttributes, JSX, Ref, useState } from 'react'
 
 import * as SwitchPrimitives from '@radix-ui/react-switch'
+import { isFunction } from 'lodash-es'
 import { ClassValue, cn } from 'tailwind-variants'
 
 /**
@@ -40,8 +41,9 @@ export const Switch = ({
 
   const checked = typeof checkedFromProps !== 'undefined' ? checkedFromProps : localChecked
 
-  const setChecked =
-    typeof onCheckedChangeFromProps === 'function' ? onCheckedChangeFromProps : setLocalChecked
+  const setChecked = isFunction(onCheckedChangeFromProps)
+    ? onCheckedChangeFromProps
+    : setLocalChecked
 
   const state = checked ? 'checked' : 'unchecked'
 

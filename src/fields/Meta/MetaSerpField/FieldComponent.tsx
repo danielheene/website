@@ -1,6 +1,6 @@
 import type { UIFieldServerProps } from 'payload'
 
-import { get } from 'lodash-es'
+import { get, isString } from 'lodash-es'
 
 import { fetchSiteSettings } from '@/lib/fetchers'
 import { generateContentURL } from '@/lib/generateContentURL'
@@ -26,7 +26,7 @@ export const FieldComponent = async ({
 
   const pageUrl = generateContentURL({
     collection: collectionSlug,
-    slug: typeof slug === 'string' ? slug : undefined,
+    slug: isString(slug) ? slug : undefined,
   })
 
   const faviconUrl = generateContentURL({

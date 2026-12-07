@@ -9,6 +9,7 @@ import { Headline } from '@/components/Headline'
 import { ImageMedia } from '@/components/ImageMedia'
 import { Reveal } from '@/components/Reveal'
 import { resolveLinkProps } from '@/fields/Link/lib/resolveLinkProps'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import type { FeatureCardsBlock } from '@/types/payload'
 
 type FeatureCard = NonNullable<FeatureCardsBlock['cards']>[number]
@@ -61,7 +62,7 @@ const FeatureCardItem = ({ size, color, title, text, image, link }: FeatureCard)
   // Wide cards place the image beside the text; a third is too narrow, so it
   // stacks below like every card does on small screens.
   const sideImage = resolvedSize !== 'third'
-  const media = image && typeof image === 'object' ? image : null
+  const media = isNonNullObject(image) ? image : null
   const linkProps = resolveLinkProps(link)
 
   return (

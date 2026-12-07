@@ -1,5 +1,7 @@
 import type { Payload } from 'payload'
 
+import { isString } from 'lodash-es'
+
 import { FEATURE_CARD_COLORS } from '@/blocks/FeatureCardsBlock'
 import { SHADER_PRESET_META } from '@/components/HeroMedia/shaderPresetMeta'
 import { clearReferences } from '@/lib/references'
@@ -500,7 +502,7 @@ export const cleanPages = async (
     for (const slide of page.hero?.slides ?? []) {
       if (slide.media?.relationTo === 'images') {
         const { value } = slide.media
-        mediaIds.add(typeof value === 'string' ? value : String(value.id))
+        mediaIds.add(isString(value) ? value : String(value.id))
       }
     }
   }

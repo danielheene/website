@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, type CSSProperties } from 'react'
 
+import { isNumber } from 'lodash-es'
+
 export type PixelBlastVariant = 'square' | 'circle' | 'triangle' | 'diamond' | 'cross' | 'ring'
 
 export type PixelBlastHoverEffect = 'reveal' | 'grow' | 'none'
@@ -772,7 +774,7 @@ export const PixelBlast = ({
     const clickAt = new Float32Array(MAX_CLICKS)
     const clickAge = new Float32Array(MAX_CLICKS)
     const seedOffset = settingsRef.current.variation
-    const timeOffset = typeof seedOffset === 'number' ? seedOffset * 37 : randomFloat() * 1000
+    const timeOffset = isNumber(seedOffset) ? seedOffset * 37 : randomFloat() * 1000
 
     const state = {
       clickIndex: 0,

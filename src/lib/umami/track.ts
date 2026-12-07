@@ -1,3 +1,7 @@
+import { isFunction, isString } from 'lodash-es'
+
+import { isNonNullObject } from '@/lib/isNonNullObject'
+
 import { sendUmamiPayload } from './sendUmamiPayload'
 import type {
   TrackFunction,
@@ -104,12 +108,12 @@ export const track: TrackFunction = (
   let name: string | undefined
   let eventData: UmamiEventData | undefined
 
-  if (typeof eventNameOrData === 'string') {
+  if (isString(eventNameOrData)) {
     name = eventNameOrData
     eventData = data
-  } else if (typeof eventNameOrData === 'function') {
+  } else if (isFunction(eventNameOrData)) {
     eventData = eventNameOrData({})
-  } else if (typeof eventNameOrData === 'object' && eventNameOrData !== null) {
+  } else if (isNonNullObject(eventNameOrData)) {
     eventData = eventNameOrData
   }
 

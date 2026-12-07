@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, type CSSProperties, type HTMLAttributes } from 'react'
 
+import { isBoolean, isNumber } from 'lodash-es'
+
 type Vec2 = [number, number]
 
 export type FaultyTerminalGlyphs = 'blocks' | 'dots' | 'characters'
@@ -637,7 +639,7 @@ export function FaultyTerminal({
     flickerAmount,
     noiseAmp,
     chromaticAberration,
-    dither: typeof dither === 'boolean' ? (dither ? 1 : 0) : dither,
+    dither: isBoolean(dither) ? (dither ? 1 : 0) : dither,
     curvature,
     tint,
     mouseReact,
@@ -717,7 +719,7 @@ export function FaultyTerminal({
     const mouse = { x: 0.5, y: 0.5 }
     const clicks = new Float32Array(MAX_CLICKS * 4)
     const seedOffset = settingsRef.current.variation
-    const initialOffset = typeof seedOffset === 'number' ? seedOffset * 10 : Math.random() * 100
+    const initialOffset = isNumber(seedOffset) ? seedOffset * 10 : Math.random() * 100
 
     const state = {
       clickIndex: 0,

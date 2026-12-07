@@ -12,6 +12,7 @@ import type {
 import type { LinkFieldDataLean } from '@/fields/Link/lib/resolveLinkTarget'
 import { CUSTOM_URL_SLUG, resolveLinkTarget } from '@/fields/Link/lib/resolveLinkTarget'
 import { generateContentURL } from '@/lib/generateContentURL'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { BlockSlug } from '@/types/blocks'
 import { CollectionSlug } from '@/types/collections'
 import type { CodeBlock, LinkGroupBlock, TwoColumnContentBlock } from '@/types/payload'
@@ -96,7 +97,7 @@ const linkHref = (fields: LinkFieldDataLean | undefined): string | null => {
   if (target.relationTo === CUSTOM_URL_SLUG) return safeHref(target.value)
 
   // only a populated reference carries a slug; a bare id cannot become a URL
-  return typeof target.value === 'object' && target.value.slug
+  return isNonNullObject(target.value) && target.value.slug
     ? generateContentURL({
         collection: target.relationTo,
         slug: target.value.slug,
@@ -135,7 +136,7 @@ const autolinkConverter: HTMLConverter<NodeOf<'autolink'>> = ({ node, nodesToHTM
 const uploadConverter: HTMLConverter<NodeOf<'upload'>> = ({ node }) => {
   const value = node.value as UploadValue | string | undefined
 
-  if (!value || typeof value !== 'object') return ''
+  if (!isNonNullObject(value)) return ''
 
   const src = safeMediaUrl(value.url)
 

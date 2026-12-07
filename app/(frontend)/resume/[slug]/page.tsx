@@ -16,6 +16,7 @@ import { ResumeNewerVersionsChecker } from '@/components/ResumeNewerVersionsChec
 import { fetchGlobalUserSettingsCached, fetchSiteSettingsCached } from '@/lib/fetchers'
 import { fetchDocumentBySlug } from '@/lib/fetchers/fetchDocumentBySlug'
 import { generateContentURL } from '@/lib/generateContentURL'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { JsonLd, resumeDocumentGraph } from '@/lib/jsonLd'
 import { ogImageMetadata } from '@/lib/og/ogImageMetadata'
 import { placeholderParams } from '@/lib/placeholderParams'
@@ -129,7 +130,7 @@ async function ResumeDocument({ params }: PageProps<'/resume/[slug]'>) {
 
   // oxlint-disable-next-line anti-slop/no-runtime-typeof
   const documentEn = typeof resume.document_en?.value === 'object' ? resume.document_en.value : null
-  const documentDe = typeof resume.document_de?.value === 'object' ? resume.document_de.value : null
+  const documentDe = isNonNullObject(resume.document_de?.value) ? resume.document_de.value : null
 
   const checksumEntries: ChecksumEntry[] = [
     resume.checksum_en && {

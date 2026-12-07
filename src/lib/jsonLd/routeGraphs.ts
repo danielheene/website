@@ -2,6 +2,7 @@ import type { ImageObjectLeaf, PersonLeaf, Thing } from 'schema-dts'
 
 import { RESUME_PAGE_SLUG } from '@/collections/Pages/constants'
 import { generateContentURL } from '@/lib/generateContentURL'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { isMediaFile } from '@/lib/typeGuards'
 import { CollectionSlug } from '@/types/collections'
 
@@ -22,7 +23,7 @@ import { heroImageObjects, isImageLike, lexicalToText, toImageObject } from './i
  */
 const related = <T>(entry: { value?: unknown } | null | undefined): T | undefined =>
   // SAFETY: an object here is a populated document; see above for why T is safe.
-  entry?.value && typeof entry.value === 'object' ? (entry.value as T) : undefined
+  entry?.value && isNonNullObject(entry.value) ? (entry.value as T) : undefined
 
 const titles = (entries: { value?: unknown }[] | null | undefined): string[] =>
   (entries ?? []).flatMap((entry) => {

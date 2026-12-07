@@ -1,6 +1,7 @@
 import { UrlObject } from 'url'
 
 import { generateContentURL } from '@/lib/generateContentURL'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 
 import { resolveLinkTarget, CUSTOM_URL_SLUG } from './resolveLinkTarget'
 
@@ -20,7 +21,7 @@ export const resolveLinkProps = (linkData: LinkDataParam): ResolvedLinkProps | u
   const href =
     target.relationTo === CUSTOM_URL_SLUG
       ? target.value
-      : typeof target.value === 'object' && target.value.slug
+      : isNonNullObject(target.value) && target.value.slug
         ? generateContentURL({
             collection: target.relationTo,
             slug: target.value.slug,

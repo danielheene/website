@@ -1,3 +1,5 @@
+import { isNonNullObject } from '@/lib/isNonNullObject'
+
 /** Recursively omit the given keys `K` from every object in `T`. */
 type WithoutKeys<T, K extends string> = T extends readonly (infer U)[]
   ? WithoutKeys<U, K>[]
@@ -22,7 +24,7 @@ export function removeObjectKeys<T, const K extends string = never>(
       return value.map(clone)
     }
 
-    if (typeof value === 'object' && value !== null) {
+    if (isNonNullObject(value)) {
       // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- clones any value
       const result: Record<string, unknown> = {}
 

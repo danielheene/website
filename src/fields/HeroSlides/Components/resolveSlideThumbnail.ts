@@ -1,4 +1,7 @@
+import { isString } from 'lodash-es'
+
 import { SHADER_PRESET_MAP, type ShaderPresetKey } from '@/components/HeroMedia/shaderPresets'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 
 type PopulatedMediaValue = {
   url?: string | null
@@ -97,24 +100,23 @@ export const resolveSlideThumbnail = (
 
   const rawValue = data?.media?.value
 
-  const populated: PopulatedMediaValue | undefined =
-    typeof rawValue === 'object'
-      ? rawValue
-      : typeof rawValue === 'string'
-        ? thumbnailCache?.[rawValue]
-        : undefined
+  const populated: PopulatedMediaValue | undefined = isNonNullObject(rawValue)
+    ? rawValue
+    : isString(rawValue)
+      ? thumbnailCache?.[rawValue]
+      : undefined
 
   const rawUrl = slideType !== 'shader' ? populated?.url : undefined
 
   if (slideType === 'video') {
-    const posterThumbnail = populated?.thumbnails?.find(
-      (thumbnail) => typeof thumbnail?.value === 'object',
+    const posterThumbnail = populated?.thumbnails?.find((thumbnail) =>
+      isNonNullObject(thumbnail?.value),
     )?.value
 
-    const posterUrl = typeof posterThumbnail === 'object' ? posterThumbnail?.url : undefined
+    const posterUrl = isNonNullObject(posterThumbnail) ? posterThumbnail?.url : undefined
 
     const posterBlur =
-      (typeof posterThumbnail === 'object' ? posterThumbnail?.blurDataURL : undefined) ?? undefined
+      (isNonNullObject(posterThumbnail) ? posterThumbnail?.blurDataURL : undefined) ?? undefined
 
     if (rawUrl)
       return {

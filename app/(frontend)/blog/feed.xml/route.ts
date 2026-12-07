@@ -9,6 +9,7 @@ import { buildRssFeed, type RssItem } from '@/lib/blog/rss'
 import { createETag, isNotModified, type Validators, validatorHeaders } from '@/lib/conditionalGet'
 import { fetchGlobalUserSettingsCached, fetchSiteSettingsCached } from '@/lib/fetchers'
 import { generateContentURL } from '@/lib/generateContentURL'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { latestTimestamp } from '@/lib/latestTimestamp'
 import { CollectionSlug } from '@/types/collections'
 import type { BlogPostData, Topic } from '@/types/payload'
@@ -57,7 +58,7 @@ const buildBlogFeed = async (): Promise<Validators & { xml: string }> => {
     description: post.meta?.description ?? undefined,
     contentHtml: postContentToHtml(post.content as Parameters<typeof postContentToHtml>[0]),
     categories: (post.topics ?? [])
-      .map(({ value }) => (typeof value === 'object' ? (value as Topic).title : null))
+      .map(({ value }) => (isNonNullObject(value) ? (value as Topic).title : null))
       .filter((title): title is string => !!title),
     creator: author ?? undefined,
   }))

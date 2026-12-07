@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/AdminPane
 import { Icon, type IconName } from '@/components/Icon'
 import { Skeleton } from '@/components/Skeleton'
 import { formatSecondsToDuration } from '@/lib/formatSecondsToDuration'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 
 import type { UmamiStats } from './UmamiWidget.data'
 
@@ -75,7 +76,7 @@ interface StatsSectionProps {
 
 export const StatsSection = ({ data, dataIsLoading, className }: StatsSectionProps) => {
   const stats = useMemo(() => {
-    const dataIsReady = !dataIsLoading && data && typeof data === 'object'
+    const dataIsReady = !dataIsLoading && isNonNullObject(data)
 
     // SAFETY: Object.keys of the CONFIG literal lists exactly its keys
     return (Object.keys(CONFIG) as (keyof typeof CONFIG)[])

@@ -1,6 +1,6 @@
 import type { FieldHook } from 'payload'
 
-import { get } from 'lodash-es'
+import { get, isString } from 'lodash-es'
 
 import { generateSlug } from '@/lib/generateSlug'
 
@@ -16,12 +16,12 @@ export const generateSlugHook =
     const isPublished =
       (operation === 'create' || operation === 'update') && data?._status === 'published'
 
-    const hasSlugValue = typeof value === 'string' && value?.trim() !== ''
+    const hasSlugValue = isString(value) && value?.trim() !== ''
 
     if (isPublished && !hasSlugValue) {
       const fieldData: unknown = get(data, fieldToUse)
 
-      if (typeof fieldData === 'string' && fieldData.length > 0) {
+      if (isString(fieldData) && fieldData.length > 0) {
         return generateSlug(fieldData)
       }
     }

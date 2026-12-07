@@ -1,6 +1,8 @@
 import type { EmailAdapter, SendEmailOptions } from 'payload'
 import { APIError } from 'payload'
 
+import { isString } from 'lodash-es'
+
 export type useSendAdapterArgs = {
   apiKey: string
   defaultFromAddress: string
@@ -108,7 +110,7 @@ function mapPayloadToUseSendEmail(
 
   const emailOptions: Partial<useSendEmailOptions> = {
     from: mapFromAddress(message.from, defaultFromName, defaultFromAddress),
-    subject: typeof subject === 'string' ? subject : undefined,
+    subject: isString(subject) ? subject : undefined,
     to: mapAddresses(message.to),
   }
 
@@ -156,7 +158,7 @@ function mapFromAddress(
     return `${defaultFromName} <${defaultFromAddress}>`
   }
 
-  if (typeof address === 'string') {
+  if (isString(address)) {
     return address
   }
 
@@ -168,12 +170,12 @@ function mapAddresses(addresses: SendEmailOptions['to']): useSendEmailOptions['t
     return ''
   }
 
-  if (typeof addresses === 'string') {
+  if (isString(addresses)) {
     return addresses
   }
 
   if (Array.isArray(addresses)) {
-    return addresses.map((address) => (typeof address === 'string' ? address : address.address))
+    return addresses.map((address) => (isString(address) ? address : address.address))
   }
 
   return [addresses.address]
@@ -196,7 +198,7 @@ function mapAttachments(
       throw new APIError('Attachment is missing filename or content', 400)
     }
 
-    if (typeof attachment.content === 'string') {
+    if (isString(attachment.content)) {
       return {
         content: Buffer.from(attachment.content).toString('base64'),
         filename: attachment.filename,

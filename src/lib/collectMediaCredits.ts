@@ -2,8 +2,11 @@ import { cacheLife, cacheTag } from 'next/cache'
 import config from '@payload-config'
 import { getPayload, type Payload } from 'payload'
 
+import { isString } from 'lodash-es'
+
 import { resolveAttribution, type ResolvedAttribution } from '@/lib/attribution'
 import { generateContentPath } from '@/lib/generateContentPath'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import {
   COLLECTION_PREFIX_MAP,
   CollectionSlug,
@@ -101,9 +104,8 @@ const resolveSourceLabel = async (
 
     return {
       collectionLabel,
-      title: typeof title === 'string' && title.trim() !== '' ? title : null,
-      href:
-        hasPath && typeof slug === 'string' ? generateContentPath(sourceCollection, slug) : null,
+      title: isString(title) && title.trim() !== '' ? title : null,
+      href: hasPath && isString(slug) ? generateContentPath(sourceCollection, slug) : null,
     }
   } catch {
     // The source document may have been deleted before its reference rows were
@@ -143,9 +145,9 @@ const resolveThumbnailUrl = (
   }
 
   if (collection === CollectionSlug.MediaVideos || collection === CollectionSlug.MediaFiles) {
-    const cover = doc.thumbnails?.find((thumbnail) => typeof thumbnail.value === 'object')?.value
+    const cover = doc.thumbnails?.find((thumbnail) => isNonNullObject(thumbnail.value))?.value
 
-    if (cover && typeof cover === 'object') {
+    if (isNonNullObject(cover)) {
       return cover.sizes?.thumbnail?.url || cover.url || null
     }
 

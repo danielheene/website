@@ -1,3 +1,4 @@
+import { isString } from 'lodash-es'
 /**
  * Shared Lexical rich-text node builders and deterministic-random helpers
  * for seed/fixture content generation.
@@ -45,7 +46,7 @@ export const paragraph = (
   indent: 0,
   textFormat: 0,
   textStyle: '',
-  children: typeof children === 'string' ? [text(children)] : children,
+  children: isString(children) ? [text(children)] : children,
 })
 
 export const heading = (value: string, tag: 'h2' | 'h3' | 'h4' = 'h2') => ({
@@ -114,7 +115,7 @@ export const list = (
     indent: 0,
     value: index + 1,
     checked: listType === 'check' ? index % 2 === 0 : undefined,
-    children: typeof item === 'string' ? [text(item)] : item,
+    children: isString(item) ? [text(item)] : item,
   })),
 })
 

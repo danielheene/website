@@ -1,5 +1,7 @@
 import type { AccessArgs, CollectionConfig } from 'payload'
 
+import { isString } from 'lodash-es'
+
 import {
   hideVersionsTabForSingleVersion,
   SINGLE_VERSION_DRAFTS,
@@ -133,7 +135,7 @@ export const BlogTopics: CollectionConfig<CollectionSlug['BlogTopics']> = {
         validate: (value: string | null | undefined) => {
           // this segment belongs to /blog/post/<slug>; a topic using it
           // would be unreachable
-          if (typeof value === 'string' && RESERVED_TOPIC_SLUGS.includes(value)) {
+          if (isString(value) && RESERVED_TOPIC_SLUGS.includes(value)) {
             return `"${value}" is reserved by the blog routes — choose another slug.`
           }
 

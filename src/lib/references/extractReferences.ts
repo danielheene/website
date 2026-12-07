@@ -1,5 +1,8 @@
 import type { Block, Field } from 'payload'
 
+import { isString } from 'lodash-es'
+
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { CollectionSlug, type CollectionSlugValue } from '@/types/collections'
 
 /** Collections whose documents are trackable assets. */
@@ -47,7 +50,7 @@ const isId = (value: unknown): value is string | number =>
 const toId = (value: unknown): string | null => {
   if (isId(value)) return String(value)
 
-  if (value && typeof value === 'object' && 'id' in value) {
+  if (isNonNullObject(value) && 'id' in value) {
     return isId(value.id) ? String(value.id) : null
   }
 
@@ -76,7 +79,7 @@ const collectMonomorphicTargets = (
   seen: Set<string> = new Set(),
 ): Map<string, string> => {
   const walkBlock = (block: Block | string): void => {
-    const resolved = typeof block === 'string' ? blocks.get(block) : block
+    const resolved = isString(block) ? blocks.get(block) : block
 
     if (!resolved?.fields) return
 
@@ -93,9 +96,9 @@ const collectMonomorphicTargets = (
     if (
       (field.type === 'relationship' || field.type === 'upload') &&
       'relationTo' in field &&
-      typeof field.relationTo === 'string' &&
+      isString(field.relationTo) &&
       'name' in field &&
-      typeof field.name === 'string'
+      isString(field.name)
     ) {
       target.set(field.name, field.relationTo)
     }
@@ -123,7 +126,7 @@ const collectMonomorphicTargets = (
 
     if ('tabs' in field && Array.isArray(field.tabs)) {
       for (const tab of field.tabs) {
-        if (tab && typeof tab === 'object' && 'fields' in tab) {
+        if (isNonNullObject(tab) && 'fields' in tab) {
           collectMonomorphicTargets(tab.fields as Field[], blocks, target, seen)
         }
       }
@@ -183,7 +186,7 @@ export const extractReferences = (
       return
     }
 
-    if (!node || typeof node !== 'object') return
+    if (!isNonNullObject(node)) return
 
     if (Array.isArray(node)) {
       node.forEach((item, index) => {
@@ -197,14 +200,14 @@ export const extractReferences = (
     const record = node as Record<string, unknown>
 
     // polymorphic shape: { relationTo: 'images', value: <id | doc> }
-    if (typeof record.relationTo === 'string') {
+    if (isString(record.relationTo)) {
       const id = toId(record.value)
 
       if (id) {
         add(record.relationTo, id, path)
 
         // a populated value may itself embed further references
-        if (record.value && typeof record.value === 'object') {
+        if (isNonNullObject(record.value)) {
           walk(record.value, joinPath(path, 'value'))
         }
 
