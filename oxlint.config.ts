@@ -130,7 +130,7 @@ export default defineConfig({
     // Carried over from biome.json, where these were off or warnings.
     'react/no-array-index-key': 'off',
     'jsx-a11y/aria-role': [
-      'warn',
+      'error',
       {
         ignoreNonDOM: true,
         allowedInvalidRoles: ['application', 'draggable'],
