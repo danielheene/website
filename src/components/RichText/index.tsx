@@ -149,7 +149,7 @@ const buildJsxConverters =
                 node.checked ? 'list-item-checkbox-checked' : 'list-item-checkbox-unchecked',
                 hasSubLists && 'nestedListItem',
               ])}
-              // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- matches Payload's own ListJSXConverter, which this overrides for stable hydration ids
+              // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- matches Payload's own ListJSXConverter, which this overrides for stable hydration ids
               role="checkbox"
               style={{ listStyleType: 'none' }}
               tabIndex={-1}

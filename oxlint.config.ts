@@ -152,7 +152,6 @@ export default defineConfig({
       },
     ],
     'react/set-state-in-effect': 'warn',
-    'jsx-a11y/prefer-tag-over-role': 'warn',
 
     // Both are in the correctness category but force full module resolution,
     // the single biggest oxlint slowdown; Biome had no equivalent either.

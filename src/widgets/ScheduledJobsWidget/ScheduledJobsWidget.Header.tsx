@@ -83,7 +83,6 @@ export const Header = ({ queues, selectedQueue, onSelectQueue, onMoveQueue }: He
             type="button"
             size="lg"
             onClick={() => setIsPopupOpen((open) => !open)}
-            aria-haspopup="listbox"
             aria-expanded={isPopupOpen}
           >
             {selectedQueue ? startCase(selectedQueue) : ALL_QUEUES_LABEL}
@@ -91,7 +90,6 @@ export const Header = ({ queues, selectedQueue, onSelectQueue, onMoveQueue }: He
 
           {isPopupOpen && (
             <div
-              role="listbox"
               className={cn([
                 'absolute top-full right-0 z-10 mt-1',
                 'flex flex-col gap-1',
@@ -103,8 +101,7 @@ export const Header = ({ queues, selectedQueue, onSelectQueue, onMoveQueue }: He
                 type="button"
                 variant={selectedQueue === null ? 'default' : 'secondary'}
                 size="xs"
-                role="option"
-                aria-selected={selectedQueue === null}
+                aria-pressed={selectedQueue === null}
                 onClick={() => handleSelect(null)}
               >
                 {ALL_QUEUES_LABEL}
@@ -115,8 +112,7 @@ export const Header = ({ queues, selectedQueue, onSelectQueue, onMoveQueue }: He
                   type="button"
                   variant={selectedQueue === queue ? 'default' : 'secondary'}
                   size="xs"
-                  role="option"
-                  aria-selected={selectedQueue === queue}
+                  aria-pressed={selectedQueue === queue}
                   onClick={() => handleSelect(queue)}
                 >
                   {startCase(queue)}

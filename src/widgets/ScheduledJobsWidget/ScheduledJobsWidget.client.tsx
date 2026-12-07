@@ -146,16 +146,16 @@ export const ScheduledJobsWidgetClient = ({
         </span>
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 h-1 w-full overflow-hidden bg-white/10">
+      {/* the remaining time above says the same in words */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 h-1 w-full overflow-hidden bg-white/10"
+      >
         <div
           className="h-full bg-primary-500 transition-[width] duration-1000 ease-linear"
           style={{
             width: `${progress}%`,
           }}
-          role="progressbar"
-          aria-valuenow={Math.round(progress)}
-          aria-valuemin={0}
-          aria-valuemax={100}
         />
       </div>
 
