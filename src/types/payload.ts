@@ -3387,6 +3387,7 @@ export interface TaskRegenerate {
       | 'revalidateDocument';
     collection: string;
     steps?: string[] | null;
+    ids?: string[] | null;
   };
   output: {
     queued?: number | null;

@@ -53,6 +53,7 @@ export const ResumeSkillTags: CollectionConfig<CollectionSlug['ResumeSkillTags']
     components: {
       beforeListTable: [
         '@/fields/SkillType/components/GroupByHeaderBadges#GroupByHeaderBadges',
+        '@/fields/SkillType/components/ForceGroupBySkillType#ForceGroupBySkillType',
         '@/collections/ResumeSkills/components/AdjustListViewColumnWIdths',
       ],
       views: {
@@ -81,6 +82,8 @@ export const ResumeSkillTags: CollectionConfig<CollectionSlug['ResumeSkillTags']
           },
         }),
         TitleField({
+          // tool names are often short: Git, PHP, Go
+          minLength: 1,
           overrides: {
             label: 'Title',
             admin: {

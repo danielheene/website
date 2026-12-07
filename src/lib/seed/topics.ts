@@ -2,6 +2,7 @@ import type { Payload } from 'payload'
 
 import { extractErrorMessage } from '@/lib/extractErrorMessage'
 import { generateSlug } from '@/lib/generateSlug'
+import { clearReferences } from '@/lib/references'
 import { paragraph, root } from '@/lib/seed/lexical'
 import { CollectionSlug } from '@/types/collections'
 import type { Topic } from '@/types/payload'
@@ -115,6 +116,7 @@ export const seedTopics = async (
         slug,
         featured,
         generatorFlags: ['seeded-dummy'],
+        _status: 'published',
         content: root([paragraph(`Posts about ${title}.`)]) as unknown as Topic['content'],
       },
     })
@@ -200,6 +202,13 @@ export const cleanTopics = async (
           skipRevalidate: true,
         },
         trash: true,
+      })
+      // the delete only queues the sync that drops these rows; the guard of the media and
+      // topics deleted next must not still count this document
+      await clearReferences({
+        payload,
+        sourceCollection: CollectionSlug.BlogTopics,
+        sourceId: String(topic.id),
       })
       deleted += 1
     } catch (error) {

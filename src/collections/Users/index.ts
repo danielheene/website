@@ -24,6 +24,7 @@ export const Users: CollectionConfig = {
       icon: 'user',
     },
     useAsTitle: 'email',
+    defaultColumns: ['email', 'name', 'updatedAt'],
     group: AdminGroup.Settings,
     pagination: {
       defaultLimit: 25,

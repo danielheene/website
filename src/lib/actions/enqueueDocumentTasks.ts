@@ -3,6 +3,8 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { z } from 'zod'
+
 import { requireSession } from '@/lib/actions/requireSession'
 import {
   type DocumentTask,
@@ -52,28 +54,62 @@ export const enqueueDocumentTaskAction = async ({
   return { jobId: String(job.id) }
 }
 
-/** Queues the `regenerate` task, which queues the document task for every document (the list view's menu). */
-export const enqueueCollectionTaskAction = async (
-  args: TaskArgs,
+// a selection is whatever the list view shows checked; past this the editor should run on all
+const MAX_SELECTED_IDS = 500
+
+const collectionTasksInput = z.object({
+  collection: z.string().min(1),
+  tasks: z
+    .array(z.object({ task: z.string(), steps: z.array(z.string()).default([]) }))
+    .min(1, 'Pick at least one task.'),
+  ids: z
+    .array(z.string().min(1))
+    .max(MAX_SELECTED_IDS, `Select at most ${MAX_SELECTED_IDS} documents, or none to run on all.`)
+    .default([]),
+})
+
+/**
+ * Queues one `regenerate` job per task, each queueing its document task for the selected
+ * documents, or for every document of the collection when `ids` is empty (the list view's menu).
+ */
+export const enqueueCollectionTasksAction = async (
+  args: z.input<typeof collectionTasksInput>,
 ): Promise<{
-  jobId: string
+  jobIds: string[]
 }> => {
   await requireSession()
 
-  const task = checkTask(args.task, args.collection)
+  const parsed = collectionTasksInput.safeParse(args)
+
+  if (!parsed.success) throw new Error(z.prettifyError(parsed.error))
+
+  const { collection, ids } = parsed.data
+
+  const tasks = parsed.data.tasks.map(({ task, steps }) => ({
+    task: checkTask(task, collection),
+    steps,
+  }))
+
   const payload = await getPayload({ config })
 
-  const job = await payload.jobs.queue({
-    task: TaskSlug.Regenerate,
-    queue: QueueSlug.Default,
-    input: {
-      task,
-      collection: args.collection,
-      steps: args.steps,
-    },
-  })
+  const jobIds: string[] = []
 
-  return { jobId: String(job.id) }
+  for (const { task, steps } of tasks) {
+    const job = await payload.jobs.queue({
+      task: TaskSlug.Regenerate,
+      queue: QueueSlug.Default,
+      input: {
+        task,
+        collection,
+        steps,
+        ids,
+      },
+    })
+
+    jobIds.push(String(job.id))
+  }
+
+  return { jobIds }
 }
 
 /** Queues `syncSkillSorting` (the Skills list menu and the PDF Generator global). */

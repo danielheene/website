@@ -60,7 +60,8 @@ export const ResumeCustomers: CollectionConfig<CollectionSlug['ResumeCustomers']
   endpoints: [logoEndpoint],
   orderable: true,
   fields: [
-    TitleField(),
+    // brand names are often short: OBI, EDEKA
+    TitleField({ minLength: 1 }),
     SlugField(),
     {
       type: 'row',

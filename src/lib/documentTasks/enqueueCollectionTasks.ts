@@ -16,20 +16,29 @@ const COLLECTION_FILTERS: Partial<Record<DocumentTask, Where>> = {
 }
 
 /**
- * Queues the document task for every document of a collection, forwarding the steps. All ids
- * are collected first, so documents the jobs change can't shift the pages being walked.
+ * Queues the document task for every document of a collection, or only for `ids` when given,
+ * forwarding the steps. All ids are collected first, so documents the jobs change can't shift
+ * the pages being walked.
  */
 export const enqueueCollectionTasks = async ({
   payload,
   task,
   collection,
   steps = [],
+  ids = [],
 }: {
   payload: BasePayload
   task: DocumentTask
   collection: string
   steps?: string[]
+  /** The documents to run on; empty for the whole collection. */
+  ids?: string[]
 }): Promise<number> => {
+  const filters: Where[] = [
+    COLLECTION_FILTERS[task] ?? {},
+    ...(ids.length > 0 ? [{ id: { in: ids } }] : []),
+  ]
+
   const docs: { id: string | number; slug?: string | null; filename?: string | null }[] = []
 
   for (let page = 1; ; page++) {
@@ -40,7 +49,7 @@ export const enqueueCollectionTasks = async ({
       limit: 100,
       page,
       sort: 'createdAt',
-      where: COLLECTION_FILTERS[task] ?? {},
+      where: { and: filters },
     })
 
     docs.push(...result.docs)
@@ -52,7 +61,9 @@ export const enqueueCollectionTasks = async ({
     await enqueueDocumentTask({ payload, task, collection, doc, steps })
   }
 
-  payload.logger.info(`[regenerate] queued ${docs.length} ${task} jobs for ${collection}`)
+  payload.logger.info(
+    `[regenerate] queued ${docs.length} ${task} jobs for ${collection}${ids.length > 0 ? ' (selection)' : ''}`,
+  )
 
   return docs.length
 }

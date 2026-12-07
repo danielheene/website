@@ -3,6 +3,8 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { requireSession } from '@/lib/actions/requireSession'
+import { isProductionHost } from '@/lib/isProductionHost'
 import { SEEDABLE_COLLECTIONS, type SeedableCollection } from '@/lib/seed/seedableCollection'
 import { QueueSlug, TaskSlug } from '@/types/jobs-queue'
 
@@ -30,6 +32,13 @@ export const enqueueSeedCollection = async (
 ): Promise<{
   jobId: string
 }> => {
+  await requireSession()
+
+  // the menu hides the buttons there, but the action is reachable on its own
+  if (isProductionHost()) {
+    throw new Error('Seeding is disabled on the production site.')
+  }
+
   if (!isSeedableCollection(args.collection)) {
     throw new Error(`Unknown seedable collection: "${args.collection}"`)
   }

@@ -13,14 +13,14 @@ import type { BlockAnchors } from '@/lib/extractHeadings'
 import { generateExperienceInterval, ReducedToBilingualLanguage } from '@/lib/i18n'
 import { isEmptyValue } from '@/lib/lexical/isEmptyValue'
 import { ResolvedRelations } from '@/lib/resolveRelation'
-import { ResumeExperienceBlock, ResumeJobData, ResumeSkillTagData } from '@/types/payload'
+import { ResumeExperienceBlock, ResumeJobData } from '@/types/payload'
 
-import { SkillChart } from './SkillChart'
+import { SkillChart, type SkillChartTag } from './SkillChart'
 
 interface ResumeExperienceBlockClientRendererProps extends ResumeExperienceBlock, BlockAnchors {
   title: string
   jobs: ReducedToBilingualLanguage<ResolvedRelations<ResumeJobData>>[]
-  skillTags: Pick<ResumeSkillTagData, 'id' | 'title' | 'slug' | 'interval'>[]
+  skillTags: SkillChartTag[]
 }
 
 export const ResumeExperienceBlockClientRenderer = ({

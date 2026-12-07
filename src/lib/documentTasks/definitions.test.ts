@@ -3,7 +3,13 @@ import { describe, expect, it } from 'vitest'
 import { CollectionSlug } from '@/types/collections'
 import { TaskSlug } from '@/types/jobs-queue'
 
-import { documentTaskKey, resolveDocumentRef, resolveDocumentTaskSteps } from './definitions'
+import {
+  DOCUMENT_TASKS,
+  documentTaskKey,
+  isRegenerateTask,
+  resolveDocumentRef,
+  resolveDocumentTaskSteps,
+} from './definitions'
 
 describe('resolveDocumentRef', () => {
   it('prefers the slug, then the filename, then the id', () => {
@@ -61,6 +67,15 @@ describe('resolveDocumentTaskSteps', () => {
   it('keeps only the requested steps the task knows', () => {
     expect([...resolveDocumentTaskSteps(TaskSlug.GenerateMeta, ['title', 'nope'])]).toEqual([
       'title',
+    ])
+  })
+})
+
+describe('isRegenerateTask', () => {
+  it('keeps reference sync and revalidation out of the combined Regenerate dialog', () => {
+    expect(DOCUMENT_TASKS.filter((task) => !isRegenerateTask(task))).toEqual([
+      TaskSlug.SyncReferences,
+      TaskSlug.RevalidateDocument,
     ])
   })
 })

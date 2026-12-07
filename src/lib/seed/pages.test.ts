@@ -2,6 +2,8 @@ import type { Payload } from 'payload'
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { PAGE_BLOCK_SLUGS, PAGE_RESUME_BLOCK_SLUGS } from '@/blocks/slugs'
+
 import { cleanPages, seedPages } from './pages'
 
 const find = vi.fn()
@@ -201,21 +203,31 @@ describe('seedPages', () => {
     expect(create).toHaveBeenCalledTimes(2)
   })
 
-  it('gives each page 2-4 section blocks, at least one RichTextBlock', async () => {
+  it('gives sections pages 2-4 section blocks a sections page offers, RichTextBlock first', async () => {
     find.mockResolvedValue({
       docs: [],
     })
+    const layouts: string[] = []
     create.mockImplementation(async ({ collection, data }) => {
       if (collection === 'pages') {
-        expect(data.sections.length).toBeGreaterThanOrEqual(2)
-        expect(data.sections.length).toBeLessThanOrEqual(4)
-        expect(
-          data.sections.some((block: { blockType: string }) => block.blockType === 'RichTextBlock'),
-        ).toBe(true)
+        layouts.push(data.layout)
 
-        for (const block of data.sections) {
-          expect(['RichTextBlock', 'CodeBlock', 'LinkGroupBlock']).toContain(block.blockType)
+        if (data.layout === 'sections') {
+          expect(data.sections.length).toBeGreaterThanOrEqual(2)
+          expect(data.sections.length).toBeLessThanOrEqual(4)
+          expect(data.sections[0].blockType).toBe('RichTextBlock')
+
+          for (const block of data.sections) {
+            expect(PAGE_BLOCK_SLUGS).toContain(block.blockType)
+            expect(PAGE_RESUME_BLOCK_SLUGS).not.toContain(block.blockType)
+          }
+        } else {
+          expect(data.sections).toBeUndefined()
+          expect(data.richText.root.children.length).toBeGreaterThan(0)
+          expect(data.links.length).toBeGreaterThan(0)
         }
+
+        expect(data._status).toBe('published')
       }
 
       return {
@@ -223,7 +235,9 @@ describe('seedPages', () => {
       }
     })
 
-    await seedPages(makePayload(), 1)
+    await seedPages(makePayload(), 4)
+
+    expect(new Set(layouts)).toEqual(new Set(['sections', 'richText']))
   })
 
   it('gives each created page a non-generic title from the title pool', async () => {
@@ -398,6 +412,8 @@ describe('cleanPages', () => {
 
     expect(result.deleted).toBe(1)
     expect(result.deletedMedia).toBe(0)
-    expect(deleteFn).toHaveBeenCalledTimes(1)
+    expect(
+      deleteFn.mock.calls.filter(([args]) => args.collection !== 'document-references'),
+    ).toHaveLength(1)
   })
 })

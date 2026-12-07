@@ -6,6 +6,9 @@ import { useListDrawerContext } from '@payloadcms/ui'
 
 import { cn } from 'tailwind-variants'
 
+import { useReportGroupSelection } from '@/components/AdminPanel/DocumentTasksMenu/groupSelection'
+import { Icon } from '@/components/Icon'
+
 import { Thumbnail } from '../Thumbnail'
 
 type CellWithThumbnailClientProps = {
@@ -25,18 +28,23 @@ export const CellWithThumbnailClient = ({
 }: CellWithThumbnailClientProps) => {
   const { onSelect, isInDrawer } = useListDrawerContext()
 
+  useReportGroupSelection()
+
   const sharedStyles = cn([
     'mx-0 my-[-10px] w-full p-0',
     'flex items-center gap-4',
     'border-0 bg-transparent',
     'cursor-pointer',
-    doc.highlighted && 'font-medium',
+    doc.featured && 'font-medium',
   ])
 
   const innerContent = (
     <>
       <Thumbnail thumbnailURL={thumbnailURL} />
       <span>{titleValue}</span>
+      {doc.featured && (
+        <Icon name="material-symbols:star" className="size-4 shrink-0" aria-label="Featured" />
+      )}
     </>
   )
 
