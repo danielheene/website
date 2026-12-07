@@ -14,21 +14,23 @@ import { rescheduleJob } from '@/lib/actions/rescheduleJob'
 interface StatusBannerItemProps {
   id: string
   jobName: string
-  /** ISO timestamp — already confirmed to be in the past */
-  waitUntil: string
+  /** Whole minutes the job is past its `waitUntil` */
+  overdueMinutes: number
 }
 
-export const StatusBannerItem = ({ id, jobName, waitUntil }: StatusBannerItemProps) => {
+export const StatusBannerItem = ({ id, jobName, overdueMinutes }: StatusBannerItemProps) => {
   const router = useRouter()
   const [isRescheduling, startReschedule] = useTransition()
   const [isDeleting, startDelete] = useTransition()
 
   const isPending = isRescheduling || isDeleting
 
-  const overdueSince = Math.round((Date.now() - new Date(waitUntil).getTime()) / 60_000)
-
   const overdueLabel =
-    overdueSince < 1 ? 'just now' : overdueSince === 1 ? '1 min ago' : `${overdueSince} mins ago`
+    overdueMinutes < 1
+      ? 'just now'
+      : overdueMinutes === 1
+        ? '1 min ago'
+        : `${overdueMinutes} mins ago`
 
   const handleReschedule = () => {
     startReschedule(async () => {

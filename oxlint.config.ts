@@ -153,7 +153,6 @@ export default defineConfig({
       },
     ],
     'react/set-state-in-effect': 'warn',
-    'react/purity': 'warn',
     'react/refs': 'warn',
     'jsx-a11y/prefer-tag-over-role': 'warn',
     'jsx-a11y/no-noninteractive-element-interactions': 'warn',
