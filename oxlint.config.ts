@@ -84,7 +84,7 @@ export default defineConfig({
     'anti-slop/no-known-value-widening': 'warn',
     'anti-slop/no-module-mocking': 'warn',
     'anti-slop/no-object-parameters': 'error',
-    'anti-slop/no-reflect-get': 'warn',
+    'anti-slop/no-reflect-get': 'error',
     'anti-slop/no-runtime-typeof': ['warn', { allowInTypeGuards: true }],
     'anti-slop/no-shape-in-symbol-names': 'warn',
     'anti-slop/no-unknown-parameters': 'warn',
