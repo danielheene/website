@@ -1,4 +1,4 @@
-import type { DefaultServerCellComponentProps, TextFieldClient } from 'payload'
+import type { Data, DefaultServerCellComponentProps, TextFieldClient } from 'payload'
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 import { type JSXConvertersFunction, RichText } from '@payloadcms/richtext-lexical/react'
 
@@ -43,8 +43,8 @@ export const TitleCell = ({ rowData, collectionSlug, link, linkURL, viewType }: 
           '<No Content>'
         )
       }
-      // plain JSON: the row crosses the server/client boundary and reaches `onSelect`
-      rowData={JSON.parse(JSON.stringify(rowData))}
+      // SAFETY: plain JSON of the row, which crosses the server/client boundary and reaches `onSelect`
+      rowData={JSON.parse(JSON.stringify(rowData)) as Data}
       collectionSlug={collectionSlug}
       link={link}
       linkURL={linkURL}

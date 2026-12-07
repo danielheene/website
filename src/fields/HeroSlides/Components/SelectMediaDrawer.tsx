@@ -58,7 +58,7 @@ export const SelectMediaDrawer = ({
 }: SelectMediaDrawerProps) => {
   const collection = kind === 'image' ? CollectionSlug.MediaImages : CollectionSlug.MediaVideos
 
-  const [{ data, isLoading, isError }] = usePayloadAPI(`/api/${collection}`, {
+  const [result] = usePayloadAPI(`/api/${collection}`, {
     initialParams: {
       limit: 50,
       sort: '-createdAt',
@@ -67,10 +67,10 @@ export const SelectMediaDrawer = ({
     },
   })
 
-  const docs = ((data as FindResponse<MediaImage | MediaVideo> | undefined)?.docs ?? []) as (
-    | MediaImage
-    | MediaVideo
-  )[]
+  const { isLoading, isError } = result
+  // SAFETY: the REST find endpoint answers with a paginated FindResponse of the collection
+  const response = result.data as FindResponse<MediaImage | MediaVideo> | undefined
+  const docs = response?.docs ?? []
 
   return (
     <MediaPickerDrawer

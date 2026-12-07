@@ -36,7 +36,7 @@ export const FieldComponent: NumberFieldClientComponent = ({
 
   const inputRef = useRef<HTMLInputElement>(null)
   const [localValue, setLocalValue] = useState<string>('')
-  const throttledLocalValue = useThrottledValue(localValue, 1000)
+  const throttledLocalValue: unknown = useThrottledValue(localValue, 1000)
 
   const { i18n } = useTranslation()
 
@@ -57,7 +57,7 @@ export const FieldComponent: NumberFieldClientComponent = ({
   })
 
   useEffect(() => {
-    if (!throttledLocalValue) return
+    if (typeof throttledLocalValue !== 'string' || !throttledLocalValue) return
 
     try {
       setFieldValue(timestring(throttledLocalValue, 'ms'))

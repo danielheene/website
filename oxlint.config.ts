@@ -101,7 +101,7 @@ export default defineConfig({
     'tailwindcss/no-contradicting-variants': 'error',
 
     'typescript/no-explicit-any': 'error',
-    'typescript/no-unsafe-assignment': 'warn',
+    'typescript/no-unsafe-assignment': 'error',
     'typescript/no-redundant-type-constituents': 'off',
     'typescript/no-base-to-string': 'off',
 

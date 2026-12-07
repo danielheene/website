@@ -63,7 +63,7 @@ const fetchMetrics = async (url: URL): Promise<Metric[] | null> => {
       },
     })
 
-    const json = await response.json()
+    const json: unknown = await response.json()
 
     if (!Array.isArray(json)) return null
 

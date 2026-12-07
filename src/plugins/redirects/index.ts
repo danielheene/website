@@ -33,8 +33,8 @@ const withSlugChangeRedirect = (collection: CollectionConfig): CollectionConfig 
 
         if (operation !== 'update') return doc
 
-        const previousSlug = previousDoc?.slug
-        const nextSlug = doc?.slug
+        const previousSlug: unknown = previousDoc?.slug
+        const nextSlug: unknown = doc?.slug
 
         if (
           typeof previousSlug !== 'string' ||
@@ -71,7 +71,7 @@ const withSlugChangeRedirect = (collection: CollectionConfig): CollectionConfig 
           type: 'reference',
           toDocument: {
             relationTo: collection.slug,
-            value: doc.id,
+            value: String(doc.id),
           },
           statusCode: '301',
           enabled: true,

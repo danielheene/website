@@ -4,7 +4,7 @@ import { get, upperFirst } from 'lodash-es'
 
 import { resolveRelations } from '@/lib/resolveRelation'
 
-import CellWithThumbnailClient from './CellWithThumbnail.client'
+import CellWithThumbnailClient, { type CellRowDoc } from './CellWithThumbnail.client'
 
 type CellWithThumbnailProps = {
   thumbnailPath: string
@@ -16,11 +16,8 @@ export const CellWithThumbnail = async (props: CellWithThumbnailProps) => {
   const thumbnailPathBase = thumbnailPath.replace(/\.(url|thumbnailURL)$/, '')
   const document = await resolveRelations(rowData)
 
-  const thumbnailURL = get(
-    document,
-    `${thumbnailPathBase}.thumbnailURL`,
-    get(document, `${thumbnailPathBase}.url`),
-  )
+  const thumbnailURL: unknown =
+    get(document, `${thumbnailPathBase}.thumbnailURL`) ?? get(document, `${thumbnailPathBase}.url`)
 
   let titleValue: string | undefined
 
@@ -34,10 +31,11 @@ export const CellWithThumbnail = async (props: CellWithThumbnailProps) => {
 
   return (
     <CellWithThumbnailClient
-      thumbnailURL={thumbnailURL}
+      thumbnailURL={typeof thumbnailURL === 'string' ? thumbnailURL : ''}
       titleValue={titleValue}
-      doc={JSON.parse(JSON.stringify(rowData))}
-      docID={rowData.id}
+      // SAFETY: a JSON round trip of the row leaves a plain object
+      doc={JSON.parse(JSON.stringify(rowData)) as CellRowDoc}
+      docID={String(rowData.id)}
       collectionSlug={collectionSlug}
     />
   )

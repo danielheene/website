@@ -1,6 +1,7 @@
 import { APIError, type CollectionBeforeChangeHook } from 'payload'
 
 import { CollectionSlug } from '@/types/collections'
+import type { Redirect } from '@/types/payload'
 
 /** Depth beyond which a redirect chain is treated as a loop. */
 const MAX_CHAIN_DEPTH = 10
@@ -11,7 +12,7 @@ const MAX_CHAIN_DEPTH = 10
  * Without this a single bad row can make a path unreachable and, because the
  * proxy follows chains, spin until the hop limit on every request.
  */
-export const preventRedirectLoops: CollectionBeforeChangeHook = async ({
+export const preventRedirectLoops: CollectionBeforeChangeHook<Redirect> = async ({
   data,
   originalDoc,
   req,

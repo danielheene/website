@@ -27,13 +27,16 @@ const fetcher = async <T extends object>(url: URL | string): Promise<T | null> =
       },
     })
 
-    const json: T = await response.json()
+    const json: unknown = await response.json()
 
-    if ('error' in json) return null
+    if (typeof json !== 'object' || json === null || 'error' in json) return null
 
-    await set(url.toString(), json as T, CACHE_TTL_SECONDS)
+    // SAFETY: Umami answered without an error, so the body is the endpoint's documented response
+    const data = json as T
 
-    return json
+    await set(url.toString(), data, CACHE_TTL_SECONDS)
+
+    return data
   } catch {
     return null
   }

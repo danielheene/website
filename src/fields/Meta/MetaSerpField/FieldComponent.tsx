@@ -22,9 +22,11 @@ export const FieldComponent = async ({
     general: { siteName },
   } = await fetchSiteSettings()
 
+  const slug: unknown = get(data, slugPath)
+
   const pageUrl = generateContentURL({
     collection: collectionSlug,
-    slug: get(data, slugPath),
+    slug: typeof slug === 'string' ? slug : undefined,
   })
 
   const faviconUrl = generateContentURL({

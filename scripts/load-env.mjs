@@ -71,7 +71,11 @@ try {
     stdio: ['ignore', 'pipe', 'ignore'],
   })
 
-  const scoped = JSON.parse(raw)[projectRoot] ?? {}
+  const configs = /** @type {Record<string, Record<string, string> | undefined>} */ (
+    JSON.parse(raw)
+  )
+
+  const scoped = configs[projectRoot] ?? {}
   config = `${scoped['enclave.project'] ?? '?'}/${scoped['enclave.config'] ?? '?'}`
 } catch {
   // purely informational — a failure here should not stop the write

@@ -19,7 +19,7 @@ export const generateSlugHook =
     const hasSlugValue = typeof value === 'string' && value?.trim() !== ''
 
     if (isPublished && !hasSlugValue) {
-      const fieldData = get(data, fieldToUse)
+      const fieldData: unknown = get(data, fieldToUse)
 
       if (typeof fieldData === 'string' && fieldData.length > 0) {
         return generateSlug(fieldData)

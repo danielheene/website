@@ -10,7 +10,7 @@ import type {
 import { APIError } from 'payload'
 
 import { References } from '@/collections/References'
-import { enqueueDocumentTask } from '@/lib/documentTasks/enqueueDocumentTask'
+import { type DocumentTaskDoc, enqueueDocumentTask } from '@/lib/documentTasks/enqueueDocumentTask'
 import { findTargetUsages, syncReferences, type TargetUsage } from '@/lib/references'
 import { CollectionSlug } from '@/types/collections'
 import { TaskSlug } from '@/types/jobs-queue'
@@ -147,7 +147,8 @@ const withReferenceTracking = (collection: CollectionConfig): CollectionConfig =
           payload: req.payload,
           task: TaskSlug.SyncReferences,
           collection: collection.slug,
-          doc,
+          // SAFETY: every document has an id; slug and filename are optional
+          doc: doc as DocumentTaskDoc,
         })
 
         return doc
@@ -160,7 +161,8 @@ const withReferenceTracking = (collection: CollectionConfig): CollectionConfig =
           payload: req.payload,
           task: TaskSlug.SyncReferences,
           collection: collection.slug,
-          doc,
+          // SAFETY: every document has an id; slug and filename are optional
+          doc: doc as DocumentTaskDoc,
         })
 
         return doc

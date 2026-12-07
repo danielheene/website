@@ -14,7 +14,8 @@ export const FieldComponent: UIFieldServerComponent = async ({
   data,
   fieldToUse,
 }: FieldComponentProps) => {
-  const adjustedValue: string = fieldToUse ? get(data, fieldToUse, '') : ''
+  const value: unknown = fieldToUse ? get(data, fieldToUse) : undefined
+  const adjustedValue = typeof value === 'string' ? value : ''
 
   return (
     <FieldComponentClient

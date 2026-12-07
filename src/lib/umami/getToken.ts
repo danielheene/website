@@ -14,8 +14,12 @@ const login = async (): Promise<string | null> => {
       }),
     })
 
-    const data = await response.json()
-    token = (data.token as string) ?? null
+    const data: unknown = await response.json()
+
+    token =
+      typeof data === 'object' && data !== null && 'token' in data && typeof data.token === 'string'
+        ? data.token
+        : null
   } catch {
     token = null
   }

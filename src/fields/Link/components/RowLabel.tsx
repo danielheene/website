@@ -58,8 +58,14 @@ export const LinkRowLabel = () => {
       credentials: 'include',
     })
       .then((res) => (res.ok ? res.json() : null))
-      .then((doc) => {
-        if (!cancelled) setFetched({ key: docKey, title: doc?.title ?? null })
+      // oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses the REST response body
+      .then((doc: unknown) => {
+        const title =
+          typeof doc === 'object' && doc !== null && 'title' in doc && typeof doc.title === 'string'
+            ? doc.title
+            : null
+
+        if (!cancelled) setFetched({ key: docKey, title })
       })
       .catch(() => {
         if (!cancelled) setFetched({ key: docKey, title: null })

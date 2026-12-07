@@ -75,7 +75,7 @@ export const ResumeDocuments: CollectionConfig<CollectionSlug['ResumeDocuments']
       url: ({ data }) =>
         generateContentURL({
           collection: CollectionSlug.ResumeDocuments,
-          slug: data?.slug,
+          slug: typeof data?.slug === 'string' ? data.slug : undefined,
         }),
     },
     defaultColumns: ['title', 'slug', 'createdAt'],

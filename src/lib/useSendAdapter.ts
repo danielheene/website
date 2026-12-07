@@ -98,20 +98,26 @@ function mapPayloadToUseSendEmail(
   defaultFromAddress: string,
   message: SendEmailOptions,
 ): useSendEmailOptions {
+  // nodemailer's option types are not installed, so SendEmailOptions' fields arrive untyped
+  const subject: unknown = message.subject
+  const text: unknown = message.text
+  const html: unknown = message.html
+  // text and html may be a string or a Buffer; both stringify to their content
+  const textBody = text == null ? '' : String(text)
+  const htmlBody = html == null ? '' : String(html)
+
   const emailOptions: Partial<useSendEmailOptions> = {
     from: mapFromAddress(message.from, defaultFromName, defaultFromAddress),
-    subject: message.subject,
+    subject: typeof subject === 'string' ? subject : undefined,
     to: mapAddresses(message.to),
   }
 
-  if (message.text?.toString().trim()) {
-    emailOptions.text = message.text.toString()
-  } else {
-    emailOptions.text = 'Please view this email in an HTML-compatible client.'
-  }
+  emailOptions.text = textBody.trim()
+    ? textBody
+    : 'Please view this email in an HTML-compatible client.'
 
-  if (message.html?.toString().trim()) {
-    emailOptions.html = message.html.toString()
+  if (htmlBody.trim()) {
+    emailOptions.html = htmlBody
   }
 
   if (message.attachments?.length) {
