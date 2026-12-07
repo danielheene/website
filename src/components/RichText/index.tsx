@@ -144,7 +144,11 @@ const buildJsxConverters =
           return (
             <li
               aria-checked={node.checked ? 'true' : 'false'}
-              className={`list-item-checkbox${node.checked ? ' list-item-checkbox-checked' : ' list-item-checkbox-unchecked'}${hasSubLists ? ' nestedListItem' : ''}`}
+              className={cn([
+                'list-item-checkbox',
+                node.checked ? 'list-item-checkbox-checked' : 'list-item-checkbox-unchecked',
+                hasSubLists && 'nestedListItem',
+              ])}
               // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- matches Payload's own ListJSXConverter, which this overrides for stable hydration ids
               role="checkbox"
               style={{ listStyleType: 'none' }}
