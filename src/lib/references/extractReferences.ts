@@ -47,11 +47,7 @@ const toId = (value: unknown): string | null => {
   if (isId(value)) return String(value)
 
   if (value && typeof value === 'object' && 'id' in value) {
-    const { id } = value as {
-      id?: unknown
-    }
-
-    return isId(id) ? String(id) : null
+    return isId(value.id) ? String(value.id) : null
   }
 
   return null

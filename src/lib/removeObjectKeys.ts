@@ -30,6 +30,7 @@ export function removeObjectKeys<T, const K extends string = never>(
         result[key] = clone(val)
       }
 
+      // oxlint-disable-next-line anti-slop/no-known-value-widening -- the clone returns values of any shape; removeObjectKeys types the result
       return result
     }
 

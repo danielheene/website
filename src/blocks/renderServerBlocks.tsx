@@ -65,5 +65,6 @@ export const renderServerBlocks = (content: unknown): RenderedBlocks => {
     )?.root,
   )
 
+  // oxlint-disable-next-line anti-slop/no-known-value-widening -- keyed by block ids that only exist at run time
   return rendered
 }

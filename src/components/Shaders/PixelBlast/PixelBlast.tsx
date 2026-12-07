@@ -81,16 +81,16 @@ type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLoc
 const MAX_CLICKS = 10
 const INTRO_SECONDS = 1.8
 
-const VARIANT_INDEX: Record<string, number> = {
+const VARIANT_INDEX = {
   square: 0,
   circle: 1,
   triangle: 2,
   diamond: 3,
   cross: 4,
   ring: 5,
-}
+} satisfies Record<string, number>
 
-const HOVERS: Record<string, number> = { none: 0, grow: 1, reveal: 2 }
+const HOVERS = { none: 0, grow: 1, reveal: 2 } satisfies Record<string, number>
 
 const bayer2 = (x: number, y: number): number =>
   (Math.floor(x) / 2 + Math.floor(y) * Math.floor(y) * 0.75) % 1
@@ -622,6 +622,14 @@ const planeFor = (tiltX: number, tiltY: number, width: number, height: number) =
   return invert3(forward)
 }
 
+type ViewState = {
+  width: number
+  height: number
+  ratio: number
+  plane: number[] | null
+  tiltKey: string
+}
+
 export const PixelBlast = ({
   variant = 'square',
   pixelSize = 3,
@@ -748,13 +756,7 @@ export const PixelBlast = ({
 
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
-    const view: {
-      width: number
-      height: number
-      ratio: number
-      plane: number[] | null
-      tiltKey: string
-    } = {
+    const view: ViewState = {
       width: 1,
       height: 1,
       ratio: 1,

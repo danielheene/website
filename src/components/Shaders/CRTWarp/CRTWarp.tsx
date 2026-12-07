@@ -86,7 +86,7 @@ interface Settings {
   paused: boolean
 }
 
-const MASKS: Record<string, number> = { none: 0, aperture: 1, shadow: 2, slot: 3 }
+const MASKS = { none: 0, aperture: 1, shadow: 2, slot: 3 } satisfies Record<string, number>
 const CELL_ASPECT = 0.56
 const INTRO_SECONDS = 1.6
 const FLIP_SECONDS = 0.8

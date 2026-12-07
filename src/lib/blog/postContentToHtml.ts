@@ -35,16 +35,16 @@ type NodeOf<T extends DefaultNodeTypes['type']> = Extract<
   }
 >
 
-const HTML_ESCAPES: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-}
+const HTML_ESCAPES = new Map([
+  ['&', '&amp;'],
+  ['<', '&lt;'],
+  ['>', '&gt;'],
+  ['"', '&quot;'],
+  ["'", '&#39;'],
+])
 
 const escapeHTML = (value: string): string =>
-  value.replace(/[&<>"']/g, (char) => HTML_ESCAPES[char])
+  value.replace(/[&<>"']/g, (char) => HTML_ESCAPES.get(char) ?? char)
 
 type UploadValue = {
   url?: string | null

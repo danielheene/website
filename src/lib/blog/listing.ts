@@ -61,7 +61,7 @@ type RawParam = string | string[] | undefined
 
 const firstValue = (raw: RawParam): string | undefined => (Array.isArray(raw) ? raw[0] : raw)
 
-export const isBlogSort = (value: unknown): value is BlogSort =>
+export const isBlogSort = (value: string | null | undefined): value is BlogSort =>
   typeof value === 'string' && Object.hasOwn(BLOG_SORT_OPTIONS, value)
 
 /**

@@ -76,7 +76,7 @@ const STIR_STEP = 0.06
 const TWIRL_LIFE = 2.6
 const INTRO_SECONDS = 1.6
 const DEFAULT_COLORS = ['#120f17', '#2a0f0a', '#9a3412', '#f97316', '#fed7aa']
-const TYPES: Record<string, number> = { linear: 0, radial: 1 }
+const TYPES = { linear: 0, radial: 1 } satisfies Record<string, number>
 const LIFT = 0.2
 
 const VERTEX = `#version 300 es

@@ -76,9 +76,14 @@ type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLoc
 
 const INTRO_SECONDS = 2
 const MAX_CLICKS = 4
-const CLICK_SECONDS: Record<string, number> = { glitch: 0.7, degauss: 1.6 }
-const GLYPHS: Record<string, number> = { blocks: 0, dots: 1, characters: 2 }
-const CLICKS: Record<string, number> = { none: 0, glitch: 1, degauss: 2 }
+
+const CLICK_SECONDS = { none: 1, glitch: 0.7, degauss: 1.6 } satisfies Record<
+  FaultyTerminalClickEffect,
+  number
+>
+
+const GLYPHS = { blocks: 0, dots: 1, characters: 2 } satisfies Record<string, number>
+const CLICKS = { none: 0, glitch: 1, degauss: 2 } satisfies Record<string, number>
 
 const FONT = [
   ['.###.', '#..##', '#.#.#', '##..#', '.###.'],
@@ -645,7 +650,7 @@ export function FaultyTerminal({
     mouseGlow: clamp(mouseGlow, 0, 1),
     vignette: clamp(vignette, 0, 1),
     clickEffect: CLICKS[clickEffect] ?? 0,
-    clickSeconds: CLICK_SECONDS[clickEffect] ?? 1,
+    clickSeconds: CLICK_SECONDS[clickEffect],
     variation,
     lightMode,
     dpr,

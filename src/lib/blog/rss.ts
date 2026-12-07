@@ -37,13 +37,13 @@ export interface RssItem {
   creator?: string
 }
 
-const XML_ESCAPES: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&apos;',
-}
+const XML_ESCAPES = new Map([
+  ['&', '&amp;'],
+  ['<', '&lt;'],
+  ['>', '&gt;'],
+  ['"', '&quot;'],
+  ["'", '&apos;'],
+])
 
 /**
  * Characters XML 1.0 does not allow at all, even escaped. Pasted content can
@@ -56,7 +56,7 @@ const INVALID_XML_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g
 const stripInvalid = (value: string): string => value.replace(INVALID_XML_CHARS, '')
 
 export const escapeXml = (value: string): string =>
-  stripInvalid(value).replace(/[&<>"']/g, (char) => XML_ESCAPES[char])
+  stripInvalid(value).replace(/[&<>"']/g, (char) => XML_ESCAPES.get(char) ?? char)
 
 /**
  * Wraps a value in CDATA. A literal `]]>` would end the section early, so it is

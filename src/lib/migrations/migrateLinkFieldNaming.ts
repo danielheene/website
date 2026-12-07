@@ -35,12 +35,12 @@ const isLinkValue = (value: Record<string, unknown>): boolean =>
  * 'custom'` and `doc` (no `reference` key) is returned unchanged and not
  * counted.
  */
-export const migrateLinkFieldNaming = (
-  input: unknown,
-): {
+export type LinkFieldNamingMigration = {
   value: unknown
   changed: number
-} => {
+}
+
+export const migrateLinkFieldNaming = (input: unknown): LinkFieldNamingMigration => {
   let changed = 0
 
   // oxlint-disable-next-line anti-slop/no-unknown-returns -- rebuilds raw Mongo values (ObjectId, Date, Buffer) of any shape
@@ -55,6 +55,7 @@ export const migrateLinkFieldNaming = (
       next[key] = walk(value)
     }
 
+    // oxlint-disable-next-line anti-slop/no-known-value-widening -- the walker returns values of any shape
     if (!isLinkValue(next)) return next
 
     let touched = false
@@ -75,6 +76,7 @@ export const migrateLinkFieldNaming = (
 
     if (touched) changed += 1
 
+    // oxlint-disable-next-line anti-slop/no-known-value-widening -- the walker returns values of any shape
     return next
   }
 

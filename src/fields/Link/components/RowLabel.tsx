@@ -12,11 +12,11 @@ type LinkEntryRowData = {
   id?: string | null
 }
 
-const COLLECTION_LABELS: Record<string, string> = {
+const COLLECTION_LABELS = {
   pages: 'Page',
   posts: 'Post',
   topics: 'Topic',
-}
+} satisfies Record<string, string>
 
 /**
  * Collapsed-row label for a `LinkField()` array entry.
