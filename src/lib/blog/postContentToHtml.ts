@@ -111,7 +111,7 @@ const anchor = (href: string | null, children: string, newTab?: boolean | null):
 
 const linkConverter: HTMLConverter<NodeOf<'link'>> = ({ node, nodesToHTML }) =>
   anchor(
-    linkHref(node.fields as unknown as LinkFieldDataLean | undefined),
+    linkHref(node.fields as LinkFieldDataLean | undefined),
     nodesToHTML({
       nodes: node.children,
     }).join(''),
@@ -133,7 +133,7 @@ const autolinkConverter: HTMLConverter<NodeOf<'autolink'>> = ({ node, nodesToHTM
  * same as on the site.
  */
 const uploadConverter: HTMLConverter<NodeOf<'upload'>> = ({ node }) => {
-  const value = node.value as unknown as UploadValue | string | undefined
+  const value = node.value as UploadValue | string | undefined
 
   if (!value || typeof value !== 'object') return ''
 

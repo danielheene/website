@@ -5,6 +5,7 @@ import { cloneDeep, get, set } from 'lodash-es'
 
 import { fetchAnthropicTranslation } from '@/lib/anthropic/fetchTranslation'
 import { extractErrorMessage } from '@/lib/extractErrorMessage'
+import { isEditorState } from '@/lib/lexical/isEditorState'
 import { isEmptyValue } from '@/lib/lexical/isEmptyValue'
 import { publish } from '@/lib/RedisHandler'
 import type { AutoTranslateBilingualFieldProgress } from '@/lib/sse/channels'
@@ -95,8 +96,12 @@ const run: TaskHandler<TaskSlug['AutoTranslateBilingualField']> = async ({ input
       message: `Translating ${BilingualLanguageLabel[sourceLanguage]} → ${BilingualLanguageLabel[targetLanguage]}…`,
     })
 
+    if (!isEditorState(sourceValue)) {
+      throw new Error('sourceValue is not a serialized Lexical editor state')
+    }
+
     const translated = await fetchAnthropicTranslation({
-      value: sourceValue as unknown as SerializedEditorState,
+      value: sourceValue,
       sourceLanguage,
       targetLanguage,
     })

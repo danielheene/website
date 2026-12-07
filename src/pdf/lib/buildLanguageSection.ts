@@ -27,7 +27,7 @@ export const buildLanguageSection = async (locale: BilingualLanguage): Promise<L
                   text(': '),
                   text(translate(locale, `language.proficiency.${proficiency}`)),
                 ]),
-              ]) as unknown as SerializedEditorState,
+              ]) as SerializedEditorState,
             ],
       ),
     },

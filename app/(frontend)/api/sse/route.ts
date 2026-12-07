@@ -59,7 +59,7 @@ export async function GET(request: Request): Promise<Response> {
 
     try {
       const { user } = await payload.auth({
-        req: request as unknown as PayloadRequest,
+        req: request as PayloadRequest,
         headers: request.headers,
       })
 

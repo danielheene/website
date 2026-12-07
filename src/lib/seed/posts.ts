@@ -294,7 +294,7 @@ const lexicalArticle = ({
     ),
   )
 
-  return root(nodes) as unknown as BlogPostData['content']
+  return root(nodes) as BlogPostData['content']
 }
 
 /**
@@ -310,7 +310,7 @@ const lexicalExcerpt = (title: string) => {
       text(title, IS_ITALIC),
       text(' and the decisions that shaped it.'),
     ]),
-  ]) as unknown as BlogPostData['excerpt']
+  ]) as BlogPostData['excerpt']
 }
 
 const createSeedImage = async (payload: Payload, index: number): Promise<string> => {

@@ -79,7 +79,7 @@ export default defineConfig({
     // --- anti-slop: backlog remains, warn until each is cleared and promoted
     // to 'error' (same pattern as the pre-existing warnings below) ----------
     'anti-slop/no-array-filter-map': 'error',
-    'anti-slop/no-chained-type-assertions': 'warn',
+    'anti-slop/no-chained-type-assertions': 'error',
     'anti-slop/no-conditional-empty-object-spread': 'error',
     'anti-slop/no-known-value-widening': 'warn',
     'anti-slop/no-module-mocking': 'error',

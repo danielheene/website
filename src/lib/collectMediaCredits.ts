@@ -89,7 +89,7 @@ const resolveSourceLabel = async (
     })
 
     // SAFETY: only the selected fields are read, each type-checked below.
-    const fields = doc as unknown as Record<string, unknown>
+    const fields = doc as Record<string, unknown>
 
     // the main document holds the last published state; a never-published one is a draft
     if (hasDrafts && fields._status !== 'published') return null
@@ -307,7 +307,7 @@ export const collectMediaCredits = async (): Promise<MediaCredit[]> => {
           filename: doc.filename ?? '',
           attribution,
           // SAFETY: resolveThumbnailUrl only reads `url`, `sizes` and `thumbnails`, checking each.
-          thumbnailUrl: resolveThumbnailUrl(collection, doc as unknown as Record<string, unknown>),
+          thumbnailUrl: resolveThumbnailUrl(collection, doc as Record<string, unknown>),
           usages: [...usages.values()].sort((a, b) =>
             (a.title ?? a.collectionLabel).localeCompare(b.title ?? b.collectionLabel),
           ),

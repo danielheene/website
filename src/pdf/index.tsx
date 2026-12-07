@@ -16,11 +16,11 @@ import { lexicalToJSX } from '@/pdf/lib/lexicalToJSX'
 import { DocumentHeader, DocumentSection, DocumentSectionType } from '@/pdf/types'
 import type { BilingualLanguage } from '@/types/bilingualLanguage'
 
-const hyphenateEN = createHyphenator(enPattern as unknown as PatternsDefinition, {
+const hyphenateEN = createHyphenator(enPattern as PatternsDefinition, {
   async: false,
 }) as HyphenationFunctionSync
 
-const hyphenateDE = createHyphenator(dePattern as unknown as PatternsDefinition, {
+const hyphenateDE = createHyphenator(dePattern as PatternsDefinition, {
   async: false,
 }) as HyphenationFunctionSync
 

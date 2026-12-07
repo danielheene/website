@@ -286,6 +286,7 @@ const pageBlocks = (seed: string): Page['sections'] => {
   ]
 
   // SAFETY: each builder above produces the shape of its block's generated type
+  // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- dev-only fixtures built from untyped literals (string blockType, generic Lexical nodes); no single block type overlaps the union
   return blocks as unknown as Page['sections']
 }
 
@@ -306,7 +307,7 @@ const pageRichText = (seed: string): Page['richText'] => {
   ]
 
   // SAFETY: the node builders produce Lexical's serialized shape
-  return root(nodes) as unknown as Page['richText']
+  return root(nodes) as Page['richText']
 }
 
 /**
