@@ -17,7 +17,7 @@ export const IconItem: FunctionComponent<IconItemProps> = ({ name, children }) =
       type="button"
       aria-label={`Copy icon name "${name}" to clipboard`}
       className={cn(
-        'rounded-md border border-border bg-card shadow-[0_1px_3px_rgba(0,0,0,0.10)] dark:shadow-[0_2px_5px_rgba(0,0,0,0.20)]',
+        'rounded-md border border-border bg-card shadow-[0_1px_3px_color-mix(in_oklab,var(--color-black)_10%,transparent)] dark:shadow-[0_2px_5px_color-mix(in_oklab,var(--color-black)_20%,transparent)]',
         'flex size-[2em] flex-none items-center justify-center overflow-hidden text-[3rem] [&>img]:size-[1em] [&>svg]:size-[1em]',
       )}
       onClick={async () => {

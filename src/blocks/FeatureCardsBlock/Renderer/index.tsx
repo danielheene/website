@@ -78,7 +78,7 @@ const FeatureCardItem = ({ size, color, title, text, image, link }: FeatureCard)
       {/* Soft light from the top, then grain over everything. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,rgb(255_255_255/0.35),transparent)]"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,color-mix(in_oklab,var(--color-white)_35%,transparent),transparent)]"
       />
       <div
         aria-hidden

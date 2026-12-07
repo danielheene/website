@@ -95,7 +95,7 @@ export default defineConfig({
 
     // --- tailwindcss: backlog remains, warn until cleared -------------------
     'tailwindcss/no-unknown-classes': 'off', // disabled due to classnames are needed for react-email and payload
-    'tailwindcss/no-hardcoded-colors': 'warn',
+    'tailwindcss/no-hardcoded-colors': 'error',
     'tailwindcss/no-dynamic-classes': 'error',
     'tailwindcss/no-conflicting-classes': 'error',
     'tailwindcss/no-contradicting-variants': 'error',

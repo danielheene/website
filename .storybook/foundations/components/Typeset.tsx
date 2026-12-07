@@ -76,7 +76,7 @@ export const FONT_FACES: Record<FontFaceId, FontFace> = {
 
 const CARD = cn([
   'rounded-md border border-border bg-card',
-  'shadow-[0_1px_3px_rgb(0_0_0/10%)] dark:shadow-[0_2px_5px_rgb(0_0_0/20%)]',
+  'shadow-[0_1px_3px_color-mix(in_oklab,var(--color-black)_10%,transparent)] dark:shadow-[0_2px_5px_color-mix(in_oklab,var(--color-black)_20%,transparent)]',
 ])
 
 const weightLabel = (weight: number) => `${weight} · ${WEIGHT_NAMES.get(weight) ?? ''}`

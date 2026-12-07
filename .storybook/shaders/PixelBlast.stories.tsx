@@ -104,7 +104,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div className="relative aspect-video w-full max-w-4xl overflow-hidden rounded-xl bg-[#0a0a0f] shadow-2xl">
+      <div className="relative aspect-video w-full max-w-4xl overflow-hidden rounded-xl bg-gray-950 shadow-2xl">
         <Story />
       </div>
     ),
