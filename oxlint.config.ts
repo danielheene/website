@@ -97,7 +97,7 @@ export default defineConfig({
     'tailwindcss/no-unknown-classes': 'off', // disabled due to classnames are needed for react-email and payload
     'tailwindcss/no-hardcoded-colors': 'warn',
     'tailwindcss/no-dynamic-classes': 'warn',
-    'tailwindcss/no-conflicting-classes': 'warn',
+    'tailwindcss/no-conflicting-classes': 'error',
     'tailwindcss/no-contradicting-variants': 'warn',
 
     'typescript/no-explicit-any': 'error',
