@@ -2,16 +2,11 @@ import { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-mongodb'
 
 import { pad } from 'lodash-es'
 
-import {
-  FOOTER_NAVIGATION_COLUMN_SLUG_PREFIX,
-  META_NAVIGATION_SLUG,
-  HEADER_NAVIGATION_SLUG,
-} from '@/collections/NavMenus/constants'
 import { extractErrorMessage } from '@/lib/extractErrorMessage'
 import { root, paragraph, text, heading, list, link } from '@/lib/seed/lexical'
 import { BlockSlug } from '@/types/blocks'
 import { CollectionSlug } from '@/types/collections'
-import { NavMenu, Page } from '@/types/payload'
+import { Page } from '@/types/payload'
 
 const blockNode = (blockType: string) => ({
   type: 'block',
@@ -39,12 +34,6 @@ const pageLink = (page: Page) => ({
     relationTo: CollectionSlug.Pages,
     value: page.id,
   },
-})
-
-const customLink = (text: string, url: string) => ({
-  linkType: 'custom' as const,
-  text,
-  url,
 })
 
 const asPageField = <T>(value: ResumeSection[] | ReturnType<typeof root>): T => value as T
@@ -157,62 +146,6 @@ export async function up({ payload, req, session: _session }: MigrateUpArgs): Pr
   ]).catch((error) => {
     payload.logger.error(extractErrorMessage(error))
   })
-
-  /**
-   * BUILDING INITIAL NAVIGATION MENUS
-   */
-  printSectionHeader('Building Initial Navigation Menus')
-
-  await Promise.all([
-    createNavMenu(migration, {
-      slug: HEADER_NAVIGATION_SLUG,
-      title: 'Header',
-      description: 'Header Navigation',
-      entries: [
-        customLink('Resume', '/resume'),
-        customLink('Blog', '/blog'),
-        customLink('About Me', '/about-me'),
-      ],
-    }),
-    createNavMenu(migration, {
-      slug: `${FOOTER_NAVIGATION_COLUMN_SLUG_PREFIX}-01`,
-      title: 'General',
-      description: 'Footer Navigation: General Column',
-      entries: [customLink('Home', '/'), customLink('About Me', '/about-me')],
-    }),
-    createNavMenu(migration, {
-      slug: `${FOOTER_NAVIGATION_COLUMN_SLUG_PREFIX}-02`,
-      title: 'Blog',
-      description: 'Footer Navigation: Blog Column',
-      entries: [
-        customLink('Featured Posts', '/blog/featured'),
-        customLink('All Posts', '/blog'),
-        customLink('All Projects', '/blog/projects'),
-      ],
-    }),
-    createNavMenu(migration, {
-      slug: `${FOOTER_NAVIGATION_COLUMN_SLUG_PREFIX}-03`,
-      title: 'Resume',
-      description: 'Footer Navigation: Resume Column',
-      entries: [
-        customLink('Resume', '/resume'),
-        customLink('Download Document', '/resume/latest'),
-        customLink('Validate Document', '/resume/validate'),
-      ],
-    }),
-    createNavMenu(migration, {
-      slug: META_NAVIGATION_SLUG,
-      title: 'Meta Navigation',
-      description: 'Meta Navigation',
-      entries: [
-        customLink('Legal Notice', '/legal-notice'),
-        customLink('Privacy Policy', '/privacy-policy'),
-        customLink('llms.txt', '/llms.txt'),
-      ],
-    }),
-  ]).catch((error) => {
-    payload.logger.error(extractErrorMessage(error))
-  })
 }
 
 export async function down({
@@ -247,36 +180,6 @@ async function createPage(
     return createdPage
   } catch (error) {
     payload.logger.error(`[ERROR] creating page: ${page.title} [${page.slug}]`)
-    payload.logger.error(extractErrorMessage(error))
-
-    return null
-  }
-}
-
-async function createNavMenu(
-  { payload, req }: Pick<MigrateUpArgs, 'payload' | 'req'>,
-  menu: Pick<NavMenu, 'slug' | 'title' | 'entries' | 'description'>,
-): Promise<NavMenu | null> {
-  try {
-    const createdNavMenu = await payload.create({
-      collection: CollectionSlug.NavMenus,
-      context: {
-        skipRevalidate: true,
-      },
-      data: {
-        ...menu,
-        protected: true,
-        _status: 'published',
-      },
-      draft: false,
-      req,
-    })
-
-    payload.logger.info(`[SUCCESS] creating nav menu: ${menu.title} [${menu.slug}]`)
-
-    return createdNavMenu
-  } catch (error) {
-    payload.logger.error(`[ERROR] creating nav menu: ${menu.title} [${menu.slug}]`)
     payload.logger.error(extractErrorMessage(error))
 
     return null

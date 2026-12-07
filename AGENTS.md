@@ -267,10 +267,11 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   still waiting under that key. The list view's menu and `bun run regenerate` go through the
   `regenerate` task, which queues one job per document. A new derived field becomes a step or a
   task in `DOCUMENT_TASK_DEFINITIONS`.
-- **Migrations**: `src/migrations/` starts with a baseline that creates the protected pages with the
-  content they need to render (résumé block captions, the legal notice's data blocks) and their
-  navigation menus. Content a fresh database needs goes into that baseline; add a new migration
-  only to reshape data that already exists.
+- **Migrations**: `src/migrations/` builds a fresh database in one migration per scope: pages
+  (the protected pages with the content they need to render), navigation menus, settings globals,
+  skill tags, skills, jobs, projects, customers and blog topics. Their data lives in
+  `src/migrations/fixtures/`; skills and jobs find their skill tags by slug. Content a fresh
+  database needs goes into these; add a new migration only to reshape data that already exists.
 - **Large screens**: beyond 1920px the root font size grows with the viewport
   (`src/styles/frontend.css`), so rem-based layout scales up on large and smart screens. Size
   layout in rem (Tailwind's scale), not px, or it won't follow.
