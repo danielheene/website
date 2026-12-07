@@ -10,6 +10,7 @@ const run: TaskHandler<TaskSlug['Regenerate']> = async ({ input, req: { payload 
       task: input.task,
       collection: input.collection,
       steps: input.steps ?? [],
+      ids: input.ids ?? [],
     }),
   },
 })

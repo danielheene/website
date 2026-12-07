@@ -42,6 +42,11 @@ export type DocumentTaskDefinition = {
   collections: string[] | 'tracked'
   /** Parts the editor can pick from; a task without steps always does all of its work. */
   steps: DocumentTaskStep[]
+  /**
+   * Upkeep rather than generated content: the list view offers it as its own menu entry
+   * instead of a checkbox in the combined Regenerate dialog.
+   */
+  standalone?: boolean
 }
 
 const MEDIA_COLLECTIONS = [
@@ -156,6 +161,7 @@ export const DOCUMENT_TASK_DEFINITIONS: Record<DocumentTask, DocumentTaskDefinit
     keyPrefix: 'sync-references',
     collections: 'tracked',
     steps: [],
+    standalone: true,
   },
   [TaskSlug.RevalidateDocument]: {
     label: 'Revalidate cache',
@@ -169,8 +175,13 @@ export const DOCUMENT_TASK_DEFINITIONS: Record<DocumentTask, DocumentTaskDefinit
       CollectionSlug.ResumeDocuments,
     ],
     steps: [],
+    standalone: true,
   },
 }
+
+/** Whether a task is listed in the combined Regenerate dialog rather than on its own. */
+export const isRegenerateTask = (task: DocumentTask): boolean =>
+  !DOCUMENT_TASK_DEFINITIONS[task].standalone
 
 /** The step names a task may receive; `[]` for a task without steps. */
 export const documentTaskStepNames = (task: DocumentTask): string[] =>

@@ -9,3 +9,26 @@
   flex-direction: column;
   gap: calc(var(--base) * 0.5);
 }
+
+.document-tasks-menu__tasks {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--base) * 0.75);
+}
+
+.document-tasks-menu__task {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--base) * 0.25);
+}
+
+.document-tasks-menu__task .document-tasks-menu__steps {
+  padding-left: calc(var(--base) * 1.5);
+}
+
+.document-tasks-menu__description {
+  margin: 0;
+  padding-left: calc(var(--base) * 1.5);
+  color: var(--theme-elevation-500);
+  font-size: 0.875em;
+}

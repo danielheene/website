@@ -7,6 +7,7 @@ import { EditIcon, Link, useConfig, useListDrawerContext, useTableColumns } from
 
 import { cn } from 'tailwind-variants'
 
+import { useReportGroupSelection } from '@/components/AdminPanel/DocumentTasksMenu/groupSelection'
 import { Icon } from '@/components/Icon'
 
 type DrawerLinkProps = {
@@ -42,6 +43,8 @@ export const LinkedTitleCell = ({
   linkURL,
   viewType,
 }: LinkedTitleCellProps) => {
+  useReportGroupSelection()
+
   const {
     config: {
       routes: { admin: adminRoute },
