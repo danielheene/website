@@ -2,6 +2,7 @@ import type { Payload } from 'payload'
 
 import { SHADER_PRESET_META } from '@/components/HeroMedia/shaderPresetMeta'
 import { generateSlug } from '@/lib/generateSlug'
+import { clearReferences } from '@/lib/references'
 import {
   chance,
   codeBlock,
@@ -591,6 +592,13 @@ export const cleanPosts = async (
         skipRevalidate: true,
       },
       trash: true,
+    })
+    // the delete only queues the sync that drops these rows; the guard of the media and
+    // topics deleted next must not still count this document
+    await clearReferences({
+      payload,
+      sourceCollection: CollectionSlug.BlogPosts,
+      sourceId: String(post.id),
     })
     deleted += 1
   }
