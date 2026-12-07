@@ -212,11 +212,9 @@ async function ResumeDocument({ params }: PageProps<'/resume/[slug]'>) {
                     label="Download"
                     subline="English Version"
                   />
-                  {checksumEntries
-                    .filter((entry) => entry.locale === 'en')
-                    .map((entry) => (
-                      <ChecksumRow key={entry.locale} {...entry} />
-                    ))}
+                  {checksumEntries.flatMap((entry) =>
+                    entry.locale === 'en' ? [<ChecksumRow key={entry.locale} {...entry} />] : [],
+                  )}
                 </div>
               )}
               {documentDe?.url && (
@@ -229,11 +227,9 @@ async function ResumeDocument({ params }: PageProps<'/resume/[slug]'>) {
                     label="Download"
                     subline="German Version"
                   />
-                  {checksumEntries
-                    .filter((entry) => entry.locale === 'de')
-                    .map((entry) => (
-                      <ChecksumRow key={entry.locale} {...entry} />
-                    ))}
+                  {checksumEntries.flatMap((entry) =>
+                    entry.locale === 'de' ? [<ChecksumRow key={entry.locale} {...entry} />] : [],
+                  )}
                 </div>
               )}
             </div>

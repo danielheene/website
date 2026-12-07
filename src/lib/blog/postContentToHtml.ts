@@ -201,9 +201,11 @@ const converters: HTMLConvertersFunction<PostNodeTypes> = ({ defaultConverters }
     // columns collapse to consecutive sections — a reader has no grid
     [BlockSlug.TwoColumnContent]: ({ node }) =>
       [node.fields?.contentLeft, node.fields?.contentRight]
-        .map((column: RichTextData) => postContentToHtml(column))
-        .filter(Boolean)
-        .map((html) => `<div>${html}</div>`)
+        .flatMap((column: RichTextData) => {
+          const html = postContentToHtml(column)
+
+          return html ? [`<div>${html}</div>`] : []
+        })
         .join(''),
     [BlockSlug.LinkGroup]: ({ node }) => {
       const items = (
