@@ -210,9 +210,7 @@ const buildJsxConverters =
         ).relationTo
 
         if (relationTo === CollectionSlug.MediaVideos) {
-          // the first thumbnail is the poster frame produced by the
-          // GenerateVideoThumbnails task; its blurDataURL drives the blur-up
-          const thumbnail = (
+          const video = (
             args.node as {
               value?: {
                 thumbnails?: {
@@ -221,9 +219,18 @@ const buildJsxConverters =
                     blurDataURL?: string
                   }
                 }[]
+                captions?: string | { url?: string | null } | null
               }
             }
-          ).value?.thumbnails?.[0]?.value
+          ).value
+
+          // the first thumbnail is the poster frame produced by the
+          // GenerateVideoThumbnails task; its blurDataURL drives the blur-up
+          const thumbnail = video?.thumbnails?.[0]?.value
+
+          // populated only when the rich text was loaded deep enough
+          const captions = video?.captions
+          const captionsURL = captions && typeof captions === 'object' ? captions.url : undefined
 
           return (
             <div className={layoutClass}>
@@ -231,6 +238,7 @@ const buildJsxConverters =
                 url={value.url}
                 thumbnailURL={thumbnail?.url}
                 blurDataURL={thumbnail?.blurDataURL}
+                captionsURL={captionsURL ?? undefined}
                 width={value.width}
                 height={value.height}
                 className="w-full rounded-lg"

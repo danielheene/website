@@ -158,7 +158,6 @@ export default defineConfig({
     'jsx-a11y/prefer-tag-over-role': 'warn',
     'jsx-a11y/no-noninteractive-element-interactions': 'warn',
     'jsx-a11y/control-has-associated-label': 'warn',
-    'jsx-a11y/media-has-caption': 'warn',
 
     // Both are in the correctness category but force full module resolution,
     // the single biggest oxlint slowdown; Biome had no equivalent either.

@@ -32,6 +32,8 @@ const FILE_MIME_TYPES = [
   'text/x-markdown',
   'text/plain',
   'text/csv',
+  // WebVTT captions for videos
+  'text/vtt',
   // office documents
   'application/msword',
   'application/vnd.ms-excel',
