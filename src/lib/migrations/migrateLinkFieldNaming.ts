@@ -19,7 +19,7 @@ const isPlainObject = (value: unknown): value is Record<string, unknown> => {
  * of the two (partially migrated, or a link with only `url` set and no
  * relationship key at all) is still recognized.
  */
-const isLinkShaped = (value: Record<string, unknown>): boolean =>
+const isLinkValue = (value: Record<string, unknown>): boolean =>
   'linkType' in value && ('reference' in value || 'doc' in value || 'url' in value)
 
 /**
@@ -55,7 +55,7 @@ export const migrateLinkFieldNaming = (
       next[key] = walk(value)
     }
 
-    if (!isLinkShaped(next)) return next
+    if (!isLinkValue(next)) return next
 
     let touched = false
 

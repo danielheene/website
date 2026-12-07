@@ -81,7 +81,7 @@ type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLoc
 const MAX_CLICKS = 10
 const INTRO_SECONDS = 1.8
 
-const SHAPES: Record<string, number> = {
+const VARIANT_INDEX: Record<string, number> = {
   square: 0,
   circle: 1,
   triangle: 2,
@@ -662,7 +662,7 @@ export const PixelBlast = ({
   const wakeRef = useRef<(() => void) | null>(null)
 
   const settings: Settings = {
-    variant: SHAPES[variant] ?? 0,
+    variant: VARIANT_INDEX[variant] ?? 0,
     pixelSize: Math.max(0.5, pixelSize),
     color,
     accentColor: accentColor || color,
