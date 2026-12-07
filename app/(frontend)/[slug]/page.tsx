@@ -36,7 +36,7 @@ export async function generateStaticParams() {
     config,
   })
 
-  const { docs = [] } = await payload.find({
+  const { docs } = await payload.find({
     collection: CollectionSlug.Pages,
     draft: false,
     limit: 1000,
@@ -61,6 +61,9 @@ export async function generateStaticParams() {
   }))
 }
 
+// app/(frontend)/page.tsx renders the home page through this route without a slug
+type SlugPageProps = { params: Promise<{ slug?: string }> }
+
 export default async function PageShell(props: PageProps<'/[slug]'>) {
   return (
     <Suspense fallback={<PageFallback />}>
@@ -69,7 +72,7 @@ export default async function PageShell(props: PageProps<'/[slug]'>) {
   )
 }
 
-async function Page({ params }: PageProps<'/[slug]'>) {
+async function Page({ params }: SlugPageProps) {
   const { slug = 'home' } = await params
   const { isEnabled: draft } = await draftMode()
 
@@ -180,7 +183,7 @@ async function Page({ params }: PageProps<'/[slug]'>) {
   )
 }
 
-export async function generateMetadata({ params }: PageProps<'/[slug]'>): Promise<Metadata> {
+export async function generateMetadata({ params }: SlugPageProps): Promise<Metadata> {
   const { slug = 'home' } = await params
   const doc = await fetchPageBySlug({ slug })
 

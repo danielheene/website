@@ -12,9 +12,8 @@ import tailwindcss from 'oxlint-tailwindcss/config'
  * types domains, with the same rules switched off or down to warnings.
  */
 export default defineConfig({
-  // Off until the strict-mode typing refactor: it adds 66 errors today.
   options: {
-    typeAware: false,
+    typeAware: true,
   },
   extends: [tailwindcss()],
   settings: {

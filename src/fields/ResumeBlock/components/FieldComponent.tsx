@@ -8,7 +8,7 @@ import { cn } from 'tailwind-variants'
 
 export interface FieldComponentProps extends GroupFieldClientProps {
   imageSrc: string
-  variant: 'primary' | 'default'
+  variant?: 'primary' | 'default'
 }
 
 export const FieldComponent = memo(

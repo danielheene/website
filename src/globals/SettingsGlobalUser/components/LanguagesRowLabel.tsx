@@ -10,7 +10,7 @@ import styles from './SharedRowLabel.module.css'
 type RowLabelData = NonNullable<GlobalUserSettings['languages']>[number]
 
 export const LanguagesRowLabel = () => {
-  const { data: { language, proficiency } = {} } = useRowLabel<RowLabelData>()
+  const { data: { language, proficiency } = {} } = useRowLabel<RowLabelData | undefined>()
 
   return (
     <div className={styles.Root}>

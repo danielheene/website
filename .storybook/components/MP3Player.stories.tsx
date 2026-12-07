@@ -13,7 +13,7 @@ const createToneUrl = (seconds: number): string => {
   const view = new DataView(new ArrayBuffer(44 + samples * 2))
 
   const writeText = (offset: number, text: string) =>
-    [...text].forEach((char, index) => view.setUint8(offset + index, char.charCodeAt(0)))
+    text.split('').forEach((char, index) => view.setUint8(offset + index, char.charCodeAt(0)))
 
   writeText(0, 'RIFF')
   view.setUint32(4, 36 + samples * 2, true)

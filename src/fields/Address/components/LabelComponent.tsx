@@ -73,7 +73,7 @@ export const LabelComponent: GroupFieldLabelClientComponent = ({ field, path }) 
   const updateLocale = useCallback(
     (locale: BilingualLanguage) => {
       setLocale(locale)
-      setPreference(preferenceKey, locale)
+      void setPreference(preferenceKey, locale)
     },
     [preferenceKey, setPreference],
   )
@@ -82,7 +82,7 @@ export const LabelComponent: GroupFieldLabelClientComponent = ({ field, path }) 
    * load locale from preferences on initial render
    */
   useEffect(() => {
-    getPreference<BilingualLanguage>(preferenceKey).then((storedLocale) =>
+    void getPreference<BilingualLanguage>(preferenceKey).then((storedLocale) =>
       setLocale(storedLocale ?? 'en'),
     )
   }, [getPreference, preferenceKey])

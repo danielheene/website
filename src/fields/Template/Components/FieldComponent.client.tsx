@@ -88,13 +88,13 @@ export const FieldComponentClient = ({
     })
 
     if (prevTemplateDataRef.current !== currentData) {
-      Promise.all(renderLocale.map((locale) => renderTemplate({ template, data, locale }))).then(
-        (outcomes) => {
-          setRenderedResults(outcomes.map(({ result }) => result ?? ''))
-          setRenderedErrors(outcomes.map(({ error }) => error))
-          prevTemplateDataRef.current = currentData
-        },
-      )
+      void Promise.all(
+        renderLocale.map((locale) => renderTemplate({ template, data, locale })),
+      ).then((outcomes) => {
+        setRenderedResults(outcomes.map(({ result }) => result ?? ''))
+        setRenderedErrors(outcomes.map(({ error }) => error))
+        prevTemplateDataRef.current = currentData
+      })
     }
   }, [template, data, renderLocale])
 

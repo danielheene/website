@@ -90,8 +90,13 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   5. relative imports
   6. style imports
   Run `bun run lint:fix` (or your editor's Oxc integration) instead of manually sorting imports.
-- `tsconfig.json` has `"strict": false` — do not rely on the compiler to catch null/undefined
-  bugs; be explicit and defensive, especially in Payload hooks and access-control functions.
+- `tsconfig.json` has `"strict": true`. Payload's generated types mark most fields
+  `| null | undefined`: handle the empty case (a default, an early return, a thrown error in a
+  job handler) rather than casting it away.
+- Oxlint runs type-aware (`options.typeAware`, via `oxlint-tsgolint`), so rules such as
+  `typescript/no-floating-promises` and `typescript/restrict-template-expressions` are errors:
+  mark a fire-and-forget promise with `void`, and pass errors through `extractErrorMessage()`
+  before putting them in a string.
 - `import type` vs. value imports is **not** enforced (`typescript/consistent-type-imports` is off) — either style is
   accepted, but prefer `import type` for type-only imports for clarity when touching a file.
 
@@ -357,7 +362,9 @@ only when `PAYLOAD_JOBS_ENABLE_APP_WORKERS=true` (default `false`).
 - `bun run lint` passes but reports pre-existing warnings, mostly `no-explicit-any`, `no-unused-vars`,
   `no-img-element`, the React Compiler rules (`set-state-in-effect`, `purity`, `refs`), and the
   backlog of the `tailwindcss/*` and vendored `anti-slop/*` rules (`tools/oxlint/anti-slop/`), which
-  `oxlint.config.ts` keeps at `warn` until they are cleaned up.
+  `oxlint.config.ts` keeps at `warn` until they are cleaned up. Type-aware linting adds
+  `typescript/no-unsafe-assignment`, mostly where untyped data enters (`response.json()`, lodash
+  `get`, WebGL calls, Payload hook data); parse such input at the boundary when touching it.
 - A leftover debug `console.log` (`src/components/VideoMedia/VideoMedia.tsx`) and commented-out dead
   code (e.g. `src/collections/ResumeSkills/index.ts`,
   `src/components/ResumeRenderer/sections/Hero/Hero.tsx`) exist and should be cleaned up

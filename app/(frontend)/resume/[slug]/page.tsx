@@ -55,7 +55,7 @@ export async function generateStaticParams() {
     config,
   })
 
-  const { docs = [] } = await payload.find({
+  const { docs } = await payload.find({
     collection: CollectionSlug.ResumeDocuments,
     draft: false,
     limit: 1000,

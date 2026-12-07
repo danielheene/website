@@ -95,7 +95,7 @@ export const resolveRelations = async <T>(data: T): Promise<ResolvedRelations<T>
        * Unresolved reference (string id): stop on a cycle, otherwise fetch the
        * document and continue walking it. A stale reference resolves to null.
        */
-      const reference = `${node.relationTo}:${node.value}`
+      const reference = `${node.relationTo}:${String(node.value)}`
 
       if (seen.has(reference))
         return {

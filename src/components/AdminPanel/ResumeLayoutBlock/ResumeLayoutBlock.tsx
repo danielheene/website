@@ -9,7 +9,7 @@ import { cn } from 'tailwind-variants'
 export interface ResumeLayoutBlockProps extends GroupFieldClientProps {
   imageSrc: string
   editHref: string
-  backgroundColor: 'primary' | 'default'
+  backgroundColor?: 'primary' | 'default'
 }
 
 export const ResumeLayoutBlock = memo(

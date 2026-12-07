@@ -10,6 +10,7 @@ import {
   stripExtension,
   toMediaImageRelations,
 } from '@/jobs-queue/lib/thumbnails'
+import { extractErrorMessage } from '@/lib/extractErrorMessage'
 import { CollectionSlug } from '@/types/collections'
 import { TaskSlug } from '@/types/jobs-queue'
 
@@ -118,7 +119,7 @@ const run: TaskHandler<TaskSlug['GenerateVideoThumbnails']> = async ({
     try {
       await deleteThumbnails(payload, video.thumbnails)
     } catch (error) {
-      payload.logger.error(`Failed to delete old video thumbnail: ${error}`)
+      payload.logger.error(`Failed to delete old video thumbnail: ${extractErrorMessage(error)}`)
     }
   }
 

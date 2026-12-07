@@ -30,7 +30,7 @@ export function useSectionData<T>(
     let isCancelled = false
 
     setIsLoading(true)
-    fetchFn(selectedInterval)
+    void fetchFn(selectedInterval)
       .then((result) => {
         if (!isCancelled) setData(result)
       })

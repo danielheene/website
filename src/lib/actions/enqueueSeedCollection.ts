@@ -44,7 +44,7 @@ export const enqueueSeedCollection = async (
   }
 
   if (!isSeedMode(args.mode)) {
-    throw new Error(`Unknown seed mode: "${args.mode}"`)
+    throw new Error(`Unknown seed mode: "${String(args.mode)}"`)
   }
 
   const payload = await getPayload({

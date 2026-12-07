@@ -23,7 +23,7 @@ export const fetchResumeSkills = async (locale: BilingualLanguage = 'en', draft 
     config,
   })
 
-  const { docs = [] } = await payload.find({
+  const { docs } = await payload.find({
     collection: CollectionSlug.ResumeSkills,
     draft,
     pagination: false,
