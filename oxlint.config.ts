@@ -102,7 +102,6 @@ export default defineConfig({
 
     'typescript/no-explicit-any': 'warn',
     'typescript/no-unsafe-assignment': 'warn',
-    'typescript/no-useless-default-assignment': 'warn',
     'typescript/no-redundant-type-constituents': 'off',
     'typescript/no-base-to-string': 'off',
 
