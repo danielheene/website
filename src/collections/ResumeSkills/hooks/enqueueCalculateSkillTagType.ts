@@ -1,8 +1,9 @@
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, PayloadRequest } from 'payload'
 
-import { difference, get, union } from 'lodash-es'
+import { difference, union } from 'lodash-es'
 
 import { isUnpublishedDraftSave } from '@/collections/shared/isUnpublishedDraftSave'
+import { skillTagIds } from '@/collections/shared/skillTagIds'
 import { enqueueDocumentTaskById } from '@/lib/documentTasks/enqueueDocumentTask'
 import { CollectionSlug } from '@/types/collections'
 import { TaskSlug } from '@/types/jobs-queue'
@@ -40,8 +41,8 @@ export const enqueueCalculateSkillTagType: CollectionAfterChangeHook<ResumeSkill
     previousDoc?._status !== doc._status ||
     Boolean(previousDoc?.deletedAt) !== Boolean(doc.deletedAt)
 
-  const prevTags = get(previousDoc, 'skillTags', []).map(({ value }) => String(value))
-  const nextTags = get(doc, 'skillTags', []).map(({ value }) => String(value))
+  const prevTags = skillTagIds(previousDoc)
+  const nextTags = skillTagIds(doc)
 
   const changedTags = everyTagAffected
     ? union(prevTags, nextTags)
@@ -59,10 +60,7 @@ export const enqueueCalculateSkillTagType: CollectionAfterChangeHook<ResumeSkill
 export const enqueueCalculateSkillTagTypeAfterDelete: CollectionAfterDeleteHook<
   ResumeSkillData
 > = async ({ doc, req }) => {
-  await queueForTags(
-    req,
-    get(doc, 'skillTags', []).map(({ value }) => String(value)),
-  )
+  await queueForTags(req, skillTagIds(doc))
 
   return doc
 }
