@@ -13,7 +13,9 @@ import { generateSlug } from '@/lib/generateSlug'
 export const generateSlugHook =
   (fieldToUse: string): FieldHook =>
   ({ data, operation, value }) => {
-    const isPublished = ['create', 'update'].includes(operation) && data?._status === 'published'
+    const isPublished =
+      (operation === 'create' || operation === 'update') && data?._status === 'published'
+
     const hasSlugValue = typeof value === 'string' && value?.trim() !== ''
 
     if (isPublished && !hasSlugValue) {

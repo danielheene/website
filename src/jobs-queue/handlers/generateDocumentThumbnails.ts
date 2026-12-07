@@ -38,13 +38,17 @@ const run: TaskHandler<TaskSlug['GenerateDocumentThumbnails']> = async ({
     },
   })
 
+  if (!document.url) {
+    throw new Error(`Document ${documentId} has no URL`)
+  }
+
   const parser = new PDFParse({
     url: document.url,
   })
 
   const { pages: thumbnails } = await (async () => {
     try {
-      return await parser.getScreenshot({ first: maxThumbnails })
+      return await parser.getScreenshot({ first: maxThumbnails ?? undefined })
     } finally {
       await parser.destroy()
     }

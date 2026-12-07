@@ -27,7 +27,9 @@ export const resolveSkillTagType = (
 
     if (
       count > best ||
-      (count === best && SKILL_TYPE_ORDER.indexOf(type) < SKILL_TYPE_ORDER.indexOf(resolved))
+      (resolved !== null &&
+        count === best &&
+        SKILL_TYPE_ORDER.indexOf(type) < SKILL_TYPE_ORDER.indexOf(resolved))
     ) {
       resolved = type
     }

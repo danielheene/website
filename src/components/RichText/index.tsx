@@ -339,7 +339,8 @@ const buildJsxConverters =
   }
 
 type Props = {
-  data: DefaultTypedEditorState
+  // Payload's rich-text fields are nullable; nothing renders for an empty value, as in Payload's own renderer
+  data: DefaultTypedEditorState | null | undefined
   enableGutter?: boolean
   enableProse?: boolean
   /**
@@ -370,11 +371,14 @@ export function RichText(props: Props) {
     headingIds,
     renderedBlocks,
     eagerImages: eagerImagesFromProps,
+    data,
     ...rest
   } = props
 
   const inheritedEagerImages = useContext(EagerImagesContext)
   const eagerImages = eagerImagesFromProps ?? inheritedEagerImages
+
+  if (!data) return null
 
   return (
     <EagerImagesContext value={eagerImages}>
@@ -388,6 +392,7 @@ export function RichText(props: Props) {
           enableProse && 'prose mx-auto',
           className,
         ])}
+        data={data}
         {...rest}
       />
     </EagerImagesContext>

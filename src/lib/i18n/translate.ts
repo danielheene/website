@@ -65,7 +65,7 @@ const translations = {
         sv: 'Swedish',
         uk: 'Ukrainian',
         zh: 'Chinese',
-      } as Record<LanguageCode, string>,
+      } as Record<NonNullable<LanguageCode>, string>,
       proficiency: {
         a1: 'A1: Beginner',
         a2: 'A2: Elementary',
@@ -74,7 +74,7 @@ const translations = {
         c1: 'C1: Advanced',
         c2: 'C2: Proficient',
         native: 'Native',
-      } as Record<LanguageProficiency, string>,
+      } as Record<NonNullable<LanguageProficiency>, string>,
     },
     skill: {
       label: {
@@ -148,7 +148,7 @@ const translations = {
         sv: 'Schwedisch',
         uk: 'Ukrainisch',
         zh: 'Chinesisch',
-      } as Record<LanguageCode, string>,
+      } as Record<NonNullable<LanguageCode>, string>,
       proficiency: {
         a1: 'A1: Anfänger',
         a2: 'A2: Grundkenntnisse',
@@ -157,7 +157,7 @@ const translations = {
         c1: 'C1: Verhandlungssicher',
         c2: 'C2: Nahezu muttersprachlich',
         native: 'Muttersprache',
-      } as Record<LanguageProficiency, string>,
+      } as Record<NonNullable<LanguageProficiency>, string>,
     },
     skill: {
       label: {
@@ -176,15 +176,9 @@ const translations = {
   },
 }
 
-type DotPrefix<T extends string> = T extends '' ? '' : `.${T}`
-
-type StringPaths<T> = T extends string
-  ? ''
-  : T extends object
-    ? {
-        [K in Extract<keyof T, string>]: `${K}${DotPrefix<StringPaths<T[K]>>}`
-      }[Extract<keyof T, string>]
-    : never
+type StringPaths<T> = {
+  [K in keyof T & string]: T[K] extends string ? K : `${K}.${StringPaths<T[K]>}`
+}[keyof T & string]
 
 export type TranslationKey = StringPaths<(typeof translations)[BilingualLanguage]>
 
@@ -193,7 +187,7 @@ export const translate = (
   key: TranslationKey,
   values?: Record<string, string>,
 ) => {
-  const template: string | null = get(translations[locale], key, null)
+  const template: string | undefined = get(translations[locale], key)
 
   if (!template) {
     console.warn(`Missing translation for key ${key}`)
@@ -203,9 +197,9 @@ export const translate = (
 
   return pupa(template, values || {}, {
     filters: {
-      MM: (value: string) => format(value, 'MM'),
-      dd: (value: string) => format(value, 'dd'),
-      yyyy: (value: string) => format(value, 'yyyy'),
+      MM: (value) => format(String(value), 'MM'),
+      dd: (value) => format(String(value), 'dd'),
+      yyyy: (value) => format(String(value), 'yyyy'),
     },
   })
 }

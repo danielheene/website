@@ -1,4 +1,4 @@
-import type { AccessArgs, CollectionConfig, FilterOptionsProps } from 'payload'
+import type { AccessArgs, CollectionConfig } from 'payload'
 
 import { PAGE_BLOCK_SLUGS, PAGE_RESUME_BLOCK_SLUGS } from '@/blocks'
 import { RESUME_PAGE_SLUG } from '@/collections/Pages/constants'
@@ -71,9 +71,9 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
     },
     defaultColumns: ['title', 'slug', 'status', 'updatedAt'],
     livePreview: {
-      url: ({ data }) => generatePreviewPath(CollectionSlug.Pages, data.slug),
+      url: ({ data }) => generatePreviewPath(CollectionSlug.Pages, data.slug ?? ''),
     },
-    preview: (data: Partial<Page>) => generatePreviewPath(CollectionSlug.Pages, data.slug),
+    preview: (data: Partial<Page>) => generatePreviewPath(CollectionSlug.Pages, data.slug ?? ''),
     components: {
       listMenuItems: seedActionsMenuItems(CollectionSlug.Pages, 'Pages'),
       views: {
@@ -217,7 +217,7 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
               blocks: [],
               blockReferences: PAGE_BLOCK_SLUGS,
               minRows: 1,
-              filterOptions: ({ data }: FilterOptionsProps<Page>) =>
+              filterOptions: ({ data }) =>
                 PAGE_BLOCK_SLUGS.filter((blockSlug) => {
                   if (PAGE_RESUME_BLOCK_SLUGS.includes(blockSlug))
                     return data?.slug === RESUME_PAGE_SLUG

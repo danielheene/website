@@ -21,7 +21,7 @@ export const ThemeSwitch = ({
   options = ['light', 'system', 'dark'],
   theme,
   setTheme,
-}: ThemeSwitchProps): JSX.Element => {
+}: ThemeSwitchProps): JSX.Element | null => {
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {

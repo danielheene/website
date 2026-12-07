@@ -1,4 +1,4 @@
-import type { UIFieldServerComponent, UIFieldServerProps } from 'payload'
+import type { UIFieldServerProps } from 'payload'
 
 import { get } from 'lodash-es'
 
@@ -11,7 +11,7 @@ type FieldComponentProps = {
   slugPath: string
 } & UIFieldServerProps
 
-export const FieldComponent: UIFieldServerComponent = async ({
+export const FieldComponent = async ({
   data,
   collectionSlug,
   clientField,
@@ -37,7 +37,7 @@ export const FieldComponent: UIFieldServerComponent = async ({
       path={path}
       pageUrl={pageUrl}
       faviconUrl={faviconUrl}
-      siteName={siteName}
+      siteName={siteName ?? undefined}
     />
   )
 }

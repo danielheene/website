@@ -30,7 +30,7 @@ const mergeSkillEntries = (
   const currentTypeMap = new Map(
     currentTypeSkills.map(({ id, content }) => [
       String(id),
-      convertLexicalToPlaintext({ data: content }).trim(),
+      content ? convertLexicalToPlaintext({ data: content }).trim() : '',
     ]),
   )
 

@@ -190,7 +190,8 @@ function mapAttachments(
     throw new APIError('Maximum of 10 attachments allowed', 400)
   }
 
-  return attachments.map((attachment) => {
+  // nodemailer's types aren't installed, so Payload's attachment type resolves to `any`
+  return attachments.map((attachment: { filename?: string; content?: string | Buffer }) => {
     if (!attachment.filename || !attachment.content) {
       throw new APIError('Attachment is missing filename or content', 400)
     }

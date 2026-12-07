@@ -11,12 +11,12 @@ const getPreferencesURL = async (preferencesKey: string) => {
 
 export const getPreferences = async <K extends string | null>(
   preferencesKey: string,
-): Promise<K> => {
+): Promise<K | null> => {
   'use server'
 
   const url = await getPreferencesURL(preferencesKey)
 
-  let data: K = null
+  let data: K | null = null
 
   try {
     data = await fetch(url, {
@@ -38,12 +38,12 @@ export const getPreferences = async <K extends string | null>(
 export const setPreferences = async <K extends string | null>(
   preferencesKey: string,
   preferencesValue: K,
-): Promise<K> => {
+): Promise<K | null> => {
   'use server'
 
   const url = await getPreferencesURL(preferencesKey)
 
-  let data: K = null
+  let data: K | null = null
 
   try {
     data = await fetch(url, {

@@ -26,7 +26,16 @@ vi.mock('./buildRouteIndex', () => ({
 /** A faithful in-memory stand-in for the hash commands the store uses. */
 const fakeRedis = () => {
   const hashes = new Map<string, Map<string, string>>()
-  const hash = (key: string) => hashes.get(key) ?? hashes.set(key, new Map()).get(key)
+  const hash = (key: string) => {
+    const existing = hashes.get(key)
+
+    if (existing) return existing
+
+    const created = new Map<string, string>()
+    hashes.set(key, created)
+
+    return created
+  }
 
   return {
     hashes,

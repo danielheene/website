@@ -89,12 +89,12 @@ function Sortable<EntryType extends SkillTypeSortable | SkillEntrySortable>({
     [entries, handleEntryMove],
   )
 
-  const handleDragStart = useCallback(({ event: _event, id }) => {
-    setIsDraggingItem(id)
+  const handleDragStart = useCallback(({ id }: { id: string | number }) => {
+    setIsDraggingItem(String(id))
   }, [])
 
   const handleDragEnd = useCallback(
-    ({ event: _event, moveFromIndex, moveToIndex }) => {
+    ({ moveFromIndex, moveToIndex }: { moveFromIndex: number; moveToIndex: number }) => {
       moveArrayItem(moveFromIndex, moveToIndex)
       setIsDraggingItem(null)
     },

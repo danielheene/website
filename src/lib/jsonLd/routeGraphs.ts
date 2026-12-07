@@ -142,7 +142,7 @@ export const careerGraph = ({ siteUrl, jobs, skillTags, projects }: CareerInput)
   }
 
   const occupations = jobs
-    .filter((job) => job.title)
+    .filter((job): job is typeof job & { title: string } => !!job.title)
     .map((job) =>
       generateOccupation({
         name: job.title,
@@ -165,7 +165,7 @@ export const careerGraph = ({ siteUrl, jobs, skillTags, projects }: CareerInput)
   if (knowsAbout.length > 0) person.knowsAbout = knowsAbout
 
   const works = projects
-    .filter((project) => project.title)
+    .filter((project): project is typeof project & { title: string } => !!project.title)
     .map((project) => {
       const post = related<{ slug?: string | null }>(project.relatedPost)
 

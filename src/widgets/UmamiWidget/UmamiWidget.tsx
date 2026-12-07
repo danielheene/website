@@ -30,10 +30,10 @@ export const UmamiWidget = async (_props: WidgetServerProps) => {
       endDate={endDate.toISOString()}
       minDate={minDate.toISOString()}
       maxDate={maxDate.toISOString()}
-      domain={domain}
-      name={name}
-      id={id}
-      teamId={teamId}
+      domain={domain ?? null}
+      name={name ?? null}
+      id={id ?? null}
+      teamId={teamId ?? null}
     />
   )
 }

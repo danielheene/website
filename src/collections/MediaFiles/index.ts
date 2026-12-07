@@ -99,7 +99,8 @@ export const MediaFiles: CollectionConfig<CollectionSlug['MediaFiles']> = {
 
         return `/api/${CollectionSlug.MediaImages}/file/${thumbnailFilename}`
       }
-      // return `/api/${CollectionSlug['MediaImages']}/file/${thumbnailFilename}`
+
+      return null
     },
   },
 

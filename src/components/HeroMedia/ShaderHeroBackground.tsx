@@ -1,5 +1,6 @@
 'use client'
 
+import type { ComponentType } from 'react'
 import dynamic from 'next/dynamic'
 
 import { defaultProps as crtWarpDefaults } from '@/components/Shaders/CRTWarp/config'
@@ -18,40 +19,27 @@ import type { ShaderPresetKey } from './shaderPresets'
  * these inside the component body would create a new lazy component on
  * every render, defeating memoization and risking remounts on re-render.
  */
-const SHADER_COMPONENTS: Record<ShaderPresetKey, ReturnType<typeof dynamic>> = {
-  'crt-warp': dynamic(() => import('@/components/Shaders/CRTWarp').then((mod) => mod.CRTWarp), {
-    ssr: false,
-  }),
-  darkveil: dynamic(() => import('@/components/Shaders/DarkVeil').then((mod) => mod.DarkVeil), {
-    ssr: false,
-  }),
-  dither: dynamic(() => import('@/components/Shaders/Dither').then((mod) => mod.Dither), {
-    ssr: false,
-  }),
-  'faulty-terminal': dynamic(
-    () => import('@/components/Shaders/FaultyTerminal').then((mod) => mod.FaultyTerminal),
-    {
-      ssr: false,
-    },
+// SAFETY: each shader is paired with its own defaults in SHADER_PROPS, so the map erases the props type.
+const lazyShader = <P extends object>(load: () => Promise<ComponentType<P>>) =>
+  dynamic(load, { ssr: false }) as ComponentType<object>
+
+const SHADER_COMPONENTS: Record<ShaderPresetKey, ComponentType<object>> = {
+  'crt-warp': lazyShader(() => import('@/components/Shaders/CRTWarp').then((mod) => mod.CRTWarp)),
+  darkveil: lazyShader(() => import('@/components/Shaders/DarkVeil').then((mod) => mod.DarkVeil)),
+  dither: lazyShader(() => import('@/components/Shaders/Dither').then((mod) => mod.Dither)),
+  'faulty-terminal': lazyShader(() =>
+    import('@/components/Shaders/FaultyTerminal').then((mod) => mod.FaultyTerminal),
   ),
-  'gradient-blinds': dynamic(
-    () => import('@/components/Shaders/GradientBlinds').then((mod) => mod.GradientBlinds),
-    {
-      ssr: false,
-    },
+  'gradient-blinds': lazyShader(() =>
+    import('@/components/Shaders/GradientBlinds').then((mod) => mod.GradientBlinds),
   ),
-  grainient: dynamic(() => import('@/components/Shaders/Grainient').then((mod) => mod.Grainient), {
-    ssr: false,
-  }),
-  'pixel-blast': dynamic(
-    () => import('@/components/Shaders/PixelBlast').then((mod) => mod.PixelBlast),
-    {
-      ssr: false,
-    },
+  grainient: lazyShader(() =>
+    import('@/components/Shaders/Grainient').then((mod) => mod.Grainient),
   ),
-  silk: dynamic(() => import('@/components/Shaders/Silk').then((mod) => mod.Silk), {
-    ssr: false,
-  }),
+  'pixel-blast': lazyShader(() =>
+    import('@/components/Shaders/PixelBlast').then((mod) => mod.PixelBlast),
+  ),
+  silk: lazyShader(() => import('@/components/Shaders/Silk').then((mod) => mod.Silk)),
 }
 
 /**

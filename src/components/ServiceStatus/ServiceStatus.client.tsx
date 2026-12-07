@@ -18,7 +18,7 @@ export const ServiceStatusClient = ({
   className,
   fetchStatus,
   initialStatus,
-}: ServiceStatusProps): JSX.Element => {
+}: ServiceStatusProps): JSX.Element | null => {
   const fetchIntervalRef = useRef<NodeJS.Timeout>(null)
   const [status, setStatus] = useState<OverallStatus | null>(initialStatus)
 

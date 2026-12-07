@@ -13,8 +13,8 @@ import { LanguageToggle } from '@/fields/Address/components/LanguageToggle'
 import type { BilingualLanguage } from '@/types/bilingualLanguage'
 
 export const LabelComponent: GroupFieldLabelClientComponent = ({ field, path }) => {
-  const fieldId = generateFieldId(path)
-  const preferenceKey = generatePreferenceKey(path)
+  const fieldId = generateFieldId(path ?? '')
+  const preferenceKey = generatePreferenceKey(path ?? '')
 
   /* Ref for accessing the field root element */
   const rootRef = useRef<HTMLElement>(null)
@@ -60,6 +60,8 @@ export const LabelComponent: GroupFieldLabelClientComponent = ({ field, path }) 
 
     /* release size lock after a short delay to enable default behavior */
     window.setTimeout(() => {
+      if (!renderFieldsRef.current) return
+
       renderFieldsRef.current.style.width = ''
       renderFieldsRef.current.style.height = ''
     }, 1000)
@@ -88,7 +90,7 @@ export const LabelComponent: GroupFieldLabelClientComponent = ({ field, path }) 
   return (
     <div className="flex w-full items-center justify-between gap-8">
       <h3 className={'m-0 flex items-end font-mono text-xl font-medium'}>
-        <span className="mr-2">{field.label as string}</span>
+        <span className="mr-2">{field?.label as string}</span>
         {locale && (
           <span className="mb-1 text-sm opacity-60">
             -{' '}

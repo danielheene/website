@@ -13,19 +13,22 @@ export const buildLanguageSection = async (locale: BilingualLanguage): Promise<L
     type: DocumentSectionType.Language,
     data: {
       headline: translate(locale, 'language.label.plural'),
-      entries: languages.map(
-        ({ language, proficiency }) =>
-          // `@/lib/seed/lexical` builders produce the exact JSON shape Lexical
-          // persists (see its module doc), but their TS types stay loose since
-          // they're meant for fixture generation — cast to the real
-          // `SerializedEditorState` shape the PDF schema expects.
-          root([
-            paragraph([
-              text(translate(locale, `language.name.${language}`), IS_BOLD),
-              text(': '),
-              text(translate(locale, `language.proficiency.${proficiency}`)),
-            ]),
-          ]) as unknown as SerializedEditorState,
+      entries: (languages ?? []).flatMap(({ language, proficiency }) =>
+        !language || !proficiency
+          ? []
+          : [
+              // `@/lib/seed/lexical` builders produce the exact JSON shape Lexical
+              // persists (see its module doc), but their TS types stay loose since
+              // they're meant for fixture generation — cast to the real
+              // `SerializedEditorState` shape the PDF schema expects.
+              root([
+                paragraph([
+                  text(translate(locale, `language.name.${language}`), IS_BOLD),
+                  text(': '),
+                  text(translate(locale, `language.proficiency.${proficiency}`)),
+                ]),
+              ]) as unknown as SerializedEditorState,
+            ],
       ),
     },
   }

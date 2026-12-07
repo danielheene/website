@@ -59,7 +59,8 @@ const MAX_LISTED_USAGES = 5
 
 /** Human label for a collection, falling back to its slug. */
 const labelFor = (payload: Payload, slug: string): string => {
-  const labels = payload.collections?.[slug]?.config?.labels
+  // SAFETY: an unknown slug finds no collection, which the optional chain handles
+  const labels = payload.collections?.[slug as keyof Payload['collections']]?.config?.labels
   const singular = labels?.singular
 
   return typeof singular === 'string' && singular ? singular : slug
@@ -87,7 +88,10 @@ const describeUsages = async (
       let title: string | null = null
 
       if (sourceType === 'collection') {
-        const titleField = payload.collections?.[sourceCollection]?.config?.admin?.useAsTitle
+        // SAFETY: an unknown slug finds no collection, which the optional chain handles
+        const titleField =
+          payload.collections?.[sourceCollection as keyof Payload['collections']]?.config?.admin
+            ?.useAsTitle
 
         if (titleField) {
           try {

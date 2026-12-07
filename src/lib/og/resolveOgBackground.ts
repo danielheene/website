@@ -8,7 +8,7 @@ const slideImageSrc = (slides: unknown): string | undefined => {
 
   if (firstSlide?.kind === 'image') return firstSlide.url
 
-  if (firstSlide?.kind === 'video') return firstSlide.poster
+  if (firstSlide?.kind === 'video') return firstSlide.poster ?? undefined
 
   if (firstSlide?.kind === 'shader') return SHADER_PRESET_MAP[firstSlide.presetKey]?.thumbnail.src
 

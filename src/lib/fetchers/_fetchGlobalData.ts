@@ -24,7 +24,7 @@ export const fetchGlobalData = async <T extends RegisteredGlobalSlug>(
     config,
   })
 
-  let data: string = await payload.kv.get(globalSlug)
+  let data = await payload.kv.get<string>(globalSlug)
 
   if (!data) {
     const rawData = await payload.findGlobal({

@@ -7,7 +7,7 @@ import type { GlobalUserSettings } from '@/types/payload'
 
 import styles from './SharedRowLabel.module.css'
 
-type RowLabelData = GlobalUserSettings['sameAs'][number]
+type RowLabelData = NonNullable<GlobalUserSettings['sameAs']>[number]
 
 export const SameAsRowLabel = () => {
   const { data: { icon, name, url } = {} } = useRowLabel<RowLabelData>()

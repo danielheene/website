@@ -22,8 +22,8 @@ const PreviewButtonClient = ({ getPreviewPathBase }: PreviewButtonClientProps) =
 
   const handleClick =
     (lang: BilingualLanguage = 'en', close: () => void = () => void 0) =>
-    (event: React.MouseEvent<HTMLButtonElement>) => {
-      event.preventDefault()
+    (event?: React.MouseEvent) => {
+      event?.preventDefault()
       window.open(`${previewPathBase}&lang=${lang}`, '_blank')
       close()
     }

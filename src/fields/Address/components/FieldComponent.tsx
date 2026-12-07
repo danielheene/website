@@ -34,8 +34,9 @@ export const FieldComponent: GroupFieldClientComponent = (props) => {
   useEffect(() => {
     if (rootRef.current) return
     rootRef.current = document.getElementById(fieldId)
-    rootRef.current.addEventListener(eventName, (event: CustomEvent) => {
-      setCurrentLocale(event.detail.locale)
+    rootRef.current?.addEventListener(eventName, (event) => {
+      // SAFETY: only syncBilingualAddress dispatches this event, always as a CustomEvent
+      setCurrentLocale((event as CustomEvent<{ locale: BilingualLanguage }>).detail.locale)
     })
   }, [fieldId])
 

@@ -94,6 +94,10 @@ const run: TaskHandler<TaskSlug['GenerateVideoThumbnails']> = async ({
 
   // The upload lives in S3, so the frame is decoded from a fetched copy
   // rather than from req.file (unavailable outside the upload request).
+  if (!video.url) {
+    throw new Error(`Video ${videoId} has no URL`)
+  }
+
   const response = await fetch(video.url)
 
   if (!response.ok) {

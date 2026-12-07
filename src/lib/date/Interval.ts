@@ -58,7 +58,9 @@ export class Interval {
       endDate ? new Date(endDate) : new Date(),
     ].sort((a, b) => a.getTime() - b.getTime()) as IntervalValue
 
-    if (this.#validateIntervalValue(tuple)) return tuple
+    this.#validateIntervalValue(tuple)
+
+    return tuple
   }
 
   get #durationMilliseconds(): number {

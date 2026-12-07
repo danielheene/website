@@ -27,7 +27,7 @@ const FieldComponent: React.FC<FieldComponentProps> = ({
     if (data) return generateSlug(data)
   }
 
-  const isProtected = getDataByPath<boolean>(protectedField)
+  const isProtected = protectedField ? getDataByPath<boolean>(protectedField) : false
 
   return (
     <TextFieldWithLockAndGenerate

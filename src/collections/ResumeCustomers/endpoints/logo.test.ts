@@ -75,7 +75,7 @@ describe('logoEndpoint', () => {
 
   it('answers 304 when the client already has this version', async () => {
     const first = await logoEndpoint.handler(request().req)
-    const etag = first.headers.get('etag')
+    const etag = first.headers.get('etag') ?? ''
 
     const second = await logoEndpoint.handler(request({ headers: { 'if-none-match': etag } }).req)
 

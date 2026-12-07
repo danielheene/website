@@ -28,7 +28,11 @@ export const FieldComponent: NumberFieldClientComponent = ({
   path,
 }: NumberFieldClientProps) => {
   const { label, admin } = field
-  const { description, placeholder: placeholderFromProps, readOnly, className } = admin
+  const description = admin?.description
+  // SAFETY: the number field's admin union widens placeholder to `{}`; every member declares this shape
+  const placeholderFromProps = admin?.placeholder as Record<string, string> | string | undefined
+  const readOnly = admin?.readOnly
+  const className = admin?.className
 
   const inputRef = useRef<HTMLInputElement>(null)
   const [localValue, setLocalValue] = useState<string>('')
@@ -45,9 +49,9 @@ export const FieldComponent: NumberFieldClientComponent = ({
     errorMessage,
     customComponents: {
       Description: DescriptionComponent,
-      Labe: LabelComponent,
+      Label: LabelComponent,
       Error: ErrorComponent,
-    },
+    } = {},
   } = useField<number>({
     path,
   })
@@ -70,7 +74,10 @@ export const FieldComponent: NumberFieldClientComponent = ({
   }, [setFieldValue, throttledLocalValue])
 
   const styles = useMemo(() => mergeFieldStyles(field), [field])
-  const placeholder = getTranslation(placeholderFromProps, i18n)
+
+  const placeholder = placeholderFromProps
+    ? String(getTranslation(placeholderFromProps, i18n))
+    : undefined
 
   return (
     <div

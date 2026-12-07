@@ -1,6 +1,6 @@
 'use client'
 
-import { CheckboxFieldClientComponent, CheckboxFieldClientProps } from 'payload'
+import type { CheckboxFieldClientProps } from 'payload'
 import { fieldBaseClass, useField } from '@payloadcms/ui'
 
 import { cn } from 'tailwind-variants'
@@ -14,7 +14,7 @@ type FieldComponentProps = {
   iconInactive: string
 } & CheckboxFieldClientProps
 
-export const FieldComponent: CheckboxFieldClientComponent = ({
+export const FieldComponent = ({
   path,
   readOnly,
   iconActive,

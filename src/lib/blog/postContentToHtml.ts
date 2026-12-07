@@ -1,4 +1,4 @@
-import type { DefaultNodeTypes } from '@payloadcms/richtext-lexical'
+import type { DefaultNodeTypes, SerializedBlockNode } from '@payloadcms/richtext-lexical'
 import {
   convertLexicalToHTML,
   type HTMLConverter,
@@ -14,6 +14,7 @@ import { CUSTOM_URL_SLUG, resolveLinkTarget } from '@/fields/Link/lib/resolveLin
 import { generateContentURL } from '@/lib/generateContentURL'
 import { BlockSlug } from '@/types/blocks'
 import { CollectionSlug } from '@/types/collections'
+import type { CodeBlock, LinkGroupBlock, TwoColumnContentBlock } from '@/types/payload'
 
 /**
  *    Post content → HTML, for syndication
@@ -172,7 +173,13 @@ const passthroughConverter: HTMLConverter<
       }).join('')
     : ''
 
-const converters: HTMLConvertersFunction = ({ defaultConverters }) => ({
+type PostNodeTypes =
+  | DefaultNodeTypes
+  | SerializedBlockNode<CodeBlock>
+  | SerializedBlockNode<TwoColumnContentBlock>
+  | SerializedBlockNode<LinkGroupBlock>
+
+const converters: HTMLConvertersFunction<PostNodeTypes> = ({ defaultConverters }) => ({
   ...defaultConverters,
   link: linkConverter,
   autolink: autolinkConverter,

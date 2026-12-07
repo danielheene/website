@@ -1,7 +1,7 @@
 'use client'
 
 import { ChangeEvent, JSX, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { TextFieldClientProps } from 'payload'
+import type { TextFieldClientProps, Validate } from 'payload'
 import { getTranslation } from '@payloadcms/translations'
 import {
   FieldDescription,
@@ -32,12 +32,12 @@ type FieldComponentClientProps = TextFieldClientProps & {
 export const FieldComponentClient = ({
   field,
   path,
-  annotations,
+  annotations = [],
   data = {},
   renderLocale = ['en'],
   validate,
 }: FieldComponentClientProps): JSX.Element => {
-  const { label: labelFromProps, admin } = field
+  const { label: labelFromProps, admin = {} } = field
 
   const {
     description: descriptionFromProps,
@@ -49,7 +49,7 @@ export const FieldComponentClient = ({
   const inputRef = useRef<HTMLInputElement>(null)
   const prevTemplateDataRef = useRef<string>('')
   const [renderedResults, setRenderedResults] = useState<string[]>([])
-  const [renderedErrors, setRenderedErrors] = useState<string[]>([])
+  const [renderedErrors, setRenderedErrors] = useState<(string | null)[]>([])
   const [collapsibleOpen, setCollapsibleOpen] = useState<boolean>(false)
 
   const {
@@ -63,10 +63,11 @@ export const FieldComponentClient = ({
       Description: DescriptionComponent,
       Label: LabelComponent,
       Error: ErrorComponent,
-    },
+    } = {},
   } = useField<string>({
     path,
-    validate,
+    // Payload's own text field casts its typed validator the same way
+    validate: validate as Validate,
   })
 
   const handleChange = useCallback(
@@ -87,42 +88,20 @@ export const FieldComponentClient = ({
     })
 
     if (prevTemplateDataRef.current !== currentData) {
-      renderLocale
-        .reduce(
-          async (prev, curr) => {
-            const next = await prev
-            next.results = next?.results || []
-            next.errors = next?.errors || []
-
-            const { result, error } = await renderTemplate({
-              template,
-              data,
-              locale: curr,
-            })
-
-            next.results.push(result)
-            next.errors.push(error)
-
-            return next
-          },
-          {} as Promise<{
-            results: string[]
-            errors: string[]
-          }>,
-        )
-        .then(({ results, errors }) => {
-          setRenderedResults(results)
-          setRenderedErrors(errors)
+      Promise.all(renderLocale.map((locale) => renderTemplate({ template, data, locale }))).then(
+        (outcomes) => {
+          setRenderedResults(outcomes.map(({ result }) => result ?? ''))
+          setRenderedErrors(outcomes.map(({ error }) => error))
           prevTemplateDataRef.current = currentData
-        })
+        },
+      )
     }
   }, [template, data, renderLocale])
 
   const styles = useMemo(() => mergeFieldStyles(field), [field])
 
   const { i18n } = useTranslation()
-  const label = getTranslation(labelFromProps, i18n)
-  const placeholder = getTranslation(placeholderFromProps, i18n)
+  const placeholder = placeholderFromProps ? getTranslation(placeholderFromProps, i18n) : undefined
 
   const hasRenderErrors = renderedErrors.some((error) => error !== null)
   const renderError = renderedErrors.find((error) => error !== null)
@@ -154,7 +133,7 @@ export const FieldComponentClient = ({
           >
             <RenderCustomComponent
               CustomComponent={LabelComponent}
-              Fallback={<FieldLabel label={label} path={path} as="h3" />}
+              Fallback={<FieldLabel label={labelFromProps} path={path} as="h3" />}
             />
 
             <RenderCustomComponent
@@ -245,7 +224,7 @@ export const FieldComponentClient = ({
             <FieldError
               path={path}
               showError={showError || hasRenderErrors}
-              message={errorMessage || renderError}
+              message={errorMessage || renderError || undefined}
             />
           }
         />

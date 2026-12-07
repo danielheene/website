@@ -20,7 +20,7 @@ export const TitleField = ({
       type: 'text',
       required: true,
       label: 'Title', // force label, as label is also used in list views
-      validate: (value: string) =>
+      validate: (value: string | null | undefined) =>
         typeof value === 'string' && value.trim().length >= minLength
           ? true
           : 'Document needs a Title',

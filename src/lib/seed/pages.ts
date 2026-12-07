@@ -395,7 +395,7 @@ export const seedPages = async (
     // both layouts, alternating, so a small seed run already covers each
     const layout: Page['layout'] = index % 2 === 0 ? 'richText' : 'sections'
 
-    let slides: Page['hero']['slides']
+    let slides: NonNullable<Page['hero']>['slides']
 
     if (useShader) {
       slides = [

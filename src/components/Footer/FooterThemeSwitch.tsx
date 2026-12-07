@@ -18,7 +18,7 @@ export const FooterThemeSwitch = ({ className }: FooterThemeSwitchProps): JSX.El
     <ThemeSwitch
       className={className}
       options={['light', 'system', 'dark']}
-      theme={theme}
+      theme={theme ?? 'system'}
       setTheme={(next) => {
         setTheme(next)
         track(UmamiEvent.ThemeSwitch, { theme: next })

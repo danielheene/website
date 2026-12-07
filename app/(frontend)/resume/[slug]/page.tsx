@@ -34,14 +34,16 @@ import { ResumePreviewCarousel, type ResumePreviewPage } from './components/Resu
  */
 const LATEST_RESUME_SLUG = 'latest'
 
-type ThumbnailEntries = {
-  relationTo: 'images'
-  value: string | MediaImage
-}[]
+type ThumbnailEntries =
+  | {
+      relationTo: 'images'
+      value: string | MediaImage
+    }[]
+  | null
 
 /** The populated page thumbnails of a locale, in page order. */
 const populatedThumbnails = (thumbnails: ThumbnailEntries = []): MediaImage[] =>
-  thumbnails.flatMap(({ value }) => (isMediaImage(value) ? [value] : []))
+  (thumbnails ?? []).flatMap(({ value }) => (isMediaImage(value) ? [value] : []))
 
 const toPreviewPages = (thumbnails: MediaImage[], locale: string): ResumePreviewPage[] =>
   thumbnails.flatMap(({ id, url, blurDataURL }) =>
@@ -195,16 +197,18 @@ async function ResumeDocument({ params }: PageProps<'/resume/[slug]'>) {
 
             {/* `latest` is by definition already the newest version — the
                 "is this still current" check is meaningless there. */}
-            {!isLatestSlug && <ResumeNewerVersionsChecker createdAt={resume.createdAt} />}
+            {!isLatestSlug && resume.createdAt && (
+              <ResumeNewerVersionsChecker createdAt={resume.createdAt} />
+            )}
 
             <div className="flex flex-col gap-4 sm:flex-row">
-              {documentEn && (
+              {documentEn?.url && (
                 <div className="flex flex-col gap-1 sm:flex-1">
                   <ResumeDownloadButton
                     locale="en"
                     slug={slug}
                     url={documentEn.url}
-                    fileName={documentEn.filename}
+                    fileName={documentEn.filename ?? ''}
                     label="Download"
                     subline="English Version"
                   />
@@ -215,13 +219,13 @@ async function ResumeDocument({ params }: PageProps<'/resume/[slug]'>) {
                     ))}
                 </div>
               )}
-              {documentDe && (
+              {documentDe?.url && (
                 <div className="flex flex-col gap-1 sm:flex-1">
                   <ResumeDownloadButton
                     locale="de"
                     slug={slug}
                     url={documentDe.url}
-                    fileName={documentDe.filename}
+                    fileName={documentDe.filename ?? ''}
                     label="Download"
                     subline="German Version"
                   />
@@ -296,7 +300,7 @@ export async function generateMetadata({ params }: PageProps<'/resume/[slug]'>):
       ? [
           {
             name,
-            url,
+            url: url ?? undefined,
           },
         ]
       : undefined,

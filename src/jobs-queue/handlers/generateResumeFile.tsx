@@ -38,6 +38,10 @@ const run: TaskHandler<TaskSlug['GenerateResumeFile']> = async ({ input, req: { 
     },
   })
 
+  if (!checksum) {
+    throw new Error(`Uploaded resume file ${filename} has no checksum`)
+  }
+
   payload.logger.info(`Uploaded resume file: ${filename}`)
 
   return {

@@ -77,7 +77,7 @@ export const resolveAttribution = (
     ...(author && { author }),
     ...(studio && { studio }),
     ...(license && { license }),
-    ...(notes && { notes }),
+    ...(notes !== undefined && { notes }),
   }
 }
 

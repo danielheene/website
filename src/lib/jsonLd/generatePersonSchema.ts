@@ -18,7 +18,7 @@ export function generatePersonSchema(
   const person: PersonLeaf = {
     '@type': 'Person',
     '@id': jsonLdIds(siteUrl).person,
-    name: data.name,
+    name: data.name ?? undefined,
   }
 
   if (data.firstName) person.givenName = data.firstName
@@ -39,7 +39,7 @@ export function generatePersonSchema(
 
   if (data.phoneNumber?.value) person.telephone = data.phoneNumber.value
 
-  const sameAs = (data.sameAs ?? []).map(({ url }) => url).filter(Boolean)
+  const sameAs = (data.sameAs ?? []).flatMap(({ url }) => (url ? [url] : []))
 
   if (sameAs.length > 0) person.sameAs = sameAs
 
@@ -54,13 +54,17 @@ export function generatePersonSchema(
   if (address) person.address = address
 
   if (Array.isArray(data.languages) && data.languages.length > 0) {
-    person.knowsLanguage = data.languages
-      .filter(({ language }) => language)
-      .map(({ language }) => ({
-        '@type': 'Language',
-        name: translate('en', `language.name.${language}`),
-        alternateName: language,
-      }))
+    person.knowsLanguage = data.languages.flatMap(({ language }) =>
+      language
+        ? [
+            {
+              '@type': 'Language' as const,
+              name: translate('en', `language.name.${language}`),
+              alternateName: language,
+            },
+          ]
+        : [],
+    )
   }
 
   if (data.birthPlace) {

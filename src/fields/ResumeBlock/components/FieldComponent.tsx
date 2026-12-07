@@ -46,10 +46,10 @@ export const FieldComponent = memo(
               <RenderFields
                 className="w-full text-foreground"
                 fields={field.fields}
-                parentIndexPath={indexPath}
-                parentPath={path}
-                parentSchemaPath={schemaPath}
-                permissions={permissions}
+                parentIndexPath={indexPath ?? ''}
+                parentPath={path ?? ''}
+                parentSchemaPath={schemaPath ?? ''}
+                permissions={permissions ?? {}}
                 forceRender={forceRender}
                 readOnly={readOnly}
               />

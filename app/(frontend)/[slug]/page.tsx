@@ -169,7 +169,7 @@ async function Page({ params }: PageProps<'/[slug]'>) {
         )}
       </HeroMedia>
       {layout === PAGE_LAYOUT.SECTIONS ? (
-        <RenderBlocks blocks={sections} />
+        <RenderBlocks blocks={sections ?? []} />
       ) : (
         <ArticleLayout content={richText} links={linkGroup} />
       )}

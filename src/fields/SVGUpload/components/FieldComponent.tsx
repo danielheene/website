@@ -14,9 +14,15 @@ export const FieldComponent: UIFieldServerComponent = async ({
   data,
   fieldToUse,
 }: FieldComponentProps) => {
-  const adjustedValue: string = get(data, fieldToUse, '')
+  const adjustedValue: string = fieldToUse ? get(data, fieldToUse, '') : ''
 
-  return <FieldComponentClient field={clientField} initialValue={adjustedValue} path={fieldToUse} />
+  return (
+    <FieldComponentClient
+      field={clientField}
+      initialValue={adjustedValue}
+      path={fieldToUse ?? ''}
+    />
+  )
 }
 
 export default FieldComponent

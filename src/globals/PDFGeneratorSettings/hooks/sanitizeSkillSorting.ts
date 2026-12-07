@@ -45,9 +45,7 @@ export const sanitizeSkillSorting: FieldHook<
     const currentTypeMap = new Map(
       currentTypeSkills.map(({ id, content }) => [
         String(id),
-        convertLexicalToPlaintext({
-          data: content,
-        }).trim(),
+        content ? convertLexicalToPlaintext({ data: content }).trim() : '',
       ]),
     )
 
@@ -74,9 +72,7 @@ export const sanitizeSkillSorting: FieldHook<
       seen.add(strId)
       merged.push({
         id,
-        label: convertLexicalToPlaintext({
-          data: content,
-        }).trim(),
+        label: content ? convertLexicalToPlaintext({ data: content }).trim() : '',
       })
     }
 

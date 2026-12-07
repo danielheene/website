@@ -15,12 +15,15 @@ const adminUrl = (req: PayloadRequest, path: string) =>
 export const authEmails = {
   forgotPassword: {
     generateEmailSubject: () => 'Reset your password',
-    generateEmailHTML: async ({ req, token }) =>
-      render(
+    generateEmailHTML: async ({ req, token } = {}) => {
+      if (!req || !token) throw new Error('A reset email needs the request and the reset token')
+
+      return render(
         ForgotPasswordEmail({
           resetUrl: adminUrl(req, `/reset/${token}`),
           site: await getEmailSite(req.payload),
         }),
-      ),
+      )
+    },
   },
 } satisfies Pick<IncomingAuthType, 'forgotPassword'>

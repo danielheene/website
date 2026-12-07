@@ -27,7 +27,7 @@ type AnyDocWithID = {
  * task itself sets that context on its own writeback so this hook does not
  * re-trigger itself.
  */
-export const enqueueAutoTranslate: FieldHook<AnyDocWithID, BilingualValue> = async ({
+export const enqueueAutoTranslate: FieldHook<AnyDocWithID, BilingualValue | undefined> = async ({
   value,
   previousValue,
   data,

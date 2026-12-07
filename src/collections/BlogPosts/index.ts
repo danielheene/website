@@ -58,10 +58,10 @@ export const BlogPosts: CollectionConfig<CollectionSlug['BlogPosts']> = {
     defaultColumns: ['title', 'slug', 'updatedAt', 'status'],
     disableCopyToLocale: true,
     livePreview: {
-      url: ({ data }) => generatePreviewPath(CollectionSlug.BlogPosts, data.slug),
+      url: ({ data }) => generatePreviewPath(CollectionSlug.BlogPosts, data.slug ?? ''),
     },
     preview: (data: Partial<BlogPostData>) =>
-      generatePreviewPath(CollectionSlug.BlogPosts, data.slug),
+      generatePreviewPath(CollectionSlug.BlogPosts, data.slug ?? ''),
     components: {
       listMenuItems: seedActionsMenuItems(CollectionSlug.BlogPosts, 'Posts'),
       views: {

@@ -1,8 +1,10 @@
 import { cn } from 'tailwind-variants'
 
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
+
 interface LanguageToggleProps {
-  currentLanguage: string
-  setLanguage: (locale: string) => void
+  currentLanguage?: BilingualLanguage
+  setLanguage: (locale: BilingualLanguage) => void
 }
 
 export const LanguageToggle = ({ currentLanguage, setLanguage }: LanguageToggleProps) => {
@@ -13,8 +15,7 @@ export const LanguageToggle = ({ currentLanguage, setLanguage }: LanguageToggleP
         'btn btn--style-secondary relative m-0 h-8 w-12 bg-background p-0 font-mono text-primary',
       )}
       onClick={() => {
-        const nextLocale = ['en', 'de'].find((locale) => locale !== currentLanguage)
-        setLanguage(nextLocale)
+        setLanguage(currentLanguage === 'de' ? 'en' : 'de')
       }}
     >
       <span

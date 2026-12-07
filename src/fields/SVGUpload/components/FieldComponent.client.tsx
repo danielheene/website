@@ -154,7 +154,7 @@ export const FieldComponentClient = ({
         'dataTransfer' in event
           ? event.dataTransfer.files[0]
           : 'target' in event
-            ? event.target.files[0]
+            ? event.target.files?.[0]
             : null
 
       if (!file?.type?.includes('svg')) {
@@ -171,7 +171,7 @@ export const FieldComponentClient = ({
   const logoContent = useMemo(() => {
     return value || initialValue
       ? sanitizeSvg(
-          optimize(value || initialValue, {
+          optimize(value || initialValue || '', {
             js2svg: {
               indent: 2,
               pretty: true,

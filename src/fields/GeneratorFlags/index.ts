@@ -48,7 +48,7 @@ export type GeneratorFlag = (typeof GENERATOR_FLAGS)[number]
 export const GENERATED_ASSET_FLAGS = GENERATOR_FLAGS.filter((flag) => flag !== 'unsplash-import')
 
 type GeneratorFlags = Pick<
-  TextField['admin'],
+  NonNullable<TextField['admin']>,
   'disableGroupBy' | 'disableBulkEdit' | 'disableListFilter' | 'disableListColumn'
 >
 

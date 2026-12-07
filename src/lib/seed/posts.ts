@@ -461,7 +461,7 @@ export const seedPosts = async (
     const useShader = chance(random, 0.25)
 
     let imageId: string | undefined
-    let slides: BlogPostData['hero']['slides']
+    let slides: NonNullable<BlogPostData['hero']>['slides']
 
     if (useShader) {
       slides = [

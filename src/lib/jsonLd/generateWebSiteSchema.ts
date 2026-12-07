@@ -15,7 +15,7 @@ export function generateWebSiteSchema(
   const webSite: WebSiteLeaf = {
     '@type': 'WebSite',
     '@id': ids.website,
-    name: general?.siteName,
+    name: general?.siteName ?? undefined,
     url: general?.siteURL || siteUrl,
     inLanguage: 'en',
     publisher: {

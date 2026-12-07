@@ -1,10 +1,12 @@
-import { CollectionBeforeChangeHook } from 'payload'
+import type { CollectionBeforeValidateHook } from 'payload'
 
 import { CollectionData, CollectionSlug } from '@/types/collections'
 
-export const sanitizePageDataByLayout: CollectionBeforeChangeHook<
+export const sanitizePageDataByLayout: CollectionBeforeValidateHook<
   CollectionData<CollectionSlug['Pages']>
 > = ({ data, req }) => {
+  if (!data) return data
+
   const hasRichTextData =
     Array.isArray(data.richText?.root?.children) && data.richText.root.children.length > 0
 

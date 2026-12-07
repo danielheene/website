@@ -15,7 +15,7 @@ const fontMap = {
 type FontName = keyof typeof fontMap
 
 export const registerFonts = <T extends FontName[], K extends T[number]>(fonts: T) => {
-  const registeredFonts = {}
+  const registeredFonts: Partial<Record<FontName, string>> = {}
 
   for (const font of fonts) {
     Font.register(fontMap[font] as Parameters<typeof Font.register>[number])

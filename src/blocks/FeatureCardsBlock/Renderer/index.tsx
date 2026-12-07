@@ -1,4 +1,4 @@
-import type { JSX } from 'react'
+import type { HTMLAttributes, JSX } from 'react'
 import Link from 'next/link'
 
 import { cn } from 'tailwind-variants'
@@ -48,6 +48,13 @@ const COLOR_CLASSES: Record<FeatureCardColor, string> = {
   error: 'from-error-400 via-error-600 to-error-950 text-white',
 }
 
+// a linked card is the link itself, any other card an article
+const CardRoot = ({
+  linkProps,
+  ...props
+}: { linkProps: ReturnType<typeof resolveLinkProps> } & HTMLAttributes<HTMLElement>) =>
+  linkProps ? <Link {...linkProps} {...props} /> : <article {...props} />
+
 const FeatureCardItem = ({ size, color, title, text, image, link }: FeatureCard) => {
   const resolvedSize = (size ?? 'third') as FeatureCardSize
   const resolvedColor = (color ?? 'primary') as FeatureCardColor
@@ -56,11 +63,10 @@ const FeatureCardItem = ({ size, color, title, text, image, link }: FeatureCard)
   const sideImage = resolvedSize !== 'third'
   const media = image && typeof image === 'object' ? image : null
   const linkProps = resolveLinkProps(link)
-  const Component = linkProps ? Link : 'article'
 
   return (
-    <Component
-      {...linkProps}
+    <CardRoot
+      linkProps={linkProps}
       data-reveal-item
       className={cn([
         'group relative isolate flex min-h-80 flex-col overflow-hidden rounded-xl',
@@ -96,8 +102,8 @@ const FeatureCardItem = ({ size, color, title, text, image, link }: FeatureCard)
           <Button
             variant="inverse"
             className={cn(['mt-2 self-start'])}
-            startIcon={link.iconBefore}
-            endIcon={link.iconAfter}
+            startIcon={link.iconBefore ?? undefined}
+            endIcon={link.iconAfter ?? undefined}
             asChild
           >
             <span>{link.text}</span>
@@ -126,7 +132,7 @@ const FeatureCardItem = ({ size, color, title, text, image, link }: FeatureCard)
           />
         </div>
       )}
-    </Component>
+    </CardRoot>
   )
 }
 

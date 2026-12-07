@@ -224,6 +224,8 @@ export const LinkField = ({ overrides = {} }: LinkFieldConfig = {}): GroupField 
             },
             LinkFieldData
           >) => {
+            if (!value) return value
+
             if (value.linkType === 'internal') delete value.url
 
             if (value.linkType === 'custom') delete value.doc

@@ -57,7 +57,7 @@ export const useScrollSpy = (
 
       const atBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 2
 
-      const next = atBottom ? anchorIds.at(-1) : (passed.at(-1) ?? anchorIds[0])
+      const next = (atBottom ? anchorIds.at(-1) : (passed.at(-1) ?? anchorIds[0])) ?? null
 
       setActiveId((current) => (current === next ? current : next))
     }

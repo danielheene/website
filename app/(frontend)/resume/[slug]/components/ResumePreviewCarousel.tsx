@@ -165,7 +165,11 @@ export const ResumePreviewCarousel = ({ pages, className }: ResumePreviewCarouse
       ])}
     >
       {/* remounted per language, so the carousel starts at that document's first page */}
-      <PageSlides key={locale} pages={pages[locale]} onFirstPageLoaded={handleFirstPageLoaded} />
+      <PageSlides
+        key={locale}
+        pages={pages[locale] ?? []}
+        onFirstPageLoaded={handleFirstPageLoaded}
+      />
 
       {locales.length > 1 && (
         <SegmentedControl<ResumePreviewLocale>

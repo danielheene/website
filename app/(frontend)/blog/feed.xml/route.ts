@@ -58,7 +58,7 @@ const buildBlogFeed = async (): Promise<Validators & { xml: string }> => {
     contentHtml: postContentToHtml(post.content as Parameters<typeof postContentToHtml>[0]),
     categories: (post.topics ?? [])
       .map(({ value }) => (typeof value === 'object' ? (value as Topic).title : null))
-      .filter(Boolean),
+      .filter((title): title is string => !!title),
     creator: author ?? undefined,
   }))
 

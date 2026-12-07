@@ -29,7 +29,7 @@ export const resolveLinkProps = (linkData: LinkDataParam): ResolvedLinkProps | u
 
   if (!href) return undefined
 
-  return linkData.newTab
+  return linkData?.newTab
     ? {
         href,
         rel: 'noopener noreferrer',

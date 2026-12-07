@@ -77,7 +77,8 @@ export const StatsSection = ({ data, dataIsLoading, className }: StatsSectionPro
   const stats = useMemo(() => {
     const dataIsReady = !dataIsLoading && data && typeof data === 'object'
 
-    return Object.keys(CONFIG)
+    // SAFETY: Object.keys of the CONFIG literal lists exactly its keys
+    return (Object.keys(CONFIG) as (keyof typeof CONFIG)[])
       .sort((a, b) => CONFIG[a]?.order - CONFIG[b]?.order)
       .map((k) => {
         const { title, transform, format, icon, higherIsBetter } = CONFIG[k]
@@ -150,7 +151,8 @@ interface StatCardProps {
   title: string
   value?: string
   change?: Change
-  icon: IconName
+  // the same names Icon accepts: a known IconName or any Iconify name
+  icon: IconName | string
 }
 
 function StatCard({ title, value, change, icon }: StatCardProps) {

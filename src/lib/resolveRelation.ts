@@ -108,15 +108,18 @@ export const resolveRelations = async <T>(data: T): Promise<ResolvedRelations<T>
        * Join fields are reverse lookups (a skill tag's jobs and skills), which
        * point back at the documents being walked. Populating them made the
        * walk fan out combinatorially until prerendering /resume timed out,
-       * and nothing reads them through this helper. Payload types `joins` as
-       * `never` for a slug union, hence the cast.
+       * and nothing reads them through this helper.
+       *
+       * SAFETY: node.relationTo is a registered collection and node.value its
+       * ID; Payload types `joins` as `never` for a slug union, hence the cast.
        */
       const value = await payload
+        // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- no single slug to narrow to
         .findByID({
           collection: node.relationTo,
           id: node.value as string | number,
           joins: false,
-        } as Parameters<typeof payload.findByID>[0])
+        } as unknown as Parameters<typeof payload.findByID>[0])
         .catch(() => null)
 
       return {

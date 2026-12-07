@@ -109,7 +109,7 @@ export const ResumeBlockField = <
                */
               afterRead: [
                 ({ value }) =>
-                  typeof value === 'string' && value.trim() !== '' ? value : labels.singular,
+                  typeof value === 'string' && value.trim() !== '' ? value : labels?.singular,
               ],
             },
           },
@@ -120,8 +120,8 @@ export const ResumeBlockField = <
               label: false,
               admin: {
                 components: {
-                  Label: null,
-                  Description: null,
+                  Label: false,
+                  Description: false,
                 },
               },
             },
@@ -150,10 +150,12 @@ const createLabelObject = (
       }
     | undefined,
   fallBack?: string,
-): {
-  singular: string
-  plural: string
-} => {
+):
+  | {
+      singular: string
+      plural: string
+    }
+  | undefined => {
   const isComplexLabel =
     typeof label === 'object' &&
     'singular' in label &&
@@ -185,5 +187,5 @@ const createLabelObject = (
               .replaceAll(/(Block|-block)*$/g, '')
               .trim(),
           }
-        : null
+        : undefined
 }

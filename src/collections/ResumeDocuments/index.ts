@@ -30,7 +30,7 @@ const codeDefaults = {
     readOnly: true,
     fontFamily: 'var(--font-mono)',
     contextmenu: false,
-  } as JSONField['admin']['editorOptions'],
+  } as NonNullable<JSONField['admin']>['editorOptions'],
 } as JSONField['admin']
 
 const uploadDefaults = {

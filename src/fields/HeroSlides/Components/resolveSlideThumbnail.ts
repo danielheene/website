@@ -1,7 +1,7 @@
 import { SHADER_PRESET_MAP, type ShaderPresetKey } from '@/components/HeroMedia/shaderPresets'
 
 type PopulatedMediaValue = {
-  url?: string
+  url?: string | null
   blurDataURL?: string | null
   // Matches `MediaVideo['thumbnails']`'s real shape: a polymorphic upload
   // relation, populated or not.
@@ -10,7 +10,7 @@ type PopulatedMediaValue = {
         value?:
           | string
           | {
-              url?: string
+              url?: string | null
               blurDataURL?: string | null
             }
       }[]
@@ -120,7 +120,7 @@ export const resolveSlideThumbnail = (
       return {
         kind: 'video-url',
         url: rawUrl,
-        posterUrl,
+        posterUrl: posterUrl ?? undefined,
         blurDataURL: posterBlur,
       }
 

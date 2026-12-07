@@ -94,14 +94,7 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
         result: null,
       })
 
-      let hash: string
-
-      if (input.type === 'FILE') {
-        const bytes = await input.value.bytes()
-        hash = await sha256(bytes)
-      } else if (input.type === 'HASH') {
-        hash = input.value
-      }
+      const hash = input.type === 'FILE' ? await sha256(await input.value.bytes()) : input.value
 
       const result = await searchChecksum(hash)
 
@@ -139,7 +132,7 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
 
   const handleChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
-      const [file] = Array.from(event.target.files)
+      const [file] = Array.from(event.target.files ?? [])
 
       if (file) {
         void validateInput({
@@ -155,8 +148,10 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
 
   const handlePaste = useCallback(
     (event: ClipboardEvent) => {
-      if (event.clipboardData.items && event.clipboardData.items.length > 0) {
-        const [item] = Array.from(event.clipboardData.items)
+      const { clipboardData } = event
+
+      if (clipboardData?.items && clipboardData.items.length > 0) {
+        const [item] = Array.from(clipboardData.items)
 
         if (item.kind === 'file' && item.type === 'application/pdf') {
           const file = item.getAsFile()
@@ -170,7 +165,7 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
         }
 
         if (item.kind === 'string' && item.type === 'text/plain') {
-          const [data] = event.clipboardData.getData('text/plain').match(/^[a-fA-F0-9]{64}$/) ?? []
+          const [data] = clipboardData.getData('text/plain').match(/^[a-fA-F0-9]{64}$/) ?? []
 
           if (data) {
             void validateInput({

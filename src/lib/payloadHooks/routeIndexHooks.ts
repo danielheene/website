@@ -70,10 +70,11 @@ export const routeIndexHooks = (collection: RoutedCollection) => {
   const afterChange: CollectionAfterChangeHook = async ({ doc, req }) => {
     try {
       const live = await findLiveDoc(collection, doc.id, req)
-      const isLive = live?.slug && (!hasDrafts(collection) || live._status === 'published')
+      const liveSlug = live?.slug
+      const isLive = !!liveSlug && (!hasDrafts(collection) || live?._status === 'published')
 
       if (isLive) {
-        await addRoute(documentPath(collection, live.slug), { indexable: true })
+        await addRoute(documentPath(collection, liveSlug), { indexable: true })
 
         if (collection === CollectionSlug.ResumeDocuments)
           await addRoute(LATEST_RESUME_PATH, { indexable: true })

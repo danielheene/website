@@ -30,7 +30,7 @@ export type ImageLike = Pick<MediaImage, 'url'> &
  * caller only passes values of fields that can only point at images.
  */
 export const isImageLike = (value: unknown): value is ImageLike =>
-  Boolean(value) &&
+  value !== null &&
   typeof value === 'object' &&
   'url' in value &&
   typeof value.url === 'string' &&

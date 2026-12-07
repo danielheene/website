@@ -59,7 +59,8 @@ export const MediaVideos: CollectionConfig<CollectionSlug['MediaVideos']> = {
 
         return `/api/${CollectionSlug.MediaImages}/file/${thumbnailFilename}`
       }
-      // return `/api/${CollectionSlug['MediaImages']}/file/${thumbnailFilename}`
+
+      return null
     },
   },
   fields: [

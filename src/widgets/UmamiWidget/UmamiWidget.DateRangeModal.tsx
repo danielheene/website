@@ -137,7 +137,7 @@ export const DateRangeModal = ({
               minDate: minDate,
               maxDate: endDate,
               selected: tempStartDate,
-              onChange: setTempStartDate,
+              onChange: (date: Date | null) => date && setTempStartDate(date),
               selectsStart: true,
             }}
           />
@@ -154,7 +154,7 @@ export const DateRangeModal = ({
               minDate: startDate,
               maxDate: maxDate,
               selected: tempEndDate,
-              onChange: setTempEndDate,
+              onChange: (date: Date | null) => date && setTempEndDate(date),
               selectsEnd: true,
             }}
           />
