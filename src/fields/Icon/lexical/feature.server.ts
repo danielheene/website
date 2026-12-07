@@ -23,6 +23,7 @@ export const IconPickerFeature = createServerFeature({
         converters: {
           html: {
             converter: ({ node }) => {
+              // SAFETY: IconServerNode only serializes SerializedIconNode
               const { iconName } = node as SerializedIconNode
 
               if (!iconName) return ''

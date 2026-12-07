@@ -75,6 +75,7 @@ const run: TaskHandler<TaskSlug['SyncSkillSorting']> = async ({ req: { payload }
 
   const publishedSkillIds = new Set(skills.map(({ id }) => String(id)))
 
+  // SAFETY: the reduce runs over skillSortingKeys and sets every key
   const skillSorting = skillSortingKeys.reduce((acc, configKey: keyof SkillSorting) => {
     if (configKey === 'skillTypeSortable') {
       acc[configKey] = mergeSkillTypes(get(previousSkillSorting, configKey, []))

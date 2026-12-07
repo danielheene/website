@@ -27,6 +27,7 @@ interface LexicalNode {
 }
 
 const isServerRenderedSlug = (slug: string | undefined): slug is ServerRenderedBlockSlug =>
+  // SAFETY: widened only to call includes; the guard narrows the result
   (SERVER_RENDERED_BLOCK_SLUGS as readonly string[]).includes(slug ?? '')
 
 /**
@@ -59,6 +60,7 @@ export const renderServerBlocks = (content: unknown): RenderedBlocks => {
   }
 
   visit(
+    // SAFETY: content is a Lexical editor state or null; root is read as optional
     (
       content as {
         root?: LexicalNode

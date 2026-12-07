@@ -75,6 +75,7 @@ export const useSendAdapter = (args: useSendAdapterArgs): UseSendEmailAdapter =>
         method: 'POST',
       })
 
+      // SAFETY: useSend answers with the sent email's id or an error body
       const data = (await res.json()) as useSendResponse
 
       if ('emailId' in data) {
@@ -142,6 +143,7 @@ function mapPayloadToUseSendEmail(
     emailOptions.bcc = mapAddresses(message.bcc)
   }
 
+  // SAFETY: from, to, subject and text are always set above
   return emailOptions as useSendEmailOptions
 }
 

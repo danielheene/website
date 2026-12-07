@@ -68,6 +68,7 @@ const withSlugChangeRedirect = (collection: CollectionConfig): CollectionConfig 
 
         // the relationTo union is generated per-collection; the slug is
         // validated by `tracked` above, so the cast is safe here
+        // SAFETY: tracked validated the slug above, and relationTo accepts every tracked collection
         const data = {
           from,
           type: 'reference',

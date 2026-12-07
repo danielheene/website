@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { GroupFieldLabelClientComponent } from 'payload'
 import { usePreferences } from '@payloadcms/ui'
 
+import { isString } from 'lodash-es'
+
 import {
   eventName,
   generateFieldId,
@@ -90,7 +92,7 @@ export const LabelComponent: GroupFieldLabelClientComponent = ({ field, path }) 
   return (
     <div className="flex w-full items-center justify-between gap-8">
       <h3 className={'m-0 flex items-end font-mono text-xl font-medium'}>
-        <span className="mr-2">{field?.label as string}</span>
+        <span className="mr-2">{isString(field?.label) ? field.label : null}</span>
         {locale && (
           <span className="mb-1 text-sm opacity-60">
             -{' '}

@@ -49,6 +49,7 @@ export type BlogSort = keyof typeof BLOG_SORT_OPTIONS
 /** Newest first — the order a blog is expected to open in. */
 export const DEFAULT_BLOG_SORT: BlogSort = 'newest'
 
+// SAFETY: the keys of BLOG_SORT_OPTIONS are the blog sorts
 export const BLOG_SORTS = Object.keys(BLOG_SORT_OPTIONS) as BlogSort[]
 
 export interface BlogListingState {

@@ -112,6 +112,7 @@ const anchor = (href: string | null, children: string, newTab?: boolean | null):
 
 const linkConverter: HTMLConverter<NodeOf<'link'>> = ({ node, nodesToHTML }) =>
   anchor(
+    // SAFETY: only doc.value is looser than LinkFieldDataLean, and linkHref reads it as unknown
     linkHref(node.fields as LinkFieldDataLean | undefined),
     nodesToHTML({
       nodes: node.children,
@@ -134,6 +135,7 @@ const autolinkConverter: HTMLConverter<NodeOf<'autolink'>> = ({ node, nodesToHTM
  * same as on the site.
  */
 const uploadConverter: HTMLConverter<NodeOf<'upload'>> = ({ node }) => {
+  // SAFETY: an upload value is the populated document or its id
   const value = node.value as UploadValue | string | undefined
 
   if (!isNonNullObject(value)) return ''
@@ -209,19 +211,20 @@ const converters: HTMLConvertersFunction<PostNodeTypes> = ({ defaultConverters }
         })
         .join(''),
     [BlockSlug.LinkGroup]: ({ node }) => {
-      const items = (
-        (node.fields?.links ?? []) as {
-          link?: LinkFieldDataLean
-        }[]
-      )
-        .map(({ link }) => {
-          const href = linkHref(link)
+      const items = // SAFETY: the LinkGroup block's links field is an array of link fields
+        (
+          (node.fields?.links ?? []) as {
+            link?: LinkFieldDataLean
+          }[]
+        )
+          .map(({ link }) => {
+            const href = linkHref(link)
 
-          return href && link?.text
-            ? `<li>${anchor(href, escapeHTML(link.text), link.newTab)}</li>`
-            : ''
-        })
-        .filter(Boolean)
+            return href && link?.text
+              ? `<li>${anchor(href, escapeHTML(link.text), link.newTab)}</li>`
+              : ''
+          })
+          .filter(Boolean)
 
       return items.length > 0 ? `<ul>${items.join('')}</ul>` : ''
     },

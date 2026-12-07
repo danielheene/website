@@ -39,6 +39,7 @@ export const createHeadingIdGenerator = (): HeadingIdGenerator => {
 export const lexicalNodeText = (node: unknown): string => {
   if (!isNonNullObject(node)) return ''
 
+  // SAFETY: Lexical node JSON; every field is read as optional and checked
   const { type, text, children } = node as {
     type?: string
     text?: string
@@ -68,17 +69,19 @@ const extractLexicalHeadings = (
     blockIndex,
   }: Required<Pick<ExtractOptions, 'generateId'>> & ExtractOptions,
 ): ExtractedHeading[] => {
-  const children = (
-    data as {
-      root?: {
-        children?: unknown[]
+  const children = // SAFETY: rich-text data is a Lexical editor state; root is read as optional
+    (
+      data as {
+        root?: {
+          children?: unknown[]
+        }
       }
-    }
-  )?.root?.children
+    )?.root?.children
 
   if (!Array.isArray(children)) return []
 
   return children.flatMap((node) => {
+    // SAFETY: Lexical node JSON; both fields are read as optional and checked
     const { type, tag } = (node ?? {}) as {
       type?: string
       tag?: string

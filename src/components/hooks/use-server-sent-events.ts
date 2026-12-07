@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { extractErrorMessage } from '@/lib/extractErrorMessage'
+
 /** Interval the server pings at; see `app/(frontend)/api/sse/route.ts`. */
 const SERVER_HEARTBEAT_INTERVAL_MS = 30_000
 
@@ -109,13 +111,14 @@ export const useServerSentEvents = <T = unknown>({
 
       try {
         // the publisher JSON-stringifies every payload
+        // SAFETY: the publisher of this channel serializes a T
         const parsed = JSON.parse(event.data) as T
         setData(parsed)
         setError(null)
         onMessageRef.current?.(parsed)
       } catch (caught) {
         setError(
-          new Error(`Failed to parse SSE payload on "${channel}": ${(caught as Error).message}`),
+          new Error(`Failed to parse SSE payload on "${channel}": ${extractErrorMessage(caught)}`),
         )
       }
     }

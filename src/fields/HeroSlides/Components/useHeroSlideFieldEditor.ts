@@ -113,6 +113,7 @@ export const useHeroSlideFieldEditor = (props: ArrayFieldClientProps) => {
   const [thumbnailCache, setThumbnailCache] = useState<MediaThumbnailCache>({})
 
   const cacheThumbnail = useCallback((doc: MediaImage | MediaVideo, kind: 'image' | 'video') => {
+    // SAFETY: callers pass the kind of the doc's collection
     const value: MediaThumbnailCache[string] =
       kind === 'image'
         ? imageThumbnailValue(doc as MediaImage)
@@ -140,6 +141,7 @@ export const useHeroSlideFieldEditor = (props: ArrayFieldClientProps) => {
     for (const value of mediaByRow) {
       if (!isNonNullObject(value)) continue
 
+      // SAFETY: media rows hold polymorphic upload values; both fields are checked before use
       const { relationTo, value: mediaValue } = value as {
         relationTo?: string
         value?: unknown

@@ -41,6 +41,7 @@ const isRelation = (
     typeof data === 'object' &&
     'relationTo' in data &&
     typeof data.relationTo === 'string' &&
+    // SAFETY: widened only to call includes; the guard narrows the result
     Object.values(CollectionSlug).includes(data.relationTo as CollectionSlugValue) &&
     'value' in data &&
     (typeof data.value === 'string' || typeof data.value === 'object')
@@ -142,5 +143,6 @@ export const resolveRelations = async <T>(data: T): Promise<ResolvedRelations<T>
     return node
   }
 
+  // SAFETY: walk replaces each relation with its document, as ResolvedRelations describes
   return (await walk(data, new Set<string>())) as ResolvedRelations<T>
 }

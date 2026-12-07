@@ -68,6 +68,7 @@ export const toSlideItems = (slides: unknown, fallbackAlt: string): HeroMediaIte
         {
           kind: 'shader',
           id: rowId,
+          // SAFETY: the shader select's options are the SHADER_PRESET_META keys
           presetKey: row.shader as ShaderPresetKey,
         },
       ]

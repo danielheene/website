@@ -71,7 +71,7 @@ export function NavFooter({ avatarSrc, email, name, enableOwnTracking, userId }:
   )
 
   const handleOutsideClick = useCallback((event: MouseEvent) => {
-    const target = event.target as Node | null
+    const target = event.target instanceof Node ? event.target : null
 
     if (!target) return
 

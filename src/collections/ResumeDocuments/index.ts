@@ -31,8 +31,8 @@ const codeDefaults = {
     readOnly: true,
     fontFamily: 'var(--font-mono)',
     contextmenu: false,
-  } as NonNullable<JSONField['admin']>['editorOptions'],
-} as JSONField['admin']
+  } satisfies NonNullable<JSONField['admin']>['editorOptions'],
+} satisfies JSONField['admin']
 
 const uploadDefaults = {
   className: cn([

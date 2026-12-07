@@ -75,16 +75,19 @@ const resolveSourceLabel = async (
 
   if (!collection) return null
 
-  const collectionLabel = (collection.labels?.singular as string) || sourceCollection
+  const singularLabel = collection.labels?.singular
+  const collectionLabel = (isString(singularLabel) && singularLabel) || sourceCollection
   const titleField = collection.admin?.useAsTitle || 'id'
   const hasDrafts = Boolean(collection.versions?.drafts)
   const hasPath = sourceCollection in COLLECTION_PREFIX_MAP
 
   try {
     const doc = await payload.findByID({
+      // SAFETY: the references index only stores registered collection slugs
       collection: sourceCollection as Parameters<typeof payload.findByID>[0]['collection'],
       id: sourceId,
       depth: 0,
+      // SAFETY: the title field comes from this collection's own config
       select: {
         [titleField]: true,
         ...(hasDrafts && { _status: true }),
@@ -206,6 +209,7 @@ export const collectMediaCredits = async (): Promise<MediaCredit[]> => {
   const idsByCollection = new Map<MediaCollectionSlug, Set<string>>()
 
   for (const reference of references) {
+    // SAFETY: the next line skips any collection outside MEDIA_COLLECTIONS
     const collection = reference.targetCollection as MediaCollectionSlug
 
     if (!MEDIA_COLLECTIONS.includes(collection)) continue

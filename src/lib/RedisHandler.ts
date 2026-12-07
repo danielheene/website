@@ -64,6 +64,7 @@ export const get = async <T extends object | string>(key: string): Promise<T | n
   if (!isCachedRedisValue(data)) return null
 
   try {
+    // SAFETY: set() stores the JSON of the T this key is read back as
     return JSON.parse(data) as T
   } catch (error) {
     console.error(`Failed to parse cached value for key: ${key}`, error)

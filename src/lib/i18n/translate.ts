@@ -16,7 +16,7 @@ const translations = {
         resume: 'Resume',
         media: 'Media',
         settings: 'Settings',
-      } as Record<AdminGroupValue, string>,
+      } satisfies Record<AdminGroupValue, string>,
     },
     document: {
       title: 'Resume of {name}',
@@ -65,7 +65,7 @@ const translations = {
         sv: 'Swedish',
         uk: 'Ukrainian',
         zh: 'Chinese',
-      } as Record<NonNullable<LanguageCode>, string>,
+      } satisfies Record<NonNullable<LanguageCode>, string>,
       proficiency: {
         a1: 'A1: Beginner',
         a2: 'A2: Elementary',
@@ -74,7 +74,7 @@ const translations = {
         c1: 'C1: Advanced',
         c2: 'C2: Proficient',
         native: 'Native',
-      } as Record<NonNullable<LanguageProficiency>, string>,
+      } satisfies Record<NonNullable<LanguageProficiency>, string>,
     },
     skill: {
       label: {
@@ -88,7 +88,7 @@ const translations = {
         testingAndQuality: 'Testing & Quality',
         architectureAndPatterns: 'Architecture & Patterns',
         methodologiesAndWorkingPractices: 'Methodologies & Working Practices',
-      } as Record<SkillType, string>,
+      } satisfies Record<SkillType, string>,
     },
   },
   de: {
@@ -99,7 +99,7 @@ const translations = {
         resume: 'Lebenslauf',
         media: 'Medien',
         settings: 'Einstellungen',
-      } as Record<AdminGroupValue, string>,
+      } satisfies Record<AdminGroupValue, string>,
     },
     document: {
       title: 'Lebenslauf von {name}',
@@ -148,7 +148,7 @@ const translations = {
         sv: 'Schwedisch',
         uk: 'Ukrainisch',
         zh: 'Chinesisch',
-      } as Record<NonNullable<LanguageCode>, string>,
+      } satisfies Record<NonNullable<LanguageCode>, string>,
       proficiency: {
         a1: 'A1: Anfänger',
         a2: 'A2: Grundkenntnisse',
@@ -157,7 +157,7 @@ const translations = {
         c1: 'C1: Verhandlungssicher',
         c2: 'C2: Nahezu muttersprachlich',
         native: 'Muttersprache',
-      } as Record<NonNullable<LanguageProficiency>, string>,
+      } satisfies Record<NonNullable<LanguageProficiency>, string>,
     },
     skill: {
       label: {
@@ -171,7 +171,7 @@ const translations = {
         testingAndQuality: 'Testing & Qualität',
         architectureAndPatterns: 'Architektur & Patterns',
         methodologiesAndWorkingPractices: 'Methoden & Arbeitsweise',
-      } as Record<SkillType, string>,
+      } satisfies Record<SkillType, string>,
     },
   },
 }

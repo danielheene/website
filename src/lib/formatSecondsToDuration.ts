@@ -19,7 +19,7 @@ export const formatSecondsToDuration = (seconds: number = 0) => {
       formatDistance: (token: string, count: number) =>
         (formatDistanceLocale.get(token) ?? '').replace('{{count}}', count.toString()),
     },
-  } as FormatDurationOptions
+  } satisfies FormatDurationOptions
 
   return seconds > 0
     ? formatDuration(

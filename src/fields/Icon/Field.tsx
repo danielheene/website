@@ -3,7 +3,7 @@
 import type { TextFieldClientProps } from 'payload'
 import { Button, FieldError, FieldLabel, useDrawerSlug, useField, useModal } from '@payloadcms/ui'
 
-import { Icon, type IconName } from '@/components/Icon'
+import { Icon } from '@/components/Icon'
 
 import { describeIcon } from './favorites'
 import { IconPickerDrawer } from './IconPickerDrawer'
@@ -65,7 +65,7 @@ const IconFieldComponent = ({
           className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-md border border-input bg-(--theme-input-bg) transition-colors hover:border-primary hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
         >
           {value ? (
-            <Icon name={value as IconName} className="size-6 text-[24px]" />
+            <Icon name={value} className="size-6 text-[24px]" />
           ) : (
             <span aria-hidden="true" className="text-xs text-muted-foreground">
               —

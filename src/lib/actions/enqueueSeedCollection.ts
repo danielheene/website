@@ -11,9 +11,11 @@ import { QueueSlug, TaskSlug } from '@/types/jobs-queue'
 const SEED_MODES = ['seed', 'clean'] as const
 
 const isSeedableCollection = (value: string): value is SeedableCollection =>
+  // SAFETY: widened only to call includes; the guard narrows the result
   (SEEDABLE_COLLECTIONS as readonly string[]).includes(value)
 
 const isSeedMode = (value: string): value is (typeof SEED_MODES)[number] =>
+  // SAFETY: widened only to call includes; the guard narrows the result
   (SEED_MODES as readonly string[]).includes(value)
 
 type Args = {

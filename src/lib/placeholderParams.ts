@@ -40,6 +40,7 @@ export const placeholderParams = <T extends Record<string, string>>(
   return [
     {
       slug: PLACEHOLDER_SLUG,
+      // SAFETY: without extra, T is inferred as its bare constraint, which an empty object meets
       ...(extra ?? ({} as T)),
     },
   ]

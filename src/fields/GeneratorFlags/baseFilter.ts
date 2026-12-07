@@ -17,6 +17,7 @@ export const MediaScope = {
 export type MediaScope = (typeof MediaScope)[keyof typeof MediaScope]
 
 const isMediaScope = (value: unknown): value is MediaScope =>
+  // SAFETY: widened only to call includes; the guard narrows the result
   typeof value === 'string' && Object.values(MediaScope).includes(value as MediaScope)
 
 /**

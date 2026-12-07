@@ -54,6 +54,7 @@ export class Interval {
   }
 
   #createIntervalValue(startDate?: string | Date, endDate?: string | Date): IntervalValue {
+    // SAFETY: sorting two dates keeps a pair
     const tuple = [
       startDate ? new Date(startDate) : new Date(),
       endDate ? new Date(endDate) : new Date(),

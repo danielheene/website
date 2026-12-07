@@ -21,6 +21,7 @@ export const buildLanguageSection = async (locale: BilingualLanguage): Promise<L
               // persists (see its module doc), but their TS types stay loose since
               // they're meant for fixture generation — cast to the real
               // `SerializedEditorState` shape the PDF schema expects.
+              // SAFETY: the seed builders produce the JSON Lexical persists
               root([
                 paragraph([
                   text(translate(locale, `language.name.${language}`), IS_BOLD),

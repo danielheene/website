@@ -61,5 +61,6 @@ export const fetchLatestResumeDocument = async (): Promise<LatestResumeDocument 
     },
   })
 
+  // SAFETY: the select above picks exactly the fields of LatestResumeDocument
   return (latest as LatestResumeDocument) ?? null
 }

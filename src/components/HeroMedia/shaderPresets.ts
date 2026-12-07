@@ -47,6 +47,7 @@ export const SHADER_PRESETS: ShaderPreset[] = SHADER_PRESET_META.map((meta) => (
   thumbnail: THUMBNAILS[meta.key],
 }))
 
+// SAFETY: SHADER_PRESETS has one entry per ShaderPresetKey
 export const SHADER_PRESET_MAP: Record<ShaderPresetKey, ShaderPreset> = Object.fromEntries(
   SHADER_PRESETS.map((preset) => [preset.key, preset]),
 ) as Record<ShaderPresetKey, ShaderPreset>

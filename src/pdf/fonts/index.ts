@@ -18,10 +18,12 @@ export const registerFonts = <T extends FontName[], K extends T[number]>(fonts: 
   const registeredFonts: Partial<Record<FontName, string>> = {}
 
   for (const font of fonts) {
+    // SAFETY: each fontMap entry is a font source in the shape Font.register takes
     Font.register(fontMap[font] as Parameters<typeof Font.register>[number])
     Font.getRegisteredFonts()
     registeredFonts[font] = fontMap[font].family
   }
 
+  // SAFETY: the loop registered every font in fonts
   return registeredFonts as Record<K, string>
 }

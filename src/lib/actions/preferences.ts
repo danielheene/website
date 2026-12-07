@@ -19,6 +19,7 @@ export const getPreferences = async <K extends string | null>(
   let data: K | null = null
 
   try {
+    // SAFETY: the preferences endpoint returns the value stored under this key
     data = await fetch(url, {
       method: 'GET',
       credentials: 'include',
@@ -46,6 +47,7 @@ export const setPreferences = async <K extends string | null>(
   let data: K | null = null
 
   try {
+    // SAFETY: the preferences endpoint returns the value stored under this key
     data = await fetch(url, {
       method: 'POST',
       credentials: 'include',

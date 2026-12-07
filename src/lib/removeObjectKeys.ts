@@ -29,6 +29,7 @@ export function removeObjectKeys<T, const K extends string = never>(
       const result: Record<string, unknown> = {}
 
       for (const [key, val] of Object.entries(value)) {
+        // SAFETY: widened only to call includes; any other key fails the check
         if (keys.includes(key as K)) continue
         result[key] = clone(val)
       }
@@ -40,5 +41,6 @@ export function removeObjectKeys<T, const K extends string = never>(
     return value
   }
 
+  // SAFETY: clone drops exactly the keys in keys at every depth
   return clone(obj) as WithoutKeys<T, K>
 }

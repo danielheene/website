@@ -57,8 +57,8 @@ const CardRoot = ({
   linkProps ? <Link {...linkProps} {...props} /> : <article {...props} />
 
 const FeatureCardItem = ({ size, color, title, text, image, link }: FeatureCard) => {
-  const resolvedSize = (size ?? 'third') as FeatureCardSize
-  const resolvedColor = (color ?? 'primary') as FeatureCardColor
+  const resolvedSize = size ?? 'third'
+  const resolvedColor = color ?? 'primary'
   // Wide cards place the image beside the text; a third is too narrow, so it
   // stacks below like every card does on small screens.
   const sideImage = resolvedSize !== 'third'

@@ -59,6 +59,7 @@ export const isRenderableImageRelation = (
   typeof object === 'object' &&
   'value' in object &&
   isRenderableImage(
+    // SAFETY: the `in` check above guarantees the value key
     (
       object as {
         value: unknown

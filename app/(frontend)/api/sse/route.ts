@@ -59,6 +59,7 @@ export async function GET(request: Request): Promise<Response> {
 
     try {
       const { user } = await payload.auth({
+        // SAFETY: payload.auth only reads the headers, which the NextRequest carries
         req: request as PayloadRequest,
         headers: request.headers,
       })

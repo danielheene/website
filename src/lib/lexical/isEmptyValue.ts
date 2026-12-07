@@ -9,18 +9,20 @@ import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical
 export const isEmptyValue = (
   value: SerializedEditorState | DefaultTypedEditorState | null | undefined,
 ): boolean => {
-  const children = (
-    value?.root as
-      | {
-          children?: unknown[]
-        }
-      | undefined
-  )?.children
+  const children = // SAFETY: an editor root holds its nodes in children; read as optional
+    (
+      value?.root as
+        | {
+            children?: unknown[]
+          }
+        | undefined
+    )?.children
 
   if (!children || children.length === 0) return true
 
   if (children.length > 1) return false
 
+  // SAFETY: children has exactly one node here; its own children are read as optional
   const [onlyChild] = children as Array<{
     children?: unknown[]
   }>

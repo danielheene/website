@@ -36,6 +36,7 @@ const pageLink = (page: Page) => ({
   },
 })
 
+// SAFETY: the seed builders produce the JSON the page fields store
 const asPageField = <T>(value: ResumeSection[] | ReturnType<typeof root>): T => value as T
 
 export async function up({ payload, req, session: _session }: MigrateUpArgs): Promise<void> {

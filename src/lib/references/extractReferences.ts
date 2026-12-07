@@ -104,11 +104,13 @@ const collectMonomorphicTargets = (
     }
 
     if ('fields' in field && Array.isArray(field.fields)) {
+      // SAFETY: Array.isArray checked the field list on the line above
       collectMonomorphicTargets(field.fields as Field[], blocks, target, seen)
     }
 
     if ('blocks' in field && Array.isArray(field.blocks)) {
       for (const block of field.blocks) {
+        // SAFETY: block lists hold Block configs or block reference slugs
         walkBlock(block as Block | string)
       }
     }
@@ -120,6 +122,7 @@ const collectMonomorphicTargets = (
      */
     if ('blockReferences' in field && Array.isArray(field.blockReferences)) {
       for (const block of field.blockReferences) {
+        // SAFETY: block lists hold Block configs or block reference slugs
         walkBlock(block as Block | string)
       }
     }
@@ -127,6 +130,7 @@ const collectMonomorphicTargets = (
     if ('tabs' in field && Array.isArray(field.tabs)) {
       for (const tab of field.tabs) {
         if (isNonNullObject(tab) && 'fields' in tab) {
+          // SAFETY: a tab's fields are a Payload field list
           collectMonomorphicTargets(tab.fields as Field[], blocks, target, seen)
         }
       }
@@ -181,6 +185,7 @@ export const extractReferences = (
   const walk = (node: unknown, path: string, fieldName?: string): void => {
     // monomorphic relationship: a bare id whose field config names the target
     if (isId(node) && fieldName && monomorphic.has(fieldName)) {
+      // SAFETY: monomorphic.has(fieldName) was checked in the condition
       add(monomorphic.get(fieldName) as string, String(node), path)
 
       return
@@ -196,6 +201,7 @@ export const extractReferences = (
       return
     }
 
+    // SAFETY: the checks above leave only non-null objects
     // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- walks Payload data of any shape
     const record = node as Record<string, unknown>
 
@@ -217,6 +223,7 @@ export const extractReferences = (
 
     // a populated monomorphic relation arrives as the document itself
     if (fieldName && monomorphic.has(fieldName) && isId(record.id)) {
+      // SAFETY: monomorphic.has(fieldName) was checked in the condition
       add(monomorphic.get(fieldName) as string, String(record.id), path)
 
       return

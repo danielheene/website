@@ -12,6 +12,7 @@ export const JOBS_QUEUE_PARAM = 'queue'
 export const JOBS_STATE_PARAM = 'state'
 
 const isQueueSlugValue = (value: unknown): value is QueueSlugValue =>
+  // SAFETY: widened only to call includes; the guard narrows the result
   typeof value === 'string' && Object.values(QueueSlug).includes(value as QueueSlugValue)
 
 /**
@@ -41,6 +42,7 @@ export const JobState = {
 export type JobState = (typeof JobState)[keyof typeof JobState]
 
 const isJobState = (value: unknown): value is JobState =>
+  // SAFETY: widened only to call includes; the guard narrows the result
   typeof value === 'string' && Object.values(JobState).includes(value as JobState)
 
 /**

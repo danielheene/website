@@ -47,6 +47,7 @@ export const BLOCKS = [
  * Every block, registered once at config level so both page layouts and
  * Lexical's BlocksFeature can reference them by slug.
  */
+// SAFETY: RegisteredBlockSlug is generated from exactly these blocks
 export const BLOCK_SLUGS = BLOCKS.map((block) => block.slug) as RegisteredBlockSlug[]
 
 export * from './slugs'

@@ -26,7 +26,11 @@ export const Header = ({ queues, selectedQueue, onSelectQueue, onMoveQueue }: He
     if (!isPopupOpen) return
 
     const handleClickOutside = (event: MouseEvent) => {
-      if (popupRef.current && !popupRef.current.contains(event.target as Node)) {
+      if (
+        popupRef.current &&
+        event.target instanceof Node &&
+        !popupRef.current.contains(event.target)
+      ) {
         setIsPopupOpen(false)
       }
     }

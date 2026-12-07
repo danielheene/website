@@ -24,6 +24,7 @@ export const CodeFieldComponent: CodeFieldClientComponent = (props) => {
 
   const languagePath = path.replace(/\.code$/, '.language')
 
+  // SAFETY: the sibling language field is a select over SUPPORTED_LANGUAGES
   const siblingLanguage = useFormFields(([fields]) => fields?.[languagePath]?.value) as
     | SupportedLanguage
     | undefined

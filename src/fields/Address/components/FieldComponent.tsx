@@ -40,6 +40,7 @@ export const FieldComponent: GroupFieldClientComponent = (props) => {
     })
   }, [fieldId])
 
+  // SAFETY: the copy keeps the group field's shape; only each nested field's admin.hidden changes
   const modifiedField = {
     ...field,
     fields: field.fields.map((field) => ({

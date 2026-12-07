@@ -82,6 +82,7 @@ export const SelectMediaDrawer = ({
       }
       isLoading={isLoading}
       items={docs.map((doc) => {
+        // SAFETY: the drawer lists only documents of the collection kind names
         const thumbnailSrc =
           kind === 'image'
             ? resolveImageThumbnail(doc as MediaImage)

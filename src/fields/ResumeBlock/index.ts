@@ -136,7 +136,7 @@ export const ResumeBlockField = <
 
 const createNameVariations = (name: string): [string, string] => {
   const dashedName = [kebabCase(name.replaceAll(/(Block|-block)*$/g, '')), 'block'].join('-')
-  const pascalCaseName = upperFirst(camelCase(dashedName)) as string
+  const pascalCaseName = upperFirst(camelCase(dashedName))
 
   return [pascalCaseName, dashedName]
 }

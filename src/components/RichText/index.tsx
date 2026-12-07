@@ -16,7 +16,7 @@ import {
   ListJSXConverter,
 } from '@payloadcms/richtext-lexical/react'
 
-import { isFunction } from 'lodash-es'
+import { isFunction, isString } from 'lodash-es'
 import { cn } from 'tailwind-variants'
 
 // import { CodeBlock, CodeBlockProps } from '@/blocks/Code/Component'
@@ -57,7 +57,7 @@ const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
 
   return generateContentURL({
     collection: relationTo,
-    slug: value.slug as string,
+    slug: 'slug' in value && isString(value.slug) ? value.slug : undefined,
   })
 }
 
@@ -181,6 +181,7 @@ const buildJsxConverters =
        * nothing. Both are handled explicitly here.
        */
       upload: (args) => {
+        // SAFETY: a populated upload value is the media document; every field is read as optional
         const value = args.node.value as
           | {
               url?: string
@@ -205,26 +206,28 @@ const buildJsxConverters =
 
         // populated upload values don't carry mimeType, so the collection the node
         // points at is the reliable discriminator
-        const relationTo = (
-          args.node as {
-            relationTo?: string
-          }
-        ).relationTo
+        const relationTo = // SAFETY: upload nodes always serialize relationTo
+          (
+            args.node as {
+              relationTo?: string
+            }
+          ).relationTo
 
         if (relationTo === CollectionSlug.MediaVideos) {
-          const video = (
-            args.node as {
-              value?: {
-                thumbnails?: {
-                  value?: {
-                    url?: string
-                    blurDataURL?: string
-                  }
-                }[]
-                captions?: string | { url?: string | null } | null
+          const video = // SAFETY: upload nodes always serialize relationTo
+            (
+              args.node as {
+                value?: {
+                  thumbnails?: {
+                    value?: {
+                      url?: string
+                      blurDataURL?: string
+                    }
+                  }[]
+                  captions?: string | { url?: string | null } | null
+                }
               }
-            }
-          ).value
+            ).value
 
           // the first thumbnail is the poster frame produced by the
           // GenerateVideoThumbnails task; its blurDataURL drives the blur-up
@@ -269,7 +272,7 @@ const buildJsxConverters =
         return null
       },
       heading: ({ node, nodesToJSX }) => {
-        const Tag = node.tag as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
+        const Tag = node.tag
 
         const children = nodesToJSX({
           nodes: node.children,
@@ -285,11 +288,12 @@ const buildJsxConverters =
       },
       /** Inline icon node inserted by the IconPicker Lexical feature. */
       icon: ({ node }) => {
-        const iconName = (
-          node as {
-            iconName?: string
-          }
-        ).iconName
+        const iconName = // SAFETY: IconPicker serializes icon nodes with an optional iconName
+          (
+            node as {
+              iconName?: string
+            }
+          ).iconName
 
         if (!iconName) return null
 

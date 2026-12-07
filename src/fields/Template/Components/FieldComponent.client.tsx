@@ -67,6 +67,7 @@ export const FieldComponentClient = ({
   } = useField<string>({
     path,
     // Payload's own text field casts its typed validator the same way
+    // SAFETY: Payload's own text field casts its typed validator the same way
     validate: validate as Validate,
   })
 

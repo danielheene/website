@@ -484,6 +484,7 @@ export const Grainient = ({
         const blank = labs.map(([L]) => Math.abs(L - labs[0][0]) < 0.1)
         const tints = labs.filter((_, i) => !blank[i]).reverse()
         labs.forEach((_, i) => {
+          // SAFETY: tints has one entry per non-blank stop, shifted once per non-blank index
           const [L, a, b] = blank[i] ? [1, 0, 0] : (tints.shift() as number[])
           ramp.set([L + (1 - L) * LIFT, a * (1 - LIFT), b * (1 - LIFT)], i * 3)
         })

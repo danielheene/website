@@ -297,6 +297,7 @@ const lexicalArticle = ({
     ),
   )
 
+  // SAFETY: the seed builders produce the JSON Lexical persists
   return root(nodes) as BlogPostData['content']
 }
 
@@ -307,6 +308,7 @@ const lexicalArticle = ({
 const lexicalExcerpt = (title: string) => {
   const random = createRandom(`${title}:excerpt`)
 
+  // SAFETY: the seed builders produce the JSON Lexical persists
   return root([
     paragraph([
       text(`${pick(random, INTROS)} A look at `),

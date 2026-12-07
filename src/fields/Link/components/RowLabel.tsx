@@ -93,6 +93,7 @@ export const LinkRowLabel = () => {
     const { relationTo: rel, value } = link.doc
     const collectionLabel = COLLECTION_LABELS[rel ?? ''] ?? rel ?? ''
 
+    // SAFETY: a populated link document; title and the configured title field are read as optional
     const docTitle = isNonNullObject(value)
       ? ((
           value as {

@@ -56,7 +56,7 @@ const CONFIG = {
     icon: 'material-symbols:nest-clock-farsight-analog-outline',
     higherIsBetter: true,
   },
-} as Record<
+} satisfies Record<
   Exclude<keyof UmamiStats, 'comparison'>,
   {
     title: string

@@ -69,6 +69,7 @@ export const useIconSearch = ({
 
         if (!response.ok) throw new Error(`Icon search failed (HTTP ${response.status})`)
 
+        // SAFETY: Iconify's search API answers with an icons array; it is read as optional
         const data = (await response.json()) as {
           icons?: string[]
         }

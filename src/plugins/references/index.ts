@@ -98,9 +98,11 @@ const describeUsages = async (
         if (titleField) {
           try {
             const doc = await payload.findByID({
+              // SAFETY: the references index only stores registered collection slugs
               collection: sourceCollection as never,
               id: sourceId,
               depth: 0,
+              // SAFETY: the title field comes from this collection's own config
               select: {
                 [titleField]: true,
               } as never,

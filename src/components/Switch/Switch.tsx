@@ -22,7 +22,7 @@ type SwitchProps = Omit<
 > &
   SwitchLabelling & {
     className?: ClassValue
-    ref?: Ref<HTMLElement>
+    ref?: Ref<HTMLButtonElement>
     checked?: boolean
     onCheckedChange?: (checked: boolean) => void
   }
@@ -73,7 +73,7 @@ export const Switch = ({
 
   return (
     <SwitchPrimitives.Root
-      ref={ref as Ref<HTMLButtonElement>}
+      ref={ref}
       className={trackClassName}
       checked={checked}
       onCheckedChange={setChecked}

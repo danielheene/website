@@ -680,8 +680,8 @@ export const CRTWarp = ({
       height: 1,
       pixel: 1,
       grid: [0, 0],
-      cells: [null, null] as (Target | null)[],
-      glows: [null, null] as (Target | null)[],
+      cells: Array.of<Target | null>(null, null),
+      glows: Array.of<Target | null>(null, null),
       flip: 0,
       time: 0,
       clock: 0,
@@ -698,6 +698,7 @@ export const CRTWarp = ({
       magnetGoal: 0,
       lost: false,
       quiet: 0,
+      // SAFETY: nothing is seen before the first frame stores its settings
       seen: null as Settings | null,
     }
 

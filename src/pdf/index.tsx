@@ -16,10 +16,12 @@ import { lexicalToJSX } from '@/pdf/lib/lexicalToJSX'
 import { DocumentHeader, DocumentSection, DocumentSectionType } from '@/pdf/types'
 import type { BilingualLanguage } from '@/types/bilingualLanguage'
 
+// SAFETY: the pattern JSON is a hyphenation pattern set; async: false returns the sync hyphenator
 const hyphenateEN = createHyphenator(enPattern as PatternsDefinition, {
   async: false,
 }) as HyphenationFunctionSync
 
+// SAFETY: the pattern JSON is a hyphenation pattern set; async: false returns the sync hyphenator
 const hyphenateDE = createHyphenator(dePattern as PatternsDefinition, {
   async: false,
 }) as HyphenationFunctionSync

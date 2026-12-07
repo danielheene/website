@@ -91,7 +91,7 @@ export default defineConfig({
     'anti-slop/no-unknown-returns': 'error',
     'anti-slop/no-unsafe-dictionary-type': 'error',
     'anti-slop/no-widen-then-assert': 'error',
-    'anti-slop/require-safety-comment-for-type-assertion': 'warn',
+    'anti-slop/require-safety-comment-for-type-assertion': 'error',
 
     // --- tailwindcss: backlog remains, warn until cleared -------------------
     'tailwindcss/no-unknown-classes': 'off', // disabled due to classnames are needed for react-email and payload

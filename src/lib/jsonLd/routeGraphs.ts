@@ -224,7 +224,7 @@ export const postGraph = (post: PostGraphInput): Thing[] => {
   const topics = (post.topics ?? []).flatMap((entry) => {
     const topic = related<{ title?: string | null; slug?: string | null }>(entry)
 
-    return topic?.title && topic.slug ? [topic as { title: string; slug: string }] : []
+    return topic?.title && topic.slug ? [{ title: topic.title, slug: topic.slug }] : []
   })
 
   const description = post.description?.trim() || lexicalToText(post.excerpt)

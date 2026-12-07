@@ -13,9 +13,10 @@ const run: TaskHandler<TaskSlug['GenerateResumeFile']> = async ({ input, req: { 
 
   // The rendered buffer stays local to this task — it is never passed
   // through a task's input/output, which would persist it as JSON.
-  const arrayBufferLike = await renderToBuffer(
-    <ResumeDocument {...(resumeDocumentData as DocumentData)} />,
-  )
+  // SAFETY: the task's JSON input carries the DocumentData its enqueuer built
+  const documentData = resumeDocumentData as DocumentData
+
+  const arrayBufferLike = await renderToBuffer(<ResumeDocument {...documentData} />)
 
   const fileSizeBytes = Buffer.byteLength(arrayBufferLike)
 

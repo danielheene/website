@@ -28,11 +28,13 @@ const isTargetPopulated = async (
   // depth: 0 keeps relationships as bare IDs — a depth-populated one fed
   // back into `update` (via `writeTranslation`) is a known Payload footgun.
   const currentDoc = await payload.findByID({
+    // SAFETY: the job input names the collection the field was enqueued from
     collection: collectionSlug as never,
     id: docId,
     depth: 0,
   })
 
+  // SAFETY: path points at a bilingual rich-text group
   const currentTarget = get(currentDoc, `${path}.${targetLanguage}`) as
     | SerializedEditorState
     | undefined
@@ -47,6 +49,7 @@ const writeTranslation = async (
 ): Promise<void> => {
   // depth: 0 — see the matching note in isTargetPopulated.
   const doc = await payload.findByID({
+    // SAFETY: the job input names the collection the field was enqueued from
     collection: collectionSlug as never,
     id: docId,
     depth: 0,
@@ -56,6 +59,7 @@ const writeTranslation = async (
   set(nextDoc, `${path}.${targetLanguage}`, translated)
 
   await payload.update({
+    // SAFETY: the job input names the collection the field was enqueued from
     collection: collectionSlug as never,
     id: docId,
     data: nextDoc,

@@ -38,4 +38,5 @@ export const COLLECTIONS = [
   ResumeSkillTags,
 ]
 
+// SAFETY: CollectionSlug lists the slugs of exactly these collections
 export const COLLECTION_SLUGS = COLLECTIONS.map((c) => c.slug as CollectionSlug)

@@ -27,6 +27,7 @@ export const sanitizeSkillSorting: FieldHook<
 
   const publishedSkillIds = new Set(skills.map(({ id }) => String(id)))
 
+  // SAFETY: the reduce runs over skillSortingKeys and sets every key
   return skillSortingKeys.reduce((skillSorting, configKey: keyof SkillSorting) => {
     if (configKey === 'skillTypeSortable') {
       const prevEntries: SkillTypeSortable[] = get(value, configKey, [])

@@ -119,7 +119,7 @@ const renderParagraphNode = (node: SerializedParagraphNode, key: number): ReactN
  * `<Text>` and can be used directly wherever a `ReactNode` is expected.
  */
 export const lexicalToJSX = (value: SerializedEditorState | undefined | null): ReactNode => {
-  const children = (value?.root?.children ?? []) as SerializedLexicalNode[]
+  const children = value?.root?.children ?? []
 
   return children.filter(isParagraphNode).map((node, i) => renderParagraphNode(node, i))
 }
