@@ -1,4 +1,4 @@
-/** oxlint-disable nextjs/no-img-element -- image is only visible in the admin dashboard */
+/* oxlint-disable nextjs/no-img-element -- image is only visible in the admin dashboard */
 
 'use client'
 

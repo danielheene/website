@@ -117,7 +117,6 @@ export default defineConfig({
     'react/iframe-missing-sandbox': 'error',
     'react/jsx-no-script-url': 'error',
     'react/button-has-type': 'error',
-    'nextjs/no-img-element': 'warn',
     'eslint/no-debugger': 'error',
     'eslint/eqeqeq': [
       'error',

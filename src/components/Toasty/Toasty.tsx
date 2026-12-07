@@ -573,7 +573,7 @@ export const Toasty = function Toasty(): React.JSX.Element | null {
   return ReactDOM.createPortal(
     <React.Fragment>
       <div className="toasty" aria-hidden={true} tabIndex={-1}>
-        {/** oxlint-disable-next-line nextjs/no-img-element */}
+        {/* oxlint-disable-next-line nextjs/no-img-element -- a blob URL next/image cannot optimize */}
         <img src={URL.createObjectURL(imageBlob)} alt="toasty" />
       </div>
       <style jsx>

@@ -85,7 +85,7 @@ export const FieldComponentClient = ({
                 'overflow-hidden',
               ])}
             >
-              {/** oxlint-disable-next-line nextjs/no-img-element -- favicon needs natural image loading */}
+              {/* oxlint-disable-next-line nextjs/no-img-element -- favicon needs natural image loading */}
               <img className="block aspect-square size-full" src={faviconUrl} alt="" />
             </div>
           )}

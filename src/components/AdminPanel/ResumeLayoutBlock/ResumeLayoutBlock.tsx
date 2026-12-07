@@ -57,7 +57,7 @@ export const ResumeLayoutBlock = memo(
             </div>
           ) : (
             <Fragment>
-              {/** oxlint-disable-next-line nextjs/no-img-element -- used for payload blocks */}
+              {/* oxlint-disable-next-line nextjs/no-img-element -- used for payload blocks */}
               <img
                 className={cn([
                   'absolute size-full object-contain opacity-0',
