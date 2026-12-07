@@ -106,7 +106,6 @@ export default defineConfig({
     'typescript/no-base-to-string': 'off',
 
     'react/rules-of-hooks': 'error',
-    'react/exhaustive-deps': 'warn',
     'react/jsx-key': 'error',
     'react/no-danger-with-children': 'error',
 
