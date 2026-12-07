@@ -3,6 +3,7 @@
  * `Date` and `Buffer` values whose prototypes would be stripped by a naive
  * spread, silently corrupting every document the walker touches.
  */
+// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- walks raw Mongo values of any shape
 const isPlainObject = (value: unknown): value is Record<string, unknown> => {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false
 
@@ -19,6 +20,7 @@ const isPlainObject = (value: unknown): value is Record<string, unknown> => {
  * of the two (partially migrated, or a link with only `url` set and no
  * relationship key at all) is still recognized.
  */
+// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- walks raw Mongo values of any shape
 const isLinkValue = (value: Record<string, unknown>): boolean =>
   'linkType' in value && ('reference' in value || 'doc' in value || 'url' in value)
 
@@ -50,6 +52,7 @@ export const migrateLinkFieldNaming = (input: unknown): LinkFieldNamingMigration
 
     if (!isPlainObject(node)) return node
 
+    // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- walks raw Mongo values of any shape
     const next: Record<string, unknown> = {}
 
     for (const [key, value] of Object.entries(node)) {

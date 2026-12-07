@@ -193,6 +193,7 @@ export const extractReferences = (
       return
     }
 
+    // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- walks Payload data of any shape
     const record = node as Record<string, unknown>
 
     // polymorphic shape: { relationTo: 'images', value: <id | doc> }

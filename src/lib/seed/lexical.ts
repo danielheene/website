@@ -31,6 +31,7 @@ export const text = (value: string, format: TextFormat = 0) => ({
   text: value,
 })
 
+// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- dev-only fixtures: generic Lexical nodes
 export type InlineNode = ReturnType<typeof text> | Record<string, unknown>
 
 export const paragraph = (
@@ -154,6 +155,7 @@ export const codeBlock = (
  * `direction`/`format` that every node builder above would otherwise have
  * to restate.
  */
+// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- dev-only fixtures: generic Lexical nodes
 export const root = (children: Record<string, unknown>[]) => ({
   root: {
     type: 'root',

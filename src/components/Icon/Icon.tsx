@@ -27,6 +27,7 @@ export type IconProps = Omit<
 }
 
 /** The `data-*` and `aria-*` props, which Iconify forwards onto its rendered `<svg>`. */
+// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- filters arbitrary props by name; values pass through untouched
 const pickDomAttributes = (props: Record<string, unknown>) =>
   Object.fromEntries(
     Object.entries(props).filter(([key]) => key.startsWith('data-') || key.startsWith('aria-')),

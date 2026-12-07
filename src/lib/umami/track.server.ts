@@ -1,10 +1,10 @@
 import { isTrackingSuppressed } from './isTrackingSuppressed.server'
 import { sendUmamiPayload } from './sendUmamiPayload'
-import type { UmamiSendPayload, UmamiSendPayloadPayload } from './Umami.types'
+import type { UmamiEventData, UmamiSendPayload, UmamiSendPayloadPayload } from './Umami.types'
 
 export interface TrackServerEventInput {
   name: string
-  data?: Record<string, unknown>
+  data?: UmamiEventData
   url?: string
   referrer?: string
   hostname?: string

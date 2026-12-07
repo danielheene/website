@@ -116,6 +116,7 @@ const CODE_SNIPPETS: {
 
 /** One `RichTextBlock` with 2-3 paragraphs and, sometimes, a heading/list/quote. */
 const richTextBlock = (random: Random) => {
+  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- dev-only fixtures: generic Lexical nodes and blocks
   const nodes: Record<string, unknown>[] = []
 
   if (chance(random, 0.5)) {
@@ -280,6 +281,7 @@ const pageBlocks = (seed: string): Page['sections'] => {
 
   const extraCount = 1 + Math.floor(random() * 3)
 
+  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- dev-only fixtures: generic Lexical nodes and blocks
   const blocks: Record<string, unknown>[] = [
     richTextBlock(random),
     ...pickSome(random, builders, extraCount).map((build) => build(random)),
@@ -294,6 +296,7 @@ const pageBlocks = (seed: string): Page['sections'] => {
 const pageRichText = (seed: string): Page['richText'] => {
   const random = createRandom(seed)
 
+  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- dev-only fixtures: generic Lexical nodes and blocks
   const nodes: Record<string, unknown>[] = [
     paragraph(pick(random, BODY_PARAGRAPHS)),
     heading(pick(random, SECTION_HEADINGS)),

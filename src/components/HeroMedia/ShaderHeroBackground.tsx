@@ -47,7 +47,7 @@ const SHADER_COMPONENTS: Record<ShaderPresetKey, ComponentType<object>> = {
  * shows static preview images (`ShaderThumbnail`), so these are the only
  * live values.
  */
-const SHADER_PROPS: Record<ShaderPresetKey, object> = {
+const SHADER_PROPS = {
   'crt-warp': crtWarpDefaults,
   darkveil: darkVeilDefaults,
   dither: ditherDefaults,

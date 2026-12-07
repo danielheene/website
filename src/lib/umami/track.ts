@@ -1,5 +1,10 @@
 import { sendUmamiPayload } from './sendUmamiPayload'
-import type { TrackFunction, UmamiSendPayload, UmamiSendPayloadPayload } from './Umami.types'
+import type {
+  TrackFunction,
+  UmamiEventData,
+  UmamiSendPayload,
+  UmamiSendPayloadPayload,
+} from './Umami.types'
 
 declare global {
   interface Window {
@@ -89,18 +94,15 @@ const applyBrowserPayloadFields = (payload: UmamiSendPayloadPayload): void => {
  * Payload sessions, no-oping when tracking is suppressed.
  */
 export const track: TrackFunction = (
-  eventNameOrData?:
-    | string
-    | Record<string, unknown>
-    | ((data: Record<string, unknown>) => Record<string, unknown>),
-  data?: Record<string, unknown>,
+  eventNameOrData?: string | UmamiEventData | ((data: UmamiEventData) => UmamiEventData),
+  data?: UmamiEventData,
 ): void => {
   if (shouldSuppressTracking(isBrowser() ? location.pathname : undefined)) {
     return
   }
 
   let name: string | undefined
-  let eventData: Record<string, unknown> | undefined
+  let eventData: UmamiEventData | undefined
 
   if (typeof eventNameOrData === 'string') {
     name = eventNameOrData

@@ -15,6 +15,7 @@ type CellWithThumbnailClientProps = {
   thumbnailURL: string
   titleValue: string
   collectionSlug: CollectionSlug
+  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Payload's list row of any collection, handed back to the drawer's onSelect
   doc: Record<string, unknown>
   docID: string
 }

@@ -105,7 +105,10 @@ const describeUsages = async (
               req,
             })
 
-            const value = (doc as Record<string, unknown> | null)?.[titleField]
+            // the title field is configured per collection, so it is read by name
+            const value: unknown = Object.entries(doc ?? {}).find(
+              ([key]) => key === titleField,
+            )?.[1]
 
             if (typeof value === 'string' && value.trim()) title = value.trim()
           } catch {

@@ -80,6 +80,7 @@ for (const collectionName of TARGET_COLLECTIONS) {
       },
       {
         _id,
+        // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- rewrites raw Mongo values of any shape
         ...(value as Record<string, unknown>),
       },
     )

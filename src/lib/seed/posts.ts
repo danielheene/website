@@ -191,6 +191,7 @@ const lexicalArticle = ({
   videoIds?: string[]
 }) => {
   const random = createRandom(title)
+  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- dev-only fixtures: generic Lexical nodes
   const nodes: Record<string, unknown>[] = []
 
   nodes.push(

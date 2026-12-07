@@ -23,6 +23,7 @@ export function removeObjectKeys<T, const K extends string = never>(
     }
 
     if (typeof value === 'object' && value !== null) {
+      // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- clones any value
       const result: Record<string, unknown> = {}
 
       for (const [key, val] of Object.entries(value)) {

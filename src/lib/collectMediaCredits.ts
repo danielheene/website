@@ -9,6 +9,7 @@ import {
   CollectionSlug,
   type MediaCollectionSlug,
 } from '@/types/collections'
+import type { MediaImage } from '@/types/payload'
 
 const MEDIA_COLLECTIONS: MediaCollectionSlug[] = [
   CollectionSlug.MediaImages,
@@ -89,6 +90,7 @@ const resolveSourceLabel = async (
     })
 
     // SAFETY: only the selected fields are read, each type-checked below.
+    // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- the select names a per-collection title field; each value is type-checked below
     const fields = doc as Record<string, unknown>
 
     // the main document holds the last published state; a never-published one is a draft
@@ -110,6 +112,21 @@ const resolveSourceLabel = async (
   }
 }
 
+/** The fields of a media doc a preview image is read from; each collection has a subset. */
+type ThumbnailSource = {
+  url?: string | null
+  sizes?: {
+    thumbnail?: {
+      url?: string | null
+    }
+  }
+  thumbnails?:
+    | {
+        value: string | Pick<MediaImage, 'url' | 'sizes'>
+      }[]
+    | null
+}
+
 /**
  * Resolves a small preview image URL for a media doc: the doc's own
  * `thumbnail` image size for `MediaImages`, or the first related cover image
@@ -119,37 +136,14 @@ const resolveSourceLabel = async (
  */
 const resolveThumbnailUrl = (
   collection: MediaCollectionSlug,
-  doc: Record<string, unknown>,
+  doc: ThumbnailSource,
 ): string | null => {
   if (collection === CollectionSlug.MediaImages) {
-    const sizes = doc.sizes as
-      | {
-          thumbnail?: {
-            url?: string | null
-          }
-        }
-      | undefined
-
-    return sizes?.thumbnail?.url || (doc.url as string | null) || null
+    return doc.sizes?.thumbnail?.url || doc.url || null
   }
 
   if (collection === CollectionSlug.MediaVideos || collection === CollectionSlug.MediaFiles) {
-    const thumbnails = doc.thumbnails as
-      | {
-          value?:
-            | {
-                url?: string | null
-                sizes?: {
-                  thumbnail?: {
-                    url?: string | null
-                  }
-                }
-              }
-            | string
-        }[]
-      | undefined
-
-    const cover = thumbnails?.find((thumbnail) => typeof thumbnail.value === 'object')?.value
+    const cover = doc.thumbnails?.find((thumbnail) => typeof thumbnail.value === 'object')?.value
 
     if (cover && typeof cover === 'object') {
       return cover.sizes?.thumbnail?.url || cover.url || null
@@ -306,8 +300,7 @@ export const collectMediaCredits = async (): Promise<MediaCredit[]> => {
           collection,
           filename: doc.filename ?? '',
           attribution,
-          // SAFETY: resolveThumbnailUrl only reads `url`, `sizes` and `thumbnails`, checking each.
-          thumbnailUrl: resolveThumbnailUrl(collection, doc as Record<string, unknown>),
+          thumbnailUrl: resolveThumbnailUrl(collection, doc),
           usages: [...usages.values()].sort((a, b) =>
             (a.title ?? a.collectionLabel).localeCompare(b.title ?? b.collectionLabel),
           ),
