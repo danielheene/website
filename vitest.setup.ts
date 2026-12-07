@@ -1,3 +1,5 @@
+/* oxlint-disable anti-slop/no-module-mocking -- the shared stubs for Next's runtime, Payload's getPayload and Redis, documented below and in AGENTS.md */
+
 import { cleanup } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
 import '@testing-library/jest-dom/vitest'

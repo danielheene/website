@@ -18,6 +18,7 @@ vi.mock('@/lib/routeIndex/routeIndexStore', () => ({
   hasRoute,
 }))
 
+// oxlint-disable-next-line anti-slop/no-module-mocking -- the proxy is Next's entry point and takes no injected dependencies
 vi.mock('@/lib/redirects/redirectCache', () => ({
   fetchRedirect,
 }))
