@@ -98,7 +98,7 @@ export default defineConfig({
     'tailwindcss/no-hardcoded-colors': 'warn',
     'tailwindcss/no-dynamic-classes': 'warn',
     'tailwindcss/no-conflicting-classes': 'error',
-    'tailwindcss/no-contradicting-variants': 'warn',
+    'tailwindcss/no-contradicting-variants': 'error',
 
     'typescript/no-explicit-any': 'error',
     'typescript/no-unsafe-assignment': 'warn',
