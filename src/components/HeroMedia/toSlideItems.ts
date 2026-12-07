@@ -49,6 +49,7 @@ const isSlideRow = (row: unknown): row is SlideRow => typeof row === 'object' &&
  * unrecognized shader preset (one renamed/removed since the row was saved) is
  * dropped rather than rendered as a broken slide.
  */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses the slides field of any collection or global
 export const toSlideItems = (slides: unknown, fallbackAlt: string): HeroMediaItem[] => {
   const rows = Array.isArray(slides) ? slides : []
 

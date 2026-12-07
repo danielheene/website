@@ -8,6 +8,7 @@ import type { MediaImage } from '@/types/payload'
 import { absoluteUrl, pixels } from './ids'
 
 /** A Lexical value as plain text on one line, or undefined when it holds none. */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses Payload JSON of any collection or global
 export const lexicalToText = (value: unknown): string | undefined => {
   if (!value || typeof value !== 'object' || !('root' in value)) return undefined
 
@@ -76,7 +77,9 @@ export const toImageObject = (media: ImageLike, siteUrl: string): ImageObjectLea
 }
 
 /** Every populated image slide of a hero, in slide order. */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses Payload JSON of any collection or global
 export const heroImageObjects = (slides: unknown, siteUrl: string): ImageObjectLeaf[] =>
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses Payload JSON of any collection or global
   (Array.isArray(slides) ? slides : []).flatMap((slide: unknown) => {
     if (!slide || typeof slide !== 'object' || !('media' in slide)) return []
 

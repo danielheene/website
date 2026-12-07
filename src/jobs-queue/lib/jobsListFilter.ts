@@ -17,6 +17,7 @@ const isQueueSlugValue = (value: unknown): value is QueueSlugValue =>
 /**
  * Reads the requested queue, falling back to `null` (every queue).
  */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses a raw query value
 export const resolveJobQueue = (value: unknown): QueueSlugValue | null =>
   isQueueSlugValue(value) ? value : null
 
@@ -45,6 +46,7 @@ const isJobState = (value: unknown): value is JobState =>
 /**
  * Reads the requested state, falling back to `null` (every state).
  */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses a raw query value
 export const resolveJobState = (value: unknown): JobState | null =>
   isJobState(value) ? value : null
 

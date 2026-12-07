@@ -3,6 +3,7 @@ import { toSlideItems } from '@/components/HeroMedia/toSlideItems'
 
 import { OG_BACKGROUND_FALLBACK_PATH } from './constants'
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses the slides field of any collection or global
 const slideImageSrc = (slides: unknown): string | undefined => {
   const [firstSlide] = toSlideItems(slides, '')
 
@@ -22,6 +23,7 @@ const slideImageSrc = (slides: unknown): string | undefined => {
  * carousel. Falls back to `fallbackSlides` (the site-wide default) when the
  * document's own hero yields nothing, and to the bundled dither background when that is empty too.
  */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses the slides field of any collection or global
 export const resolveOgBackground = (slides: unknown, fallbackSlides?: unknown): string => {
   const src = slideImageSrc(slides) ?? slideImageSrc(fallbackSlides) ?? OG_BACKGROUND_FALLBACK_PATH
 

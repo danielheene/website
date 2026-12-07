@@ -42,9 +42,11 @@ const credit = (name?: string | null, url?: string | null): AttributionCredit | 
  * Payload stores a cleared rich text field as an empty paragraph rather than
  * null, so notes count only when some node carries text.
  */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses Lexical JSON of any shape
 export const hasLexicalText = (value: unknown): boolean => {
   if (!value || typeof value !== 'object') return false
 
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses Lexical JSON of any shape
   const visit = (node: unknown): boolean => {
     if (!node || typeof node !== 'object') return false
 

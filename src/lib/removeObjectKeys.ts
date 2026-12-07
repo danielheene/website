@@ -16,7 +16,7 @@ export function removeObjectKeys<T, const K extends string = never>(
   obj: T,
   keys: readonly K[] = [],
 ): WithoutKeys<T, K> {
-  // oxlint-disable-next-line anti-slop/no-unknown-returns -- clones any value; removeObjectKeys types the result
+  // oxlint-disable-next-line anti-slop/no-unknown-returns, anti-slop/no-unknown-parameters -- clones any value; removeObjectKeys types the result
   const clone = (value: unknown): unknown => {
     if (Array.isArray(value)) {
       return value.map(clone)

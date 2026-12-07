@@ -21,6 +21,7 @@ import {
 export type IntervalValue = [Date, Date]
 
 class IntervalError extends Error {
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- reports whatever invalid value was passed
   constructor(interval: unknown) {
     super()
     this.name = 'IntervalError'

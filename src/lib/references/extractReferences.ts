@@ -43,6 +43,7 @@ const isId = (value: unknown): value is string | number =>
   typeof value === 'string' || typeof value === 'number'
 
 /** Resolves either a bare id or a populated document to its id. */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- walks Payload data of any shape
 const toId = (value: unknown): string | null => {
   if (isId(value)) return String(value)
 
@@ -145,6 +146,7 @@ const collectMonomorphicTargets = (
  * arrays, tabs, groups and rich text are covered without per-entity handling.
  */
 export const extractReferences = (
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- walks Payload data of any shape
   data: unknown,
   options: ExtractReferencesOptions = {},
 ): DocumentReference[] => {
@@ -172,6 +174,7 @@ export const extractReferences = (
     }
   }
 
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- walks Payload data of any shape
   const walk = (node: unknown, path: string, fieldName?: string): void => {
     // monomorphic relationship: a bare id whose field config names the target
     if (isId(node) && fieldName && monomorphic.has(fieldName)) {

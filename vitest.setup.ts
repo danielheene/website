@@ -40,7 +40,7 @@ afterEach(() => {
 vi.mock('next/cache', () => ({
   revalidatePath: vi.fn(),
   revalidateTag: vi.fn(),
-  unstable_cache: (fn: unknown) => fn,
+  unstable_cache: <T>(fn: T) => fn,
   // Cache Components directives are no-ops outside the Next.js runtime; the
   // functions they annotate still need to run.
   cacheLife: vi.fn(),

@@ -22,6 +22,7 @@ const isMediaScope = (value: unknown): value is MediaScope =>
 /**
  * Reads the requested scope, falling back to `uploaded`.
  */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses a raw query value
 export const resolveMediaScope = (value: unknown): MediaScope =>
   isMediaScope(value) ? value : MediaScope.Uploaded
 

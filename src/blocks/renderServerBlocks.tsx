@@ -34,6 +34,7 @@ const isServerRenderedSlug = (slug: string | undefined): slug is ServerRenderedB
  * `RichText`'s `renderedBlocks` prop. Each block gets its own error boundary,
  * like the page sections in `RenderBlocks`.
  */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- walks Lexical JSON of any shape
 export const renderServerBlocks = (content: unknown): RenderedBlocks => {
   const rendered: RenderedBlocks = {}
 

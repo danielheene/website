@@ -15,6 +15,7 @@ type LexicalNode = {
 
 /** Depth-first walk collecting every code block's `(code, language)` pair. */
 const collectCodeNodes = (
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- walks Lexical JSON of any shape
   node: unknown,
   found: Map<
     string,
@@ -52,6 +53,7 @@ const collectCodeNodes = (
  * Blocks are highlighted concurrently; each call is individually cached, so
  * repeated snippets cost nothing after the first build.
  */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- walks Lexical JSON of any shape
 export const highlightRichText = async (data: unknown): Promise<HighlightedCodeMap> => {
   const found = new Map<
     string,

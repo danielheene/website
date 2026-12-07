@@ -67,7 +67,7 @@ export const resolveRelations = async <T>(data: T): Promise<ResolvedRelations<T>
    * so circular references (e.g. a post relating back to itself) cannot cause
    * infinite fetching.
    */
-  // oxlint-disable-next-line anti-slop/no-unknown-returns -- walks any document value; resolveRelations types the result
+  // oxlint-disable-next-line anti-slop/no-unknown-returns, anti-slop/no-unknown-parameters -- walks any document value; resolveRelations types the result
   const walk = async (node: unknown, seen: ReadonlySet<string>): Promise<unknown> => {
     if (Array.isArray(node)) {
       return Promise.all(node.map((item) => walk(item, seen)))

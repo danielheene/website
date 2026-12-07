@@ -33,6 +33,7 @@ export const createHeadingIdGenerator = (): HeadingIdGenerator => {
 }
 
 /** Concatenates the text of a Lexical node tree, ignoring non-text nodes. */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses Lexical JSON and block data of any shape
 export const lexicalNodeText = (node: unknown): string => {
   if (!node || typeof node !== 'object') return ''
 
@@ -57,6 +58,7 @@ interface ExtractOptions {
 }
 
 const extractLexicalHeadings = (
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses Lexical JSON and block data of any shape
   data: unknown,
   {
     generateId,
@@ -147,6 +149,7 @@ const extractBlockHeadings = (
  * the ids it renders.
  */
 export const extractHeadings = (
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses Lexical JSON and block data of any shape
   content: unknown,
   { generateId = createHeadingIdGenerator(), ...options }: ExtractOptions = {},
 ): ExtractedHeading[] => {

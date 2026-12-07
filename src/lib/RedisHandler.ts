@@ -135,6 +135,7 @@ const getSubscriberClient = async (): Promise<RedisClient> => {
 /**
  * Publishes a JSON-stringified message on a Redis Pub/Sub channel.
  */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- any JSON-serializable payload; subscribers parse it
 export const publish = async (channel: string, message: unknown): Promise<void> => {
   const redis = await getClient()
   await redis.publish(channel, JSON.stringify(message))

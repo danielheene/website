@@ -33,7 +33,7 @@ const RELATIVE_BASE = 'https://link-validation.invalid'
  * opaque and report an origin of `"null"`, so an origin comparison would be
  * meaningless for them.
  */
-export const isValidCustomURL = (value: unknown): boolean => {
+export const isValidCustomURL = (value: string | null | undefined): boolean => {
   if (typeof value !== 'string') return false
 
   const candidate = value.trim()
