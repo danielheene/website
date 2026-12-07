@@ -56,9 +56,13 @@ deployment server Dokploy supplies the environment directly.
 Always run `bun run generate` after adding/renaming a collection, global, field, or block — many
 files import generated types from `src/types/payload.ts` and `@/types/collections`.
 
-`bun run lint` fails only on errors; it prints pre-existing warnings (see "Known Issues" below).
-Don't let those block your task, but do not introduce new lint errors or warnings, and prefer
-fixing warnings in files you already touch.
+`bun run lint` reports no warnings: every enabled rule, including the vendored `anti-slop/*`
+rules (`tools/oxlint/anti-slop/`) and `tailwindcss/*`, is an error. Fix a finding rather than
+disabling it; where a disable is right, write `// oxlint-disable-next-line <rule> -- <reason>`
+with a real reason. A type assertion (`as`) needs a `// SAFETY: <invariant>` comment above its
+statement (`anti-slop/require-safety-comment-for-type-assertion`); prefer narrowing or
+`satisfies`, which need none. Untyped input (`response.json()`, lodash `get`, WebGL calls,
+Payload hook data) is narrowed where it enters, or `typescript/no-unsafe-assignment` fails.
 
 `syncpack.config.mjs` pins each package family (Payload, Storybook, Vitest, Playwright, React) to
 one version with `pinVersion`; to upgrade a family, change its pin and run `bun run packages:fix`
@@ -359,12 +363,6 @@ only when `PAYLOAD_JOBS_ENABLE_APP_WORKERS=true` (default `false`).
 
 ## Known Issues / Tech Debt (baseline, not blocking, but don't add more)
 
-- `bun run lint` passes but reports pre-existing warnings, mostly `no-explicit-any`, `no-unused-vars`,
-  `no-img-element`, the React Compiler rules (`set-state-in-effect`, `purity`, `refs`), and the
-  backlog of the `tailwindcss/*` and vendored `anti-slop/*` rules (`tools/oxlint/anti-slop/`), which
-  `oxlint.config.ts` keeps at `warn` until they are cleaned up. Type-aware linting adds
-  `typescript/no-unsafe-assignment`, mostly where untyped data enters (`response.json()`, lodash
-  `get`, WebGL calls, Payload hook data); parse such input at the boundary when touching it.
 - A leftover debug `console.log` (`src/components/VideoMedia/VideoMedia.tsx`) and commented-out dead
   code (e.g. `src/collections/ResumeSkills/index.ts`,
   `src/components/ResumeRenderer/sections/Hero/Hero.tsx`) exist and should be cleaned up

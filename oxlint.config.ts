@@ -8,8 +8,8 @@ import tailwindcss from 'oxlint-tailwindcss/config'
  * oxlint auto-discovers `oxlint.config.ts`, not `.oxlintrc.ts`, and silently
  * falls back to its defaults when the name is wrong.
  *
- * Mirrors what Biome enforced: its recommended rules for the React, next and
- * types domains, with the same rules switched off or down to warnings.
+ * Started from what Biome enforced (its recommended rules for the React, next
+ * and types domains); every rule kept on is now an error.
  */
 export default defineConfig({
   options: {
@@ -76,8 +76,7 @@ export default defineConfig({
     'anti-slop/no-unknown-type-aliases': 'error',
     'anti-slop/require-readable-spacing': 'error',
 
-    // --- anti-slop: backlog remains, warn until each is cleared and promoted
-    // to 'error' (same pattern as the pre-existing warnings below) ----------
+    // --- anti-slop: vendored rules, each enabled once its findings were fixed
     'anti-slop/no-array-filter-map': 'error',
     'anti-slop/no-chained-type-assertions': 'error',
     'anti-slop/no-conditional-empty-object-spread': 'error',
@@ -93,7 +92,7 @@ export default defineConfig({
     'anti-slop/no-widen-then-assert': 'error',
     'anti-slop/require-safety-comment-for-type-assertion': 'error',
 
-    // --- tailwindcss: backlog remains, warn until cleared -------------------
+    // --- tailwindcss -----------------------------------------------------
     'tailwindcss/no-unknown-classes': 'off', // disabled due to classnames are needed for react-email and payload
     'tailwindcss/no-hardcoded-colors': 'error',
     'tailwindcss/no-dynamic-classes': 'error',
@@ -136,11 +135,7 @@ export default defineConfig({
       },
     ],
 
-    // --- Pre-existing findings, non-blocking like Biome left them -----------
-    // Biome reported unused code as warnings and had no equivalent for the
-    // rest (React Compiler purity/refs/effect rules, several a11y and unicorn
-    // checks). Each still flags code on main, so they warn rather than fail CI
-    // and are follow-ups, not part of the migration.
+    // Unused code; a leading underscore marks a binding kept on purpose.
     'eslint/no-unused-vars': [
       'error',
       {
