@@ -1,7 +1,8 @@
 /** Recursively omit the given keys `K` from every object in `T`. */
 type WithoutKeys<T, K extends string> = T extends readonly (infer U)[]
   ? WithoutKeys<U, K>[]
-  : T extends (...args: never[]) => unknown
+  : // oxlint-disable-next-line anti-slop/no-unknown-returns -- a type-level test for any function, not a return
+    T extends (...args: never[]) => unknown
     ? T
     : T extends object
       ? { [P in keyof T as P extends K ? never : P]: WithoutKeys<T[P], K> }
@@ -15,6 +16,7 @@ export function removeObjectKeys<T, const K extends string = never>(
   obj: T,
   keys: readonly K[] = [],
 ): WithoutKeys<T, K> {
+  // oxlint-disable-next-line anti-slop/no-unknown-returns -- clones any value; removeObjectKeys types the result
   const clone = (value: unknown): unknown => {
     if (Array.isArray(value)) {
       return value.map(clone)

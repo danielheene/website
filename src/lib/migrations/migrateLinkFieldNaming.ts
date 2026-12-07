@@ -43,6 +43,7 @@ export const migrateLinkFieldNaming = (
 } => {
   let changed = 0
 
+  // oxlint-disable-next-line anti-slop/no-unknown-returns -- rebuilds raw Mongo values (ObjectId, Date, Buffer) of any shape
   const walk = (node: unknown): unknown => {
     if (Array.isArray(node)) return node.map(walk)
 
