@@ -69,10 +69,13 @@ export const TextFieldWithLockAndGenerate: React.FC<TextFieldWithLockAndGenerate
     [setValue, value, generateFunction],
   )
 
+  // the id Payload's TextInput gives its <input>
+  const inputId = `field-${(path || name).replace(/\./g, '__')}`
+
   return (
     <div className="field-type text-field-with-lock-and-generate">
       <div className="label-wrapper">
-        <FieldLabel label={label} path={path} htmlFor={inputRef?.current?.id} />
+        <FieldLabel label={label} path={path} htmlFor={inputId} />
       </div>
       <div className="input-wrapper">
         {hasLock && !readOnly && (
