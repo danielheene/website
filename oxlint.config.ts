@@ -90,7 +90,7 @@ export default defineConfig({
     'anti-slop/no-unknown-parameters': 'warn',
     'anti-slop/no-unknown-returns': 'warn',
     'anti-slop/no-unsafe-dictionary-type': 'warn',
-    'anti-slop/no-widen-then-assert': 'warn',
+    'anti-slop/no-widen-then-assert': 'error',
     'anti-slop/require-safety-comment-for-type-assertion': 'warn',
 
     // --- tailwindcss: backlog remains, warn until cleared -------------------
