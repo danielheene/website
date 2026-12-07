@@ -113,16 +113,12 @@ export const track: TrackFunction = (
 
   const payload: UmamiSendPayloadPayload = {
     website: process.env.NEXT_PUBLIC_UMAMI_SITE_ID ?? '',
-    ...(name
-      ? {
-          name,
-        }
-      : {}),
-    ...(eventData
-      ? {
-          data: eventData,
-        }
-      : {}),
+    ...(name && {
+      name,
+    }),
+    ...(eventData && {
+      data: eventData,
+    }),
   }
 
   if (isBrowser()) {

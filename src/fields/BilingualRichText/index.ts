@@ -81,11 +81,9 @@ export const BilingualRichTextField = ({
     otherFieldName: 'en' | 'de',
   ): RichTextFieldOverrides => ({
     label: language,
-    ...(required
-      ? {
-          validate: requireEitherLanguage(otherFieldName),
-        }
-      : {}),
+    ...(required && {
+      validate: requireEitherLanguage(otherFieldName),
+    }),
   })
 
   const enField = RichTextField({

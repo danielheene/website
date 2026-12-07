@@ -80,7 +80,7 @@ export default defineConfig({
     // to 'error' (same pattern as the pre-existing warnings below) ----------
     'anti-slop/no-array-filter-map': 'error',
     'anti-slop/no-chained-type-assertions': 'warn',
-    'anti-slop/no-conditional-empty-object-spread': 'warn',
+    'anti-slop/no-conditional-empty-object-spread': 'error',
     'anti-slop/no-known-value-widening': 'warn',
     'anti-slop/no-module-mocking': 'error',
     'anti-slop/no-object-parameters': 'error',

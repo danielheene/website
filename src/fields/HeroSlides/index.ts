@@ -72,11 +72,9 @@ export const HeroSlidesField = ({
     maxRows: editorVariant === 'single' ? 1 : maxRows,
     admin: {
       initCollapsed: true,
-      ...(resolvedPosition
-        ? {
-            position: resolvedPosition,
-          }
-        : {}),
+      ...(resolvedPosition && {
+        position: resolvedPosition,
+      }),
       components: {
         RowLabel: {
           path: '@/fields/HeroSlides/Components/RowLabel',

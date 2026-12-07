@@ -33,26 +33,18 @@ export const trackServerEvent = async ({
   const payload: UmamiSendPayloadPayload = {
     website: process.env.NEXT_PUBLIC_UMAMI_SITE_ID ?? '',
     name,
-    ...(data
-      ? {
-          data,
-        }
-      : {}),
-    ...(url
-      ? {
-          url,
-        }
-      : {}),
-    ...(referrer
-      ? {
-          referrer,
-        }
-      : {}),
-    ...(hostname
-      ? {
-          hostname,
-        }
-      : {}),
+    ...(data && {
+      data,
+    }),
+    ...(url && {
+      url,
+    }),
+    ...(referrer && {
+      referrer,
+    }),
+    ...(hostname && {
+      hostname,
+    }),
   }
 
   const sendPayload: UmamiSendPayload = {

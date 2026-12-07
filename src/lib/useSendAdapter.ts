@@ -53,21 +53,15 @@ export const useSendAdapter = (args: useSendAdapterArgs): UseSendEmailAdapter =>
 
       const payload = {
         ...sendEmailOptions,
-        ...(scheduledAt
-          ? {
-              scheduledAt,
-            }
-          : {}),
-        ...(templateId
-          ? {
-              templateId,
-            }
-          : {}),
-        ...(variables
-          ? {
-              variables,
-            }
-          : {}),
+        ...(scheduledAt && {
+          scheduledAt,
+        }),
+        ...(templateId && {
+          templateId,
+        }),
+        ...(variables && {
+          variables,
+        }),
       }
 
       const res = await fetch(`${useSendUrl}/api/v1/emails`, {

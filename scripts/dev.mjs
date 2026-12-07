@@ -30,7 +30,7 @@ const child = spawn(process.execPath, [nextCli, 'dev', ...forwarded], {
   stdio: tunnel ? ['inherit', 'pipe', 'pipe'] : 'inherit',
   env: {
     ...process.env,
-    ...(tunnel ? { DEV_TUNNEL: '1' } : {}),
+    ...(tunnel && { DEV_TUNNEL: '1' }),
   },
 })
 

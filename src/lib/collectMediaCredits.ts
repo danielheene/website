@@ -262,11 +262,9 @@ export const collectMediaCredits = async (): Promise<MediaCredit[]> => {
           attribution: true,
           url: true,
           sizes: true,
-          ...(needsThumbnailRelation
-            ? {
-                thumbnails: true,
-              }
-            : {}),
+          ...(needsThumbnailRelation && {
+            thumbnails: true,
+          }),
         },
         depth: needsThumbnailRelation ? 1 : 0,
         limit: 0,
