@@ -136,7 +136,6 @@ export default defineConfig({
         allowedInvalidRoles: ['application', 'draggable'],
       },
     ],
-    'jsx-a11y/no-noninteractive-tabindex': 'warn',
 
     // --- Pre-existing findings, non-blocking like Biome left them -----------
     // Biome reported unused code as warnings and had no equivalent for the
