@@ -116,7 +116,7 @@ export default defineConfig({
     'eslint/no-implied-eval': 'error',
     'react/iframe-missing-sandbox': 'error',
     'react/jsx-no-script-url': 'error',
-    'react/button-has-type': 'warn',
+    'react/button-has-type': 'error',
     'nextjs/no-img-element': 'warn',
     'eslint/no-debugger': 'error',
     'eslint/eqeqeq': [
