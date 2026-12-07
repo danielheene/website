@@ -36,17 +36,16 @@ export const LinkRowLabel = () => {
     path: `${path}.link.doc`,
   })
 
-  const [fetchedTitle, setFetchedTitle] = useState<string | null>(null)
-
   const relationTo = docValue?.relationTo ?? null
   const docId = docValue?.value ?? null
+  const docKey = relationTo && docId ? `${relationTo}/${String(docId)}` : null
+
+  // the title fetched for a document, keyed so a changed link never shows the old one
+  const [fetched, setFetched] = useState<{ key: string; title: string | null }>()
+  const fetchedTitle = docKey && fetched?.key === docKey ? fetched.title : null
 
   useEffect(() => {
-    if (!relationTo || !docId) {
-      setFetchedTitle(null)
-
-      return
-    }
+    if (!relationTo || !docId || !docKey) return
 
     // If the doc is already populated in form state (object), no fetch needed —
     // the hint logic below reads it directly from `data.link.doc.value`.
@@ -60,16 +59,16 @@ export const LinkRowLabel = () => {
     })
       .then((res) => (res.ok ? res.json() : null))
       .then((doc) => {
-        if (!cancelled) setFetchedTitle(doc?.title ?? null)
+        if (!cancelled) setFetched({ key: docKey, title: doc?.title ?? null })
       })
       .catch(() => {
-        if (!cancelled) setFetchedTitle(null)
+        if (!cancelled) setFetched({ key: docKey, title: null })
       })
 
     return () => {
       cancelled = true
     }
-  }, [relationTo, docId, data?.link])
+  }, [relationTo, docId, docKey, data?.link])
 
   const link = data?.link
   const number = (rowNumber ?? 0) + 1

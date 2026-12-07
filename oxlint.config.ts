@@ -151,7 +151,6 @@ export default defineConfig({
         ignoreRestSiblings: true,
       },
     ],
-    'react/set-state-in-effect': 'warn',
 
     // Both are in the correctness category but force full module resolution,
     // the single biggest oxlint slowdown; Biome had no equivalent either.

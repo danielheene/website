@@ -57,12 +57,6 @@ export const FieldComponent: NumberFieldClientComponent = ({
   })
 
   useEffect(() => {
-    if (localValue || !isNumber(fieldValue)) return
-
-    setLocalValue(prettyMs(fieldValue))
-  }, [fieldValue, localValue])
-
-  useEffect(() => {
     if (!throttledLocalValue) return
 
     try {
@@ -74,6 +68,9 @@ export const FieldComponent: NumberFieldClientComponent = ({
   }, [setFieldValue, throttledLocalValue])
 
   const styles = useMemo(() => mergeFieldStyles(field), [field])
+
+  // until something is typed, the input shows the saved duration
+  const inputValue = localValue || (isNumber(fieldValue) ? prettyMs(fieldValue) : '')
 
   const placeholder = placeholderFromProps
     ? String(getTranslation(placeholderFromProps, i18n))
@@ -117,7 +114,7 @@ export const FieldComponent: NumberFieldClientComponent = ({
           placeholder={placeholder}
           ref={inputRef}
           type="text"
-          value={localValue}
+          value={inputValue}
         />
       </div>
     </div>

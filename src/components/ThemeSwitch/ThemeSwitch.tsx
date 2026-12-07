@@ -1,6 +1,6 @@
 'use client'
 
-import { JSX, useEffect, useMemo, useState } from 'react'
+import { JSX, useMemo, useSyncExternalStore } from 'react'
 
 import { cn } from 'tailwind-variants'
 
@@ -16,19 +16,18 @@ interface ThemeSwitchProps {
   setTheme: (theme: string) => void
 }
 
+const subscribeToNothing = () => () => {}
+const isClient = () => true
+const isServer = () => false
+
 export const ThemeSwitch = ({
   className,
   options = ['light', 'system', 'dark'],
   theme,
   setTheme,
 }: ThemeSwitchProps): JSX.Element | null => {
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      setMounted(true)
-    }
-  }, [])
+  // the theme is only known in the browser, so the server renders nothing
+  const mounted = useSyncExternalStore(subscribeToNothing, isClient, isServer)
 
   const selectedThemes: ThemeConfig[] = useMemo(
     () =>

@@ -35,23 +35,24 @@ export const useIconSearch = ({
   limit = 96,
   enabled = true,
 }: UseIconSearchOptions): UseIconSearchResult => {
-  const [icons, setIcons] = useState<string[]>([])
-  const [loading, setLoading] = useState<boolean>(false)
-  const [error, setError] = useState<string | null>(null)
+  // the last finished search, keyed by what it searched for
+  const [result, setResult] = useState<{ key: string; icons: string[]; error: string | null }>()
+
+  const trimmed = query.trim()
+
+  const searchKey =
+    enabled && trimmed.length >= MIN_QUERY_LENGTH ? `${trimmed}|${prefix ?? ''}|${limit}` : null
+
+  const isCurrent = !!searchKey && result?.key === searchKey
+  // a running search keeps the previous results on screen
+  const icons = searchKey ? (result?.icons ?? []) : []
+  const loading = !!searchKey && !isCurrent
+  const error = isCurrent ? result.error : null
 
   useEffect(() => {
-    const trimmed = query.trim()
-
-    if (!enabled || trimmed.length < MIN_QUERY_LENGTH) {
-      setIcons([])
-      setLoading(false)
-      setError(null)
-
-      return
-    }
+    if (!searchKey) return
 
     const controller = new AbortController()
-    setLoading(true)
 
     const timer = setTimeout(async () => {
       const params = new URLSearchParams({
@@ -72,17 +73,21 @@ export const useIconSearch = ({
           icons?: string[]
         }
 
-        setIcons(Array.isArray(data.icons) ? data.icons : [])
-        setError(null)
+        setResult({
+          key: searchKey,
+          icons: Array.isArray(data.icons) ? data.icons : [],
+          error: null,
+        })
       } catch (caught) {
         // an aborted request was superseded by a newer one — the state it would
         // have written is already stale, so leave it to the request that won
         if (controller.signal.aborted) return
 
-        setIcons([])
-        setError(caught instanceof Error ? caught.message : 'Icon search failed')
-      } finally {
-        if (!controller.signal.aborted) setLoading(false)
+        setResult({
+          key: searchKey,
+          icons: [],
+          error: caught instanceof Error ? caught.message : 'Icon search failed',
+        })
       }
     }, SEARCH_DEBOUNCE_MS)
 
@@ -90,7 +95,7 @@ export const useIconSearch = ({
       controller.abort()
       clearTimeout(timer)
     }
-  }, [query, prefix, limit, enabled])
+  }, [searchKey, trimmed, prefix, limit])
 
   return {
     icons,
