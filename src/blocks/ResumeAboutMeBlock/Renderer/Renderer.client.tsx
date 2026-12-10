@@ -8,13 +8,18 @@ import { Reveal } from '@/components/Reveal'
 import RichText from '@/components/RichText'
 import { SectionContainer } from '@/components/SectionContainer'
 import type { BlockAnchors } from '@/lib/extractHeadings'
+import type { ReducedToBilingualLanguage } from '@/lib/i18n'
 import { ResolvedRelations } from '@/lib/resolveRelation'
 import { ResumeAboutMeBlock } from '@/types/payload'
 
-interface ResumeAboutMeBlockClientRendererProps extends ResumeAboutMeBlock, BlockAnchors {
-  title: string
-  portrait: ResolvedRelations<ResumeAboutMeBlock['portrait']>
-}
+type ResumeAboutMeBlockClientRendererProps = Omit<
+  ReducedToBilingualLanguage<ResumeAboutMeBlock>,
+  'title' | 'portrait'
+> &
+  BlockAnchors & {
+    title: string
+    portrait: ResolvedRelations<ResumeAboutMeBlock['portrait']>
+  }
 
 export const ResumeAboutMeBlockClientRenderer = ({
   anchorId,

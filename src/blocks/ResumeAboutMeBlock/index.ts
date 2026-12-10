@@ -7,6 +7,7 @@ import { CollectionSlug } from '@/types/collections'
 export const ResumeAboutMeBlock: Block = ResumeBlockField({
   name: BlockSlug.ResumeAboutMe,
   variant: 'default',
+  bilingualCaption: true,
   additionalFields: [
     {
       type: 'upload',
