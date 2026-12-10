@@ -27,13 +27,14 @@ export type FetchedPage = Pick<
 
 /**
  * Fetches a raw page document by its slug, optionally including draft content, and reduces localized data to the requested bilingual language.
+ * Uncached, so it also runs outside Next, where `cacheLife()` throws (the résumé PDF, built in the job worker).
  *
  * @param slug - The page slug to search for.
  * @param draft - Whether to include draft content in the lookup.
  * @param locale - The bilingual language used to reduce localized page data.
  * @return The resolved page collection data when found, or null if no matching page exists or an error occurs.
  */
-async function fetchPageBySlugRaw(
+export async function fetchPageBySlugRaw(
   slug: string,
   draft: boolean,
   locale: BilingualLanguage,
