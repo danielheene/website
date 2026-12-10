@@ -1,8 +1,12 @@
 import { useEffect, useState, type ComponentType, type ReactElement } from 'react'
 import { render, pretty, toPlainText } from 'react-email'
 
-import { BrowserIcon, MarkupIcon, MobileIcon, ParagraphIcon } from '@storybook/icons'
+import { BrowserIcon, MarkupIcon, MobileIcon, MoonIcon, ParagraphIcon } from '@storybook/icons'
+import { UPDATE_GLOBALS } from 'storybook/internal/core-events'
+import { addons } from 'storybook/preview-api'
 import { themes } from 'storybook/theming'
+
+import { DARK_MODE_GLOBAL } from '../toolbarGlobals'
 
 type Format = 'html' | 'text'
 
@@ -13,6 +17,8 @@ const MOBILE_WIDTH = 375
 
 type EmailPreviewProps = {
   email: ReactElement
+  /** The `darkMode` global, which the story passes from its context. */
+  isDark: boolean
 }
 
 type ToggleOption<T extends string> = {
@@ -39,6 +45,12 @@ const BAR_THEME = `
   @media (prefers-color-scheme: dark) { [data-email-toolbar] { ${barColors(themes.dark)} } }
 `
 
+const BUTTON =
+  'flex h-7 cursor-pointer items-center gap-1.5 rounded px-[7px] text-xs font-bold text-(--bar-text) hover:bg-[color-mix(in_srgb,var(--bar-hover)_7%,transparent)] hover:text-(--bar-hover) [&_svg]:size-3.5'
+
+const BUTTON_PRESSED =
+  'flex h-7 cursor-pointer items-center gap-1.5 rounded bg-[color-mix(in_srgb,var(--bar-selected)_7%,transparent)] px-[7px] text-xs font-bold text-(--bar-selected) [&_svg]:size-3.5'
+
 type ToggleGroupProps<T extends string> = {
   label: string
   options: ToggleOption<T>[]
@@ -60,11 +72,7 @@ const ToggleGroup = <T extends string>({
         type="button"
         aria-pressed={option === value}
         onClick={() => onChange(option)}
-        className={
-          option === value
-            ? 'flex h-7 cursor-pointer items-center gap-1.5 rounded bg-[color-mix(in_srgb,var(--bar-selected)_7%,transparent)] px-[7px] text-xs font-bold text-(--bar-selected) [&_svg]:size-3.5'
-            : 'flex h-7 cursor-pointer items-center gap-1.5 rounded px-[7px] text-xs font-bold text-(--bar-text) hover:bg-[color-mix(in_srgb,var(--bar-hover)_7%,transparent)] hover:text-(--bar-hover) [&_svg]:size-3.5'
-        }
+        className={option === value ? BUTTON_PRESSED : BUTTON}
       >
         <Icon />
         {optionLabel}
@@ -89,7 +97,7 @@ const FORMATS: ToggleOption<Format>[] = [
  * Storybook's theme leak into the other. Its own toolbar replaces Storybook's
  * (hidden by the `preview-only` tag, see `manager.tsx`).
  */
-export const EmailPreview = ({ email }: EmailPreviewProps) => {
+export const EmailPreview = ({ email, isDark }: EmailPreviewProps) => {
   const [format, setFormat] = useState<Format>('html')
   const [viewport, setViewport] = useState<Viewport>('desktop')
   const [output, setOutput] = useState<string | null>(null)
@@ -134,6 +142,20 @@ export const EmailPreview = ({ email }: EmailPreviewProps) => {
         className="sticky top-0 z-10 grid h-10 grid-cols-3 items-center bg-(--bar-bg) px-2.5 shadow-[inset_0_-1px_0_0_var(--bar-border)]"
         style={{ fontFamily: themes.light.fontBase }}
       >
+        <div className="col-start-1 justify-self-start">
+          {/* the same global as the main toolbar's toggle, so the choice carries over to other stories */}
+          <button
+            type="button"
+            aria-pressed={isDark}
+            onClick={() =>
+              addons.getChannel().emit(UPDATE_GLOBALS, { globals: { [DARK_MODE_GLOBAL]: !isDark } })
+            }
+            className={isDark ? BUTTON_PRESSED : BUTTON}
+          >
+            <MoonIcon />
+            Dark mode
+          </button>
+        </div>
         <div className="col-start-2 justify-self-center">
           <ToggleGroup<Viewport>
             label="Viewport"
@@ -152,7 +174,8 @@ export const EmailPreview = ({ email }: EmailPreviewProps) => {
         </div>
       </div>
 
-      <div className="flex justify-center p-6">
+      {/* the HTML email fills the canvas edge to edge, so its own body background is the page's */}
+      <div className={format === 'text' ? 'flex justify-center p-6' : 'flex flex-1 justify-center'}>
         {output === null && <p>Rendering…</p>}
 
         {output !== null && format === 'text' && (
@@ -171,7 +194,16 @@ export const EmailPreview = ({ email }: EmailPreviewProps) => {
             title="Email preview"
             srcDoc={output}
             sandbox="allow-same-origin allow-popups"
-            style={{ width, height, border: 0, background: 'white' }}
+            // an embedded document's `prefers-color-scheme` follows the iframe's `color-scheme`,
+            // which switches the email's `dark:` styles
+            style={{
+              width,
+              // a minimum, so the frame also stretches to the canvas below a short email
+              minHeight: height,
+              border: 0,
+              colorScheme: isDark ? 'dark' : 'light',
+              background: 'transparent',
+            }}
             onLoad={({ currentTarget }) => {
               const body = currentTarget.contentDocument?.documentElement
 

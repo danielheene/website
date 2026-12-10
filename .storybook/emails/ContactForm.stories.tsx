@@ -9,6 +9,7 @@ import {
   type ContactFormNotificationEmailProps,
 } from '@/emails/ContactFormNotificationEmail'
 
+import { DARK_MODE_GLOBAL } from '../toolbarGlobals'
 import { EmailPreview } from './EmailPreview'
 
 const meta = {
@@ -25,11 +26,21 @@ export default meta
 /** Sent to whoever submitted the contact form. */
 export const Confirmation: StoryObj<ContactFormConfirmationEmailProps> = {
   args: ContactFormConfirmationEmail.PreviewProps,
-  render: (args) => <EmailPreview email={<ContactFormConfirmationEmail {...args} />} />,
+  render: (args, { globals }) => (
+    <EmailPreview
+      isDark={globals[DARK_MODE_GLOBAL] === true}
+      email={<ContactFormConfirmationEmail {...args} />}
+    />
+  ),
 }
 
 /** Sent to the site owner; replying goes straight to the submitter. */
 export const Notification: StoryObj<ContactFormNotificationEmailProps> = {
   args: ContactFormNotificationEmail.PreviewProps,
-  render: (args) => <EmailPreview email={<ContactFormNotificationEmail {...args} />} />,
+  render: (args, { globals }) => (
+    <EmailPreview
+      isDark={globals[DARK_MODE_GLOBAL] === true}
+      email={<ContactFormNotificationEmail {...args} />}
+    />
+  ),
 }
