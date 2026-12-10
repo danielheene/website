@@ -150,7 +150,6 @@ bun run dev:email        # React Email preview server (http://localhost:3005)
 | `bun run generate:importmap` | Regenerates Payload admin component import map (`app/(payload)/admin/importMap.js`). |
 | `bun run generate:next-types` | Generates Next.js route types (`next typegen`). |
 | `bun run generate:payload-types` | Generates TypeScript types for Payload collections and globals (`src/types/payload.ts`). |
-| `bun run links:migrate` | Runs database migration for link field naming. |
 | `bun run lint` | Runs `oxlint` and `oxfmt --check` (linting and format checks). |
 | `bun run lint:fix` | Runs `oxlint --fix` and `oxfmt` to auto-fix what they can. |
 | `bun run load-env` | Writes `.env.local` from active Doppler config (`--check` validates drift). |

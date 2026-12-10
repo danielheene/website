@@ -33,7 +33,6 @@
     "generate:importmap": "bun run _payload generate:importmap",
     "generate:next-types": "bun run _next typegen",
     "generate:payload-types": "bun run _payload generate:types",
-    "links:migrate": "bun run _payload run scripts/migrate-link-field-naming.ts",
     "lint": "oxlint && oxfmt --check",
     "lint:fix": "oxlint --fix && oxfmt",
     "load-env": "node scripts/load-env.mjs",

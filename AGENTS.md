@@ -151,7 +151,7 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   functions), `hooks/` (React hooks), `payloadHooks/` (Payload collection/global lifecycle hooks —
   distinct from `hooks/`, don't conflate the two), `anthropic/` and `mapbox/` (external API
   clients, same shape as `unsplash/`), plus `actions/`, `fetchers/`, `date/`, `i18n/`, `jsonLd/`,
-  `blog/`, `documentTasks/`, `lexical/`, `migrations/`, `redirects/`, `references/`, `seed/`,
+  `blog/`, `documentTasks/`, `lexical/`, `redirects/`, `references/`, `seed/`,
   `sentry/`, `shiki/`, `sse/`,
   `umami/`, `unsplash/`. A new external API client or hook goes in the matching subfolder; a
   handful of genuinely standalone utilities stay flat at the top of `src/lib/`.
