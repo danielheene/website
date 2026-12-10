@@ -1,3 +1,10 @@
+# [1.18.0](https://github.com/danielheene/website/compare/v1.17.0...v1.18.0) (2026-12-10)
+
+
+### Features
+
+* release develop to main (Open Graph, media attribution, route index, shared UI) ([#159](https://github.com/danielheene/website/issues/159)) ([af186d1](https://github.com/danielheene/website/commit/af186d18c01071ff1e3070fdfa9caa0b435d99d3)), closes [#135](https://github.com/danielheene/website/issues/135) [#136](https://github.com/danielheene/website/issues/136)
+
 # [1.17.0-rc.12](https://github.com/danielheene/website/compare/v1.17.0-rc.11...v1.17.0-rc.12) (2026-12-05)
 
 
