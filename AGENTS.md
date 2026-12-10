@@ -63,6 +63,9 @@ with a real reason. A type assertion (`as`) needs a `// SAFETY: <invariant>` com
 statement (`anti-slop/require-safety-comment-for-type-assertion`); prefer narrowing or
 `satisfies`, which need none. Untyped input (`response.json()`, lodash `get`, WebGL calls,
 Payload hook data) is narrowed where it enters, or `typescript/no-unsafe-assignment` fails.
+The type-aware rules need Next's gitignored `next-env.d.ts` and `.next/types`: on a fresh clone
+run `bun run generate:next-types` before linting, or image imports and route props resolve to
+error types and fail that rule.
 
 `syncpack.config.mjs` pins each package family (Payload, Storybook, Vitest, Playwright, React) to
 one version with `pinVersion`; to upgrade a family, change its pin and run `bun run packages:fix`

@@ -39,6 +39,15 @@ jobs:
           --to ${{ github.event.pull_request.head.sha }}
           --verbose
 
+      # Type-aware lint rules resolve image imports and route types through
+      # next-env.d.ts and .next/types, which are gitignored and generated here.
+      - name: Generate Next.js types
+        run: |
+          # next.config.ts reads the environment when it loads
+          # shellcheck disable=SC2046 # word splitting yields one KEY=value per word
+          export $(grep -v '^#' .env.test | grep -v '^$' | xargs)
+          bun run generate:next-types
+
       - name: Lint
         run: bun run lint
 
