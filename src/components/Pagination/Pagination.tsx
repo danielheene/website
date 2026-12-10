@@ -17,7 +17,7 @@ export interface PaginationProps {
   pageHref: (page: number) => string
 }
 
-export const Pagination = ({ page, totalPages, pageHref }: PaginationProps): JSX.Element => {
+export const Pagination = ({ page, totalPages, pageHref }: PaginationProps): JSX.Element | null => {
   if (totalPages <= 1) return null
 
   return (

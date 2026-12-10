@@ -81,7 +81,7 @@ export const ResumeExperienceBlockClientRenderer = ({
             }) => {
               const timeString = generateExperienceInterval({
                 startDate,
-                endDate,
+                endDate: endDate ?? undefined,
               })
 
               return (
@@ -127,7 +127,7 @@ export const ResumeExperienceBlockClientRenderer = ({
                       </div>
                     )}
                     {/*<RichText data={content} enableGutter={false} className="w-full" />*/}
-                    {skillTags.length > 0 && (
+                    {!!skillTags?.length && (
                       <footer className="light flex flex-wrap gap-2" data-theme="light">
                         {skillTags.map(({ value: { title, id } }) => (
                           <Badge key={id} color="primary" style="solid">

@@ -28,7 +28,9 @@ export const FooterSocialLinksRenderer = async ({ className }: FooterSocialLinks
     ...(phoneNumber?.uri
       ? [{ id: 'phoneNumber', link: iconLink(phoneNumber.uri, 'Phone Number', 'phone') }]
       : []),
-    ...sameAs.map(({ id, name, url, icon }) => ({ id, link: iconLink(url, name, icon) })),
+    ...(sameAs ?? []).flatMap(({ id, name, url, icon }) =>
+      id && url ? [{ id, link: iconLink(url, name ?? '', icon ?? '') }] : [],
+    ),
   ]
 
   return <FooterSocialLinksView links={socialLinks} className={className} />

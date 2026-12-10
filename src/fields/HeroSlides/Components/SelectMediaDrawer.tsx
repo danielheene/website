@@ -3,6 +3,7 @@
 import { usePayloadAPI } from '@payloadcms/ui'
 
 import { buildMediaScopeWhere, MediaScope } from '@/fields/GeneratorFlags/baseFilter'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { CollectionSlug } from '@/types/collections'
 import type { MediaImage, MediaVideo } from '@/types/payload'
 
@@ -17,10 +18,10 @@ const resolveImageThumbnail = (doc: MediaImage): string | undefined =>
 
 const resolveVideoPoster = (doc: MediaVideo): string | undefined => {
   const populated = (doc.thumbnails ?? []).find(
-    (thumbnail) => typeof thumbnail?.value === 'object' && thumbnail.value !== null,
+    (thumbnail) => isNonNullObject(thumbnail?.value) && thumbnail.value !== null,
   )?.value
 
-  if (!populated || typeof populated !== 'object') return undefined
+  if (!isNonNullObject(populated)) return undefined
 
   return populated.sizes?.thumbnail?.url || populated.url || undefined
 }
@@ -58,7 +59,7 @@ export const SelectMediaDrawer = ({
 }: SelectMediaDrawerProps) => {
   const collection = kind === 'image' ? CollectionSlug.MediaImages : CollectionSlug.MediaVideos
 
-  const [{ data, isLoading, isError }] = usePayloadAPI(`/api/${collection}`, {
+  const [result] = usePayloadAPI(`/api/${collection}`, {
     initialParams: {
       limit: 50,
       sort: '-createdAt',
@@ -67,10 +68,10 @@ export const SelectMediaDrawer = ({
     },
   })
 
-  const docs = ((data as FindResponse<MediaImage | MediaVideo> | undefined)?.docs ?? []) as (
-    | MediaImage
-    | MediaVideo
-  )[]
+  const { isLoading, isError } = result
+  // SAFETY: the REST find endpoint answers with a paginated FindResponse of the collection
+  const response = result.data as FindResponse<MediaImage | MediaVideo> | undefined
+  const docs = response?.docs ?? []
 
   return (
     <MediaPickerDrawer
@@ -81,6 +82,7 @@ export const SelectMediaDrawer = ({
       }
       isLoading={isLoading}
       items={docs.map((doc) => {
+        // SAFETY: the drawer lists only documents of the collection kind names
         const thumbnailSrc =
           kind === 'image'
             ? resolveImageThumbnail(doc as MediaImage)

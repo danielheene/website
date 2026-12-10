@@ -18,7 +18,7 @@ export const ResumeProjectsBlockRenderer = async ({
   return (
     <ResumeProjectsBlockClientRenderer
       anchorId={anchorId}
-      title={title}
+      title={title ?? ''}
       projects={projects}
       blockType={blockType}
       caption={caption}

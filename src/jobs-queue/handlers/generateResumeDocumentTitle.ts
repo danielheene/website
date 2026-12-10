@@ -19,7 +19,7 @@ const run: TaskHandler<TaskSlug['GenerateResumeDocumentTitle']> = async ({
     locale: 'en',
   })
 
-  if (error) {
+  if (result === null) {
     throw new Error(error)
   }
 

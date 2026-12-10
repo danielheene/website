@@ -2,8 +2,11 @@ import { Fragment } from 'react'
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 
-import { Badge, BadgeProps, badgeStyles } from '@/components/Badge/Badge'
+import { Badge, badgeStyles } from '@/components/Badge/Badge'
 import { Separator } from '@/components/Separator'
+
+// SAFETY: Object.keys of a variant map lists exactly its keys
+const variantKeys = <T extends object>(variants: T) => Object.keys(variants) as (keyof T & string)[]
 
 const meta = {
   title: 'Badge',
@@ -74,13 +77,13 @@ export const AllOptions: Story = {
 
   render: () => (
     <div className="flex shrink-0 grow-0 flex-col gap-4">
-      {Object.keys(badgeStyles.variants.size).map((size: BadgeProps['size']) => (
+      {variantKeys(badgeStyles.variants.size).map((size) => (
         <Fragment key={size}>
           <h3 className="font-mono font-bold">{size.toUpperCase()}:</h3>
           <div key={size} className="flex shrink-0 grow-0 flex-row gap-2">
-            {Object.keys(badgeStyles.variants.color).map((color: BadgeProps['color']) => (
+            {variantKeys(badgeStyles.variants.color).map((color) => (
               <div key={color} className="flex shrink-0 grow-0 flex-col items-center gap-2">
-                {Object.keys(badgeStyles.variants.style).map((style: BadgeProps['style']) => (
+                {variantKeys(badgeStyles.variants.style).map((style) => (
                   <Badge key={style} color={color} size={size} style={style}>
                     Label
                   </Badge>

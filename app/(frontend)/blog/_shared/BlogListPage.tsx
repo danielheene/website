@@ -60,13 +60,11 @@ const queryPublishedPosts = async ({
       _status: {
         equals: 'published',
       },
-      ...(topicId
-        ? {
-            'topics.value': {
-              equals: topicId,
-            },
-          }
-        : {}),
+      ...(topicId && {
+        'topics.value': {
+          equals: topicId,
+        },
+      }),
     },
   })
 }

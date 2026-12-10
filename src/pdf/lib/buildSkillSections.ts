@@ -19,9 +19,7 @@ export const buildSkillSections = async (locale: BilingualLanguage): Promise<Ski
             skillSorting[skillType.id].findIndex((order) => order.id === a.id) -
             skillSorting[skillType.id].findIndex((order) => order.id === b.id),
         )
-        .map(({ content }) => ({
-          content,
-        })),
+        .flatMap(({ content }) => (content ? [{ content }] : [])),
     },
   }))
 }

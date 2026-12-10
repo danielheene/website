@@ -32,6 +32,7 @@ export type ReducedToBilingualLanguage<T, L extends BilingualLanguage = 'en'> = 
  */
 export const reduceDataToBilingualLanguage = <T, L extends BilingualLanguage = 'en'>(
   data: T,
+  // SAFETY: L defaults to 'en' when the locale is omitted
   locale: L = 'en' as L,
 ): ReducedToBilingualLanguage<T, L> => {
   const locales: string[] = ['en', 'de']

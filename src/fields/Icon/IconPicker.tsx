@@ -61,7 +61,10 @@ export const IconPicker = ({
   const isSearching = trimmed.length >= MIN_QUERY_LENGTH
 
   // a field pinned to one collection has no tabs to offer
-  const collectionTabs = (prefix ? [] : FAVORITE_COLLECTIONS) as { prefix: string; label: string }[]
+  const collectionTabs: readonly { prefix: string; label: string }[] = prefix
+    ? []
+    : FAVORITE_COLLECTIONS
+
   const activeCollection = collectionTabs.find((collection) => collection.prefix === tab)
   const showingFavorites = tab === FAVORITES_TAB && !activeCollection
 

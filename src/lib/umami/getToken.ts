@@ -1,3 +1,6 @@
+import { isString } from 'lodash-es'
+
+import { isNonNullObject } from '@/lib/isNonNullObject'
 // Deliberately not a 'use server' module: an export here would be a client-callable
 // endpoint, and getToken hands out the Umami bearer token.
 
@@ -14,8 +17,9 @@ const login = async (): Promise<string | null> => {
       }),
     })
 
-    const data = await response.json()
-    token = (data.token as string) ?? null
+    const data: unknown = await response.json()
+
+    token = isNonNullObject(data) && 'token' in data && isString(data.token) ? data.token : null
   } catch {
     token = null
   }

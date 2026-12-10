@@ -52,6 +52,7 @@ export const RenderBlocks = ({ blocks }: BlockRendererProps) => {
         const { blockType } = block
 
         if (blockType && blockType in blockComponentMap) {
+          // SAFETY: the `in` check above makes blockType a key of blockComponentMap
           const Block = blockComponentMap[
             blockType as keyof typeof blockComponentMap
           ] as ElementType

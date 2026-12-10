@@ -12,7 +12,7 @@ export const BannerVariant = {
   Error: 'error',
 } as const
 
-export const BannerIconNameMap: Record<BannerProps['variant'], string> = {
+export const BannerIconNameMap: Record<NonNullable<BannerProps['variant']>, string> = {
   [BannerVariant.Neutral]: 'material-symbols:arrow-forward',
   [BannerVariant.Info]: 'material-symbols:info',
   [BannerVariant.Warning]: 'material-symbols:warning',

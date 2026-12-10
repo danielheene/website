@@ -19,7 +19,7 @@ export async function generateStaticParams() {
     config,
   })
 
-  const { docs = [] } = await payload.find({
+  const { docs } = await payload.find({
     collection: CollectionSlug.BlogTopics,
     pagination: false,
     limit: 0,

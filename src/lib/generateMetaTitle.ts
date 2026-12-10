@@ -11,6 +11,8 @@ export const generateMetaTitle = async (title: string) => {
     general: { titleTemplate },
   } = await fetchSiteSettings()
 
+  if (!titleTemplate) return title
+
   const { result, error } = await renderTemplateCore({ template: titleTemplate, data: { title } })
 
   if (error) {

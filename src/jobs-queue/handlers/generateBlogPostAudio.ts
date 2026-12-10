@@ -5,6 +5,7 @@ import { isString } from 'lodash-es'
 import type { GeneratorFlag } from '@/fields/GeneratorFlags'
 import { loadLatestDocument, latestWriteOptions } from '@/jobs-queue/lib/documentTaskHandler'
 import { narrationHash, postNarrationText } from '@/lib/blog/narrationText'
+import { extractErrorMessage } from '@/lib/extractErrorMessage'
 import { generateSpeech } from '@/lib/openai/generateSpeech'
 import { CollectionSlug } from '@/types/collections'
 import { TaskSlug } from '@/types/jobs-queue'
@@ -72,7 +73,9 @@ const run: TaskHandler<TaskSlug['GenerateBlogPostAudio']> = async ({ input, req 
         context: { skipReferences: true },
       })
     } catch (error) {
-      payload.logger.error(`Failed to delete the previous audio of blog post ${input.id}: ${error}`)
+      payload.logger.error(
+        `Failed to delete the previous audio of blog post ${input.id}: ${extractErrorMessage(error)}`,
+      )
     }
   }
 

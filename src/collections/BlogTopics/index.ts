@@ -1,5 +1,7 @@
 import type { AccessArgs, CollectionConfig } from 'payload'
 
+import { isString } from 'lodash-es'
+
 import {
   hideVersionsTabForSingleVersion,
   SINGLE_VERSION_DRAFTS,
@@ -46,10 +48,10 @@ export const BlogTopics: CollectionConfig<CollectionSlug['BlogTopics']> = {
       limits: [25, 50, 100],
     },
     livePreview: {
-      url: ({ data }) => generatePreviewPath(CollectionSlug.BlogTopics, data.slug),
+      url: ({ data }) => generatePreviewPath(CollectionSlug.BlogTopics, data.slug ?? ''),
     },
     preview: (data: Partial<CollectionData<CollectionSlug['BlogTopics']>>) =>
-      generatePreviewPath(CollectionSlug.BlogTopics, data.slug),
+      generatePreviewPath(CollectionSlug.BlogTopics, data.slug ?? ''),
     listSearchableFields: ['title', 'slug'],
     defaultColumns: ['title', 'slug', 'featured'],
     components: {
@@ -67,12 +69,10 @@ export const BlogTopics: CollectionConfig<CollectionSlug['BlogTopics']> = {
   },
   access: {
     create: authenticated,
-    delete: async ({
-      req: { user, payload },
-      id,
-      collectionConfig: { slug },
-    }: AccessArgs<Topic>) => {
+    delete: async ({ req: { user, payload }, id, collectionConfig }: AccessArgs<Topic>) => {
       if (!user) return false
+
+      const slug = collectionConfig?.slug ?? CollectionSlug.BlogTopics
 
       try {
         const { totalDocs } = await payload.count({
@@ -135,7 +135,7 @@ export const BlogTopics: CollectionConfig<CollectionSlug['BlogTopics']> = {
         validate: (value: string | null | undefined) => {
           // this segment belongs to /blog/post/<slug>; a topic using it
           // would be unreachable
-          if (typeof value === 'string' && RESERVED_TOPIC_SLUGS.includes(value)) {
+          if (isString(value) && RESERVED_TOPIC_SLUGS.includes(value)) {
             return `"${value}" is reserved by the blog routes — choose another slug.`
           }
 

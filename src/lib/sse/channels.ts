@@ -17,6 +17,7 @@ export type SseChannel = (typeof SSE_CHANNELS)[number]
  * Narrows an untrusted query-string value to a known public channel.
  */
 export const isSseChannel = (value: string | null): value is SseChannel =>
+  // SAFETY: widened only to call includes; the guard narrows the result
   value !== null && (SSE_CHANNELS as readonly string[]).includes(value)
 
 /**
@@ -43,8 +44,9 @@ export const bilingualTranslateChannel = (jobId: string): string =>
  * authorized) bilingual-translate job channel.
  */
 export const isBilingualTranslateChannel = (value: string | null): value is string =>
-  Boolean(value?.startsWith(BILINGUAL_TRANSLATE_CHANNEL_PREFIX)) &&
-  JOB_ID_PATTERN.test((value as string).slice(BILINGUAL_TRANSLATE_CHANNEL_PREFIX.length))
+  value !== null &&
+  value.startsWith(BILINGUAL_TRANSLATE_CHANNEL_PREFIX) &&
+  JOB_ID_PATTERN.test(value.slice(BILINGUAL_TRANSLATE_CHANNEL_PREFIX.length))
 
 /**
  *    Shape of the messages published on a `bilingualTranslateChannel`, as the
@@ -84,8 +86,9 @@ const SEED_TASK_CHANNEL_PREFIX = 'seed-task:'
 export const seedTaskChannel = (jobId: string): string => `${SEED_TASK_CHANNEL_PREFIX}${jobId}`
 
 export const isSeedTaskChannel = (value: string | null): value is string =>
-  Boolean(value?.startsWith(SEED_TASK_CHANNEL_PREFIX)) &&
-  JOB_ID_PATTERN.test((value as string).slice(SEED_TASK_CHANNEL_PREFIX.length))
+  value !== null &&
+  value.startsWith(SEED_TASK_CHANNEL_PREFIX) &&
+  JOB_ID_PATTERN.test(value.slice(SEED_TASK_CHANNEL_PREFIX.length))
 
 export type SeedTaskProgress =
   | {
@@ -131,8 +134,9 @@ export const scheduledJobChannel = (jobId: string): string =>
   `${SCHEDULED_JOB_CHANNEL_PREFIX}${jobId}`
 
 export const isScheduledJobChannel = (value: string | null): value is string =>
-  Boolean(value?.startsWith(SCHEDULED_JOB_CHANNEL_PREFIX)) &&
-  JOB_ID_PATTERN.test((value as string).slice(SCHEDULED_JOB_CHANNEL_PREFIX.length))
+  value !== null &&
+  value.startsWith(SCHEDULED_JOB_CHANNEL_PREFIX) &&
+  JOB_ID_PATTERN.test(value.slice(SCHEDULED_JOB_CHANNEL_PREFIX.length))
 
 export type ScheduledJobActionProgress =
   | {
@@ -165,8 +169,9 @@ export const resumeGenerateChannel = (jobId: string): string =>
   `${RESUME_GENERATE_CHANNEL_PREFIX}${jobId}`
 
 export const isResumeGenerateChannel = (value: string | null): value is string =>
-  Boolean(value?.startsWith(RESUME_GENERATE_CHANNEL_PREFIX)) &&
-  JOB_ID_PATTERN.test((value as string).slice(RESUME_GENERATE_CHANNEL_PREFIX.length))
+  value !== null &&
+  value.startsWith(RESUME_GENERATE_CHANNEL_PREFIX) &&
+  JOB_ID_PATTERN.test(value.slice(RESUME_GENERATE_CHANNEL_PREFIX.length))
 
 export type ResumeGenerateProgress =
   | {

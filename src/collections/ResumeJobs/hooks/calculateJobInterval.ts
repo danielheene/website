@@ -10,5 +10,5 @@ export const calculateJobInterval: FieldHook<
 > = async ({ siblingData: { startDate, endDate } }) => {
   if (!startDate) return 0
 
-  return new Interval(startDate, endDate).differenceInMonths
+  return new Interval(startDate, endDate ?? undefined).differenceInMonths
 }

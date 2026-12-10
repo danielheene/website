@@ -6,4 +6,5 @@ import { SiteSettings } from './SiteSettings'
 
 export const GLOBALS = [SiteSettings, PDFGeneratorSettings, GlobalUserSettings]
 
+// SAFETY: RegisteredGlobalSlug is generated from exactly these globals
 export const GLOBAL_SLUGS = GLOBALS.map((global) => global.slug) as RegisteredGlobalSlug[]

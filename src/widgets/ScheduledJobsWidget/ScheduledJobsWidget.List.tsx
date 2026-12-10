@@ -6,9 +6,9 @@ import { cn } from 'tailwind-variants'
 
 import { Icon } from '@/components/Icon'
 import { QueueSlug } from '@/types/jobs-queue'
-import type { PayloadJob } from '@/types/payload'
 
 import { ScheduledJobsWidgetClient } from './ScheduledJobsWidget.client'
+import type { ScheduledJob } from './ScheduledJobsWidget.data'
 import { Header } from './ScheduledJobsWidget.Header'
 
 // Every known queue, not just the ones with jobs pending right now — so a
@@ -21,7 +21,7 @@ const ALL_QUEUES: string[] = Object.values(QueueSlug)
   .sort()
 
 interface ScheduledJobsWidgetListProps {
-  jobs: PayloadJob[]
+  jobs: ScheduledJob[]
 }
 
 /**

@@ -1,6 +1,6 @@
 'use client'
 
-import { JSX, useCallback } from 'react'
+import { JSX, type MouseEvent, useCallback } from 'react'
 import Link from 'next/link'
 
 import { cn } from 'tailwind-variants'
@@ -11,7 +11,7 @@ interface SkipToMainContentProps {
 
 export const SkipToMainContent = ({ targetId }: SkipToMainContentProps): JSX.Element => {
   const handleClick = useCallback(
-    (event) => {
+    (event: MouseEvent<HTMLAnchorElement>) => {
       event.preventDefault()
 
       const target = document.getElementById(targetId)

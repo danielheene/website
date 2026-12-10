@@ -12,7 +12,9 @@ import { useServerSentEvents } from '@/components/hooks/use-server-sent-events'
 import { cancelScheduledJob } from '@/lib/actions/cancelScheduledJob'
 import { runScheduledJobNow } from '@/lib/actions/runScheduledJobNow'
 import { type ScheduledJobActionProgress, scheduledJobChannel } from '@/lib/sse/channels'
-import { PayloadJob } from '@/types/payload'
+
+// type-only, so the server-side fetcher stays out of the client bundle
+import type { ScheduledJob } from './ScheduledJobsWidget.data'
 
 /** How often the countdown/progress bar re-renders. */
 const TICK_INTERVAL_MS = 10000
@@ -46,7 +48,7 @@ export const ScheduledJobsWidgetClient = ({
   waitUntil,
   taskSlug,
   workflowSlug,
-}: PayloadJob) => {
+}: ScheduledJob) => {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [isCancelling, startCancelTransition] = useTransition()
@@ -144,16 +146,16 @@ export const ScheduledJobsWidgetClient = ({
         </span>
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 h-1 w-full overflow-hidden bg-white/10">
+      {/* the remaining time above says the same in words */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 h-1 w-full overflow-hidden bg-white/10"
+      >
         <div
           className="h-full bg-primary-500 transition-[width] duration-1000 ease-linear"
           style={{
             width: `${progress}%`,
           }}
-          role="progressbar"
-          aria-valuenow={Math.round(progress)}
-          aria-valuemin={0}
-          aria-valuemax={100}
         />
       </div>
 

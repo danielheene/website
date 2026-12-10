@@ -55,10 +55,8 @@ export const enqueueBilingualTranslation = async (
       path: args.path,
       sourceLanguage: args.sourceLanguage,
       targetLanguage: args.targetLanguage,
-      // See the matching comment in enqueueAutoTranslate.ts: the task's
-      // `sourceValue` input is a generic `json` field, not literally typed
-      // as SerializedEditorState.
-      sourceValue: args.sourceValue as unknown as Record<string, unknown>,
+      // see the matching comment in enqueueAutoTranslate.ts
+      sourceValue: { ...args.sourceValue },
     },
   })
 

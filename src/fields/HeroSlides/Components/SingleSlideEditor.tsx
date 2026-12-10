@@ -55,8 +55,11 @@ export const SingleSlideEditor = (props: ArrayFieldClientProps) => {
 
   const data = useFormFields(([fields]) => {
     if (!rowPath) return undefined
+    // SAFETY: these paths are the slide row's own fields, typed by SlideRowData
     const slideType = fields?.[`${rowPath}.slideType`]?.value as SlideRowData['slideType']
+    // SAFETY: these paths are the slide row's own fields, typed by SlideRowData
     const media = fields?.[`${rowPath}.media`]?.value as SlideRowData['media']
+    // SAFETY: these paths are the slide row's own fields, typed by SlideRowData
     const shader = fields?.[`${rowPath}.shader`]?.value as SlideRowData['shader']
 
     return {

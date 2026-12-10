@@ -11,7 +11,8 @@ import { cn } from 'tailwind-variants'
 
 import { Icon } from '@/components/Icon'
 
-export type TextFieldGenerateFunction = () => string | Promise<string>
+// an empty result leaves the value as it is
+export type TextFieldGenerateFunction = () => string | undefined | Promise<string | undefined>
 
 export type TextFieldWithLockAndGenerateProps = (
   | {
@@ -36,17 +37,15 @@ export const TextFieldWithLockAndGenerate: React.FC<TextFieldWithLockAndGenerate
   generateFunction,
   inputRef,
 }) => {
-  const {
-    label,
-    name,
-    admin: { placeholder },
-  } = field
+  const { label, name, admin: { placeholder } = {} } = field
 
   const { value, setValue } = useField<string>({
     path,
   })
 
-  const [isLocked, setIsLocked] = useState<boolean>(hasLock && readOnly !== true && Boolean(value))
+  const [isLocked, setIsLocked] = useState<boolean>(
+    !!hasLock && readOnly !== true && Boolean(value),
+  )
 
   const handleUnlockClick = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault()
@@ -61,6 +60,8 @@ export const TextFieldWithLockAndGenerate: React.FC<TextFieldWithLockAndGenerate
     (event: React.MouseEvent<HTMLButtonElement>) => {
       event.preventDefault()
 
+      if (!generateFunction) return
+
       void Promise.resolve(generateFunction()).then((nextValue) => {
         if (nextValue && nextValue !== value) setValue(nextValue)
       })
@@ -68,10 +69,13 @@ export const TextFieldWithLockAndGenerate: React.FC<TextFieldWithLockAndGenerate
     [setValue, value, generateFunction],
   )
 
+  // the id Payload's TextInput gives its <input>
+  const inputId = `field-${(path || name).replace(/\./g, '__')}`
+
   return (
     <div className="field-type text-field-with-lock-and-generate">
       <div className="label-wrapper">
-        <FieldLabel label={label} path={path} htmlFor={inputRef?.current?.id} />
+        <FieldLabel label={label} path={path} htmlFor={inputId} />
       </div>
       <div className="input-wrapper">
         {hasLock && !readOnly && (

@@ -1,5 +1,6 @@
 import { CollectionConfig, JSONField } from 'payload'
 
+import { isString } from 'lodash-es'
 import { cn } from 'tailwind-variants'
 
 import { GeneratorFlagsField } from '@/fields/GeneratorFlags'
@@ -30,8 +31,8 @@ const codeDefaults = {
     readOnly: true,
     fontFamily: 'var(--font-mono)',
     contextmenu: false,
-  } as JSONField['admin']['editorOptions'],
-} as JSONField['admin']
+  } satisfies NonNullable<JSONField['admin']>['editorOptions'],
+} satisfies JSONField['admin']
 
 const uploadDefaults = {
   className: cn([
@@ -75,7 +76,7 @@ export const ResumeDocuments: CollectionConfig<CollectionSlug['ResumeDocuments']
       url: ({ data }) =>
         generateContentURL({
           collection: CollectionSlug.ResumeDocuments,
-          slug: data?.slug,
+          slug: isString(data?.slug) ? data.slug : undefined,
         }),
     },
     defaultColumns: ['title', 'slug', 'createdAt'],

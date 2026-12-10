@@ -8,7 +8,7 @@ import { cn } from 'tailwind-variants'
 
 export interface FieldComponentProps extends GroupFieldClientProps {
   imageSrc: string
-  variant: 'primary' | 'default'
+  variant?: 'primary' | 'default'
 }
 
 export const FieldComponent = memo(
@@ -46,17 +46,17 @@ export const FieldComponent = memo(
               <RenderFields
                 className="w-full text-foreground"
                 fields={field.fields}
-                parentIndexPath={indexPath}
-                parentPath={path}
-                parentSchemaPath={schemaPath}
-                permissions={permissions}
+                parentIndexPath={indexPath ?? ''}
+                parentPath={path ?? ''}
+                parentSchemaPath={schemaPath ?? ''}
+                permissions={permissions ?? {}}
                 forceRender={forceRender}
                 readOnly={readOnly}
               />
             </div>
           ) : (
             <Fragment>
-              {/** oxlint-disable-next-line nextjs/no-img-element -- used for payload blocks */}
+              {/* oxlint-disable-next-line nextjs/no-img-element -- used for payload blocks */}
               <img
                 className={cn([
                   'absolute size-full object-contain opacity-0',

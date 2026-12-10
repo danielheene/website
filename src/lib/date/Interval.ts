@@ -21,6 +21,7 @@ import {
 export type IntervalValue = [Date, Date]
 
 class IntervalError extends Error {
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- reports whatever invalid value was passed
   constructor(interval: unknown) {
     super()
     this.name = 'IntervalError'
@@ -53,12 +54,15 @@ export class Interval {
   }
 
   #createIntervalValue(startDate?: string | Date, endDate?: string | Date): IntervalValue {
+    // SAFETY: sorting two dates keeps a pair
     const tuple = [
       startDate ? new Date(startDate) : new Date(),
       endDate ? new Date(endDate) : new Date(),
     ].sort((a, b) => a.getTime() - b.getTime()) as IntervalValue
 
-    if (this.#validateIntervalValue(tuple)) return tuple
+    this.#validateIntervalValue(tuple)
+
+    return tuple
   }
 
   get #durationMilliseconds(): number {

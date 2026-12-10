@@ -26,7 +26,7 @@ export const SpecimenItem: FunctionComponent<SpecimenItemProps> = ({
   <div className="m-3.75 inline-flex min-w-56 flex-[0_1_calc(20%-30px)] flex-col items-center">
     <div
       className={cn(
-        'rounded-md border border-border bg-card shadow-[0_1px_3px_rgba(0,0,0,0.10)] dark:shadow-[0_2px_5px_rgba(0,0,0,0.20)]',
+        'rounded-md border border-border bg-card shadow-[0_1px_3px_color-mix(in_oklab,var(--color-black)_10%,transparent)] dark:shadow-[0_2px_5px_color-mix(in_oklab,var(--color-black)_20%,transparent)]',
         'flex w-full items-center justify-center overflow-hidden',
         size === 'lg' ? 'h-56' : 'h-40',
       )}

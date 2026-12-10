@@ -21,7 +21,7 @@ export const fetchTopicBySlug = async (slug: string): Promise<Topic | null> => {
     config,
   })
 
-  const { docs = [] } = await payload.find({
+  const { docs } = await payload.find({
     collection: CollectionSlug.BlogTopics,
     draft,
     limit: 1,

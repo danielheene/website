@@ -11,11 +11,15 @@ import { Icon } from '@/components/Icon'
 
 import { Thumbnail } from '../Thumbnail'
 
+// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Payload's list row of any collection, handed back to the drawer's onSelect
+export type CellRowDoc = Record<string, unknown>
+
 type CellWithThumbnailClientProps = {
   thumbnailURL: string
   titleValue: string
   collectionSlug: CollectionSlug
-  doc: Record<string, unknown>
+  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- see CellRowDoc
+  doc: CellRowDoc
   docID: string
 }
 

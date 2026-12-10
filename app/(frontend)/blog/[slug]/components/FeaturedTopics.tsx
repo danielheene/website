@@ -53,7 +53,7 @@ const fetchFeaturedTopics = async () => {
     },
   })
 
-  return topics.filter((topic) => topic.relatedPosts?.totalDocs > 0)
+  return topics.filter((topic) => (topic.relatedPosts?.totalDocs ?? 0) > 0)
 }
 
 export const FeaturedTopics = async ({ currentSlug = '/' }: FeaturedTopicsProps) => {
@@ -84,7 +84,7 @@ export const FeaturedTopics = async ({ currentSlug = '/' }: FeaturedTopicsProps)
           ])}
         >
           <span className="truncate">{title}</span>
-          {relatedPosts?.totalDocs > 0 && (
+          {!!relatedPosts?.totalDocs && (
             <span className="ml-1 shrink-0">({relatedPosts.totalDocs})</span>
           )}
         </Link>

@@ -88,7 +88,7 @@ export const RTL_REGEX = new RegExp(`^[^${LTR}]*[${RTL}]`) // eslint-disable-lin
 
 export const LTR_REGEX = new RegExp(`^[^${RTL}]*[${LTR}]`) // eslint-disable-line no-misleading-character-class
 
-export const TEXT_TYPE_TO_FORMAT: Record<TextFormatType | string, number> = {
+export const TEXT_TYPE_TO_FORMAT = {
   bold: IS_BOLD,
   code: IS_CODE,
   highlight: IS_HIGHLIGHT,
@@ -97,39 +97,39 @@ export const TEXT_TYPE_TO_FORMAT: Record<TextFormatType | string, number> = {
   subscript: IS_SUBSCRIPT,
   superscript: IS_SUPERSCRIPT,
   underline: IS_UNDERLINE,
-}
+} satisfies Record<TextFormatType | string, number>
 
-export const DETAIL_TYPE_TO_DETAIL: Record<TextDetailType | string, number> = {
+export const DETAIL_TYPE_TO_DETAIL = {
   directionless: IS_DIRECTIONLESS,
   unmergeable: IS_UNMERGEABLE,
-}
+} satisfies Record<TextDetailType | string, number>
 
-export const ELEMENT_TYPE_TO_FORMAT: Record<Exclude<ElementFormatType, ''>, number> = {
+export const ELEMENT_TYPE_TO_FORMAT = {
   center: IS_ALIGN_CENTER,
   end: IS_ALIGN_END,
   justify: IS_ALIGN_JUSTIFY,
   left: IS_ALIGN_LEFT,
   right: IS_ALIGN_RIGHT,
   start: IS_ALIGN_START,
-}
+} satisfies Record<Exclude<ElementFormatType, ''>, number>
 
-export const ELEMENT_FORMAT_TO_TYPE: Record<number, ElementFormatType> = {
+export const ELEMENT_FORMAT_TO_TYPE = {
   [IS_ALIGN_CENTER]: 'center',
   [IS_ALIGN_END]: 'end',
   [IS_ALIGN_JUSTIFY]: 'justify',
   [IS_ALIGN_LEFT]: 'left',
   [IS_ALIGN_RIGHT]: 'right',
   [IS_ALIGN_START]: 'start',
-}
+} satisfies Record<number, ElementFormatType>
 
-export const TEXT_MODE_TO_TYPE: Record<TextModeType, 0 | 1 | 2> = {
+export const TEXT_MODE_TO_TYPE = {
   normal: IS_NORMAL,
   segmented: IS_SEGMENTED,
   token: IS_TOKEN,
-}
+} satisfies Record<TextModeType, 0 | 1 | 2>
 
-export const TEXT_TYPE_TO_MODE: Record<number, TextModeType> = {
+export const TEXT_TYPE_TO_MODE = {
   [IS_NORMAL]: 'normal',
   [IS_SEGMENTED]: 'segmented',
   [IS_TOKEN]: 'token',
-}
+} satisfies Record<number, TextModeType>

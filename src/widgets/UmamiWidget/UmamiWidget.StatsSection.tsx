@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/AdminPane
 import { Icon, type IconName } from '@/components/Icon'
 import { Skeleton } from '@/components/Skeleton'
 import { formatSecondsToDuration } from '@/lib/formatSecondsToDuration'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 
 import type { UmamiStats } from './UmamiWidget.data'
 
@@ -55,7 +56,7 @@ const CONFIG = {
     icon: 'material-symbols:nest-clock-farsight-analog-outline',
     higherIsBetter: true,
   },
-} as Record<
+} satisfies Record<
   Exclude<keyof UmamiStats, 'comparison'>,
   {
     title: string
@@ -75,9 +76,10 @@ interface StatsSectionProps {
 
 export const StatsSection = ({ data, dataIsLoading, className }: StatsSectionProps) => {
   const stats = useMemo(() => {
-    const dataIsReady = !dataIsLoading && data && typeof data === 'object'
+    const dataIsReady = !dataIsLoading && isNonNullObject(data)
 
-    return Object.keys(CONFIG)
+    // SAFETY: Object.keys of the CONFIG literal lists exactly its keys
+    return (Object.keys(CONFIG) as (keyof typeof CONFIG)[])
       .sort((a, b) => CONFIG[a]?.order - CONFIG[b]?.order)
       .map((k) => {
         const { title, transform, format, icon, higherIsBetter } = CONFIG[k]
@@ -150,7 +152,8 @@ interface StatCardProps {
   title: string
   value?: string
   change?: Change
-  icon: IconName
+  // the same names Icon accepts: a known IconName or any Iconify name
+  icon: IconName | string
 }
 
 function StatCard({ title, value, change, icon }: StatCardProps) {

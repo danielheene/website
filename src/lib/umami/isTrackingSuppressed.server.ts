@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers'
 
 import { jwtVerify } from 'jose'
+import { isBoolean } from 'lodash-es'
 
 const PAYLOAD_TOKEN_COOKIE = 'payload-token'
 
@@ -38,7 +39,7 @@ export async function isTrackingSuppressed(): Promise<boolean> {
 
     const enableOwnTracking = payload.enableOwnTracking
 
-    if (typeof enableOwnTracking === 'boolean' && enableOwnTracking === true) {
+    if (isBoolean(enableOwnTracking) && enableOwnTracking === true) {
       return false
     }
 

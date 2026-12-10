@@ -109,7 +109,7 @@ const run: TaskHandler<TaskSlug['SeedCollection']> = async ({ input, job, req })
     } else if (input.mode === 'clean') {
       counts = await routine.clean(payload, onProgress)
     } else {
-      throw new Error(`Unknown seed mode: "${input.mode}"`)
+      throw new Error(`Unknown seed mode: "${String(input.mode)}"`)
     }
 
     await publish(channel, {

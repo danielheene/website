@@ -27,13 +27,15 @@ export const PublisherInformationRenderer = async ({
       <p>
         <strong>{name}</strong>
       </p>
-      <p>
-        {address.street} {address.number}
-        <br />
-        {address.postCode} {address.place}
-        <br />
-        {address.countryName}
-      </p>
+      {address && (
+        <p>
+          {address.street} {address.number}
+          <br />
+          {address.postCode} {address.place}
+          <br />
+          {address.countryName}
+        </p>
+      )}
       <p>
         <Button variant="link" asChild className="h-auto no-underline">
           <a href={`mailto:${email}`}>

@@ -1,4 +1,4 @@
-import type { JSX } from 'react'
+import type { HTMLAttributes, JSX } from 'react'
 import Link from 'next/link'
 
 import { cn } from 'tailwind-variants'
@@ -9,6 +9,7 @@ import { Headline } from '@/components/Headline'
 import { ImageMedia } from '@/components/ImageMedia'
 import { Reveal } from '@/components/Reveal'
 import { resolveLinkProps } from '@/fields/Link/lib/resolveLinkProps'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import type { FeatureCardsBlock } from '@/types/payload'
 
 type FeatureCard = NonNullable<FeatureCardsBlock['cards']>[number]
@@ -48,19 +49,25 @@ const COLOR_CLASSES: Record<FeatureCardColor, string> = {
   error: 'from-error-400 via-error-600 to-error-950 text-white',
 }
 
+// a linked card is the link itself, any other card an article
+const CardRoot = ({
+  linkProps,
+  ...props
+}: { linkProps: ReturnType<typeof resolveLinkProps> } & HTMLAttributes<HTMLElement>) =>
+  linkProps ? <Link {...linkProps} {...props} /> : <article {...props} />
+
 const FeatureCardItem = ({ size, color, title, text, image, link }: FeatureCard) => {
-  const resolvedSize = (size ?? 'third') as FeatureCardSize
-  const resolvedColor = (color ?? 'primary') as FeatureCardColor
+  const resolvedSize = size ?? 'third'
+  const resolvedColor = color ?? 'primary'
   // Wide cards place the image beside the text; a third is too narrow, so it
   // stacks below like every card does on small screens.
   const sideImage = resolvedSize !== 'third'
-  const media = image && typeof image === 'object' ? image : null
+  const media = isNonNullObject(image) ? image : null
   const linkProps = resolveLinkProps(link)
-  const Component = linkProps ? Link : 'article'
 
   return (
-    <Component
-      {...linkProps}
+    <CardRoot
+      linkProps={linkProps}
       data-reveal-item
       className={cn([
         'group relative isolate flex min-h-80 flex-col overflow-hidden rounded-xl',
@@ -72,7 +79,7 @@ const FeatureCardItem = ({ size, color, title, text, image, link }: FeatureCard)
       {/* Soft light from the top, then grain over everything. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,rgb(255_255_255/0.35),transparent)]"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,color-mix(in_oklab,var(--color-white)_35%,transparent),transparent)]"
       />
       <div
         aria-hidden
@@ -96,8 +103,8 @@ const FeatureCardItem = ({ size, color, title, text, image, link }: FeatureCard)
           <Button
             variant="inverse"
             className={cn(['mt-2 self-start'])}
-            startIcon={link.iconBefore}
-            endIcon={link.iconAfter}
+            startIcon={link.iconBefore ?? undefined}
+            endIcon={link.iconAfter ?? undefined}
             asChild
           >
             <span>{link.text}</span>
@@ -126,7 +133,7 @@ const FeatureCardItem = ({ size, color, title, text, image, link }: FeatureCard)
           />
         </div>
       )}
-    </Component>
+    </CardRoot>
   )
 }
 

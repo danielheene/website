@@ -3,6 +3,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 
 import * as Sentry from '@sentry/nextjs'
+import { isFunction } from 'lodash-es'
 
 export interface ErrorBoundaryProps {
   children: ReactNode
@@ -80,7 +81,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     const { children, fallback } = this.props
 
     if (error) {
-      return typeof fallback === 'function' ? fallback(error, this.reset) : (fallback ?? null)
+      return isFunction(fallback) ? fallback(error, this.reset) : (fallback ?? null)
     }
 
     return children

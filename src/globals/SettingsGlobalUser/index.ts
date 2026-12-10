@@ -61,7 +61,6 @@ export const GlobalUserSettings: GlobalConfig<GlobalSlug['GlobalUserSettings']> 
                       name: 'regular',
                       type: 'upload',
                       relationTo: [CollectionSlug.MediaImages],
-                      defaultValue: null,
                       admin: {
                         width: '50%',
                       },
@@ -70,7 +69,6 @@ export const GlobalUserSettings: GlobalConfig<GlobalSlug['GlobalUserSettings']> 
                       name: 'duotone',
                       type: 'upload',
                       relationTo: [CollectionSlug.MediaImages],
-                      defaultValue: null,
                       admin: {
                         width: '50%',
                       },

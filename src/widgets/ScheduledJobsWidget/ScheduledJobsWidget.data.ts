@@ -5,6 +5,9 @@ import { CollectionSlug } from '@/types/collections'
 import { QueueSlug, WorkflowSlug } from '@/types/jobs-queue'
 import { PayloadJob } from '@/types/payload'
 
+/** A job the widget can place on a timeline: it has both ends of its wait. */
+export type ScheduledJob = PayloadJob & { waitUntil: string; createdAt: string }
+
 /**
  * Finds every `PayloadJob` that hasn't finished yet — i.e. it's still
  * scheduled (`waitUntil` in the future or already due) or actively
@@ -16,7 +19,7 @@ import { PayloadJob } from '@/types/payload'
  * `QueueSlug.Heartbeat` jobs are excluded — they're an internal liveness signal,
  * not work an admin needs to review.
  */
-export const fetchScheduledJobs = async (): Promise<PayloadJob[] | null> => {
+export const fetchScheduledJobs = async (): Promise<ScheduledJob[] | null> => {
   const payload = await getPayload({
     config,
   })
@@ -47,7 +50,7 @@ export const fetchScheduledJobs = async (): Promise<PayloadJob[] | null> => {
   })
 
   return docs
-    .filter(({ id, waitUntil, createdAt }) => id && waitUntil && createdAt)
+    .filter((job): job is ScheduledJob => !!job.id && !!job.waitUntil && !!job.createdAt)
     .sort((a, b) => {
       if (a.workflowSlug === WorkflowSlug.GenerateResumeDocument) return -1
 

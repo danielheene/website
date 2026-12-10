@@ -1,3 +1,5 @@
+/* oxlint-disable anti-slop/no-module-mocking -- the shared stubs for Next's runtime, Payload's getPayload and Redis, documented below and in AGENTS.md */
+
 import { cleanup } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
 import '@testing-library/jest-dom/vitest'
@@ -38,7 +40,7 @@ afterEach(() => {
 vi.mock('next/cache', () => ({
   revalidatePath: vi.fn(),
   revalidateTag: vi.fn(),
-  unstable_cache: (fn: unknown) => fn,
+  unstable_cache: <T>(fn: T) => fn,
   // Cache Components directives are no-ops outside the Next.js runtime; the
   // functions they annotate still need to run.
   cacheLife: vi.fn(),

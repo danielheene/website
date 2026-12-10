@@ -1,5 +1,7 @@
 import type { Payload } from 'payload'
 
+import { isString } from 'lodash-es'
+
 import { SHADER_PRESET_META } from '@/components/HeroMedia/shaderPresetMeta'
 import { generateSlug } from '@/lib/generateSlug'
 import { clearReferences } from '@/lib/references'
@@ -191,6 +193,7 @@ const lexicalArticle = ({
   videoIds?: string[]
 }) => {
   const random = createRandom(title)
+  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- dev-only fixtures: generic Lexical nodes
   const nodes: Record<string, unknown>[] = []
 
   nodes.push(
@@ -294,7 +297,8 @@ const lexicalArticle = ({
     ),
   )
 
-  return root(nodes) as unknown as BlogPostData['content']
+  // SAFETY: the seed builders produce the JSON Lexical persists
+  return root(nodes) as BlogPostData['content']
 }
 
 /**
@@ -304,13 +308,14 @@ const lexicalArticle = ({
 const lexicalExcerpt = (title: string) => {
   const random = createRandom(`${title}:excerpt`)
 
+  // SAFETY: the seed builders produce the JSON Lexical persists
   return root([
     paragraph([
       text(`${pick(random, INTROS)} A look at `),
       text(title, IS_ITALIC),
       text(' and the decisions that shaped it.'),
     ]),
-  ]) as unknown as BlogPostData['excerpt']
+  ]) as BlogPostData['excerpt']
 }
 
 const createSeedImage = async (payload: Payload, index: number): Promise<string> => {
@@ -461,7 +466,7 @@ export const seedPosts = async (
     const useShader = chance(random, 0.25)
 
     let imageId: string | undefined
-    let slides: BlogPostData['hero']['slides']
+    let slides: NonNullable<BlogPostData['hero']>['slides']
 
     if (useShader) {
       slides = [
@@ -571,7 +576,7 @@ export const cleanPosts = async (
     for (const slide of post.hero?.slides ?? []) {
       if (slide.media?.relationTo === 'images') {
         const { value } = slide.media
-        mediaIds.add(typeof value === 'string' ? value : String(value.id))
+        mediaIds.add(isString(value) ? value : String(value.id))
       }
     }
   }

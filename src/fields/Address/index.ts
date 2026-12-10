@@ -58,7 +58,7 @@ const fields: Field[] = [
         minLength: 2,
         maxLength: 2,
         defaultValue: '',
-        validate: (value: string) => {
+        validate: (value: string | null | undefined) => {
           if (!value) return true
 
           return /^[A-Z]{2}$/.test(value) || 'Invalid country code'

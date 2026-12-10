@@ -1,6 +1,8 @@
 import type { EmailAdapter, SendEmailOptions } from 'payload'
 import { APIError } from 'payload'
 
+import { isString } from 'lodash-es'
+
 export type useSendAdapterArgs = {
   apiKey: string
   defaultFromAddress: string
@@ -53,21 +55,15 @@ export const useSendAdapter = (args: useSendAdapterArgs): UseSendEmailAdapter =>
 
       const payload = {
         ...sendEmailOptions,
-        ...(scheduledAt
-          ? {
-              scheduledAt,
-            }
-          : {}),
-        ...(templateId
-          ? {
-              templateId,
-            }
-          : {}),
-        ...(variables
-          ? {
-              variables,
-            }
-          : {}),
+        ...(scheduledAt && {
+          scheduledAt,
+        }),
+        ...(templateId && {
+          templateId,
+        }),
+        ...(variables && {
+          variables,
+        }),
       }
 
       const res = await fetch(`${useSendUrl}/api/v1/emails`, {
@@ -79,6 +75,7 @@ export const useSendAdapter = (args: useSendAdapterArgs): UseSendEmailAdapter =>
         method: 'POST',
       })
 
+      // SAFETY: useSend answers with the sent email's id or an error body
       const data = (await res.json()) as useSendResponse
 
       if ('emailId' in data) {
@@ -104,20 +101,26 @@ function mapPayloadToUseSendEmail(
   defaultFromAddress: string,
   message: SendEmailOptions,
 ): useSendEmailOptions {
+  // nodemailer's option types are not installed, so SendEmailOptions' fields arrive untyped
+  const subject: unknown = message.subject
+  const text: unknown = message.text
+  const html: unknown = message.html
+  // text and html may be a string or a Buffer; both stringify to their content
+  const textBody = text == null ? '' : String(text)
+  const htmlBody = html == null ? '' : String(html)
+
   const emailOptions: Partial<useSendEmailOptions> = {
     from: mapFromAddress(message.from, defaultFromName, defaultFromAddress),
-    subject: message.subject,
+    subject: isString(subject) ? subject : undefined,
     to: mapAddresses(message.to),
   }
 
-  if (message.text?.toString().trim()) {
-    emailOptions.text = message.text.toString()
-  } else {
-    emailOptions.text = 'Please view this email in an HTML-compatible client.'
-  }
+  emailOptions.text = textBody.trim()
+    ? textBody
+    : 'Please view this email in an HTML-compatible client.'
 
-  if (message.html?.toString().trim()) {
-    emailOptions.html = message.html.toString()
+  if (htmlBody.trim()) {
+    emailOptions.html = htmlBody
   }
 
   if (message.attachments?.length) {
@@ -140,6 +143,7 @@ function mapPayloadToUseSendEmail(
     emailOptions.bcc = mapAddresses(message.bcc)
   }
 
+  // SAFETY: from, to, subject and text are always set above
   return emailOptions as useSendEmailOptions
 }
 
@@ -156,7 +160,7 @@ function mapFromAddress(
     return `${defaultFromName} <${defaultFromAddress}>`
   }
 
-  if (typeof address === 'string') {
+  if (isString(address)) {
     return address
   }
 
@@ -168,12 +172,12 @@ function mapAddresses(addresses: SendEmailOptions['to']): useSendEmailOptions['t
     return ''
   }
 
-  if (typeof addresses === 'string') {
+  if (isString(addresses)) {
     return addresses
   }
 
   if (Array.isArray(addresses)) {
-    return addresses.map((address) => (typeof address === 'string' ? address : address.address))
+    return addresses.map((address) => (isString(address) ? address : address.address))
   }
 
   return [addresses.address]
@@ -190,12 +194,13 @@ function mapAttachments(
     throw new APIError('Maximum of 10 attachments allowed', 400)
   }
 
-  return attachments.map((attachment) => {
+  // nodemailer's types aren't installed, so Payload's attachment type resolves to `any`
+  return attachments.map((attachment: { filename?: string; content?: string | Buffer }) => {
     if (!attachment.filename || !attachment.content) {
       throw new APIError('Attachment is missing filename or content', 400)
     }
 
-    if (typeof attachment.content === 'string') {
+    if (isString(attachment.content)) {
       return {
         content: Buffer.from(attachment.content).toString('base64'),
         filename: attachment.filename,

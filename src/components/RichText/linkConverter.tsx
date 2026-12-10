@@ -4,6 +4,7 @@ import type { JSXConverters } from '@payloadcms/richtext-lexical/react'
 import type { LinkFieldDataLean } from '@/fields/Link/lib/resolveLinkTarget'
 import { CUSTOM_URL_SLUG, resolveLinkTarget } from '@/fields/Link/lib/resolveLinkTarget'
 import { generateContentURL } from '@/lib/generateContentURL'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 
 /**
  * The `link` node converter, split into its own module so it can be unit
@@ -26,7 +27,8 @@ export const linkConverter: JSXConverters<SerializedLinkNode>['link'] = ({ node,
   // `LinkReferenceValue` — close enough in shape for `resolveLinkTarget`
   // (which only reads `doc`/`url`), not close enough for a direct
   // assignment, hence the `unknown` hop.
-  const fields = node.fields as unknown as LinkFieldDataLean | undefined
+  // SAFETY: only doc.value is looser than LinkFieldDataLean, and resolveLinkTarget reads it as unknown
+  const fields = node.fields as LinkFieldDataLean | undefined
 
   const children = nodesToJSX({
     nodes: node.children,
@@ -43,7 +45,7 @@ export const linkConverter: JSXConverters<SerializedLinkNode>['link'] = ({ node,
   const href =
     target.relationTo === CUSTOM_URL_SLUG
       ? target.value
-      : typeof target.value === 'object' && target.value.slug
+      : isNonNullObject(target.value) && target.value.slug
         ? generateContentURL({
             collection: target.relationTo,
             slug: target.value.slug,

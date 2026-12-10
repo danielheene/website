@@ -8,6 +8,7 @@ import {
   stripExtension,
   toMediaImageRelations,
 } from '@/jobs-queue/lib/thumbnails'
+import { extractErrorMessage } from '@/lib/extractErrorMessage'
 import { CollectionSlug } from '@/types/collections'
 import { TaskSlug } from '@/types/jobs-queue'
 
@@ -38,13 +39,17 @@ const run: TaskHandler<TaskSlug['GenerateDocumentThumbnails']> = async ({
     },
   })
 
+  if (!document.url) {
+    throw new Error(`Document ${documentId} has no URL`)
+  }
+
   const parser = new PDFParse({
     url: document.url,
   })
 
   const { pages: thumbnails } = await (async () => {
     try {
-      return await parser.getScreenshot({ first: maxThumbnails })
+      return await parser.getScreenshot({ first: maxThumbnails ?? undefined })
     } finally {
       await parser.destroy()
     }
@@ -54,7 +59,9 @@ const run: TaskHandler<TaskSlug['GenerateDocumentThumbnails']> = async ({
     try {
       await deleteThumbnails(payload, document.thumbnails)
     } catch (error) {
-      payload.logger.error(`Failed to delete old document thumbnails: ${error}`)
+      payload.logger.error(
+        `Failed to delete old document thumbnails: ${extractErrorMessage(error)}`,
+      )
     }
   }
 

@@ -42,7 +42,11 @@ export const RotatingFilter = ({
     if (!isPopupOpen) return
 
     const handleClickOutside = (event: MouseEvent) => {
-      if (popupRef.current && !popupRef.current.contains(event.target as Node)) {
+      if (
+        popupRef.current &&
+        event.target instanceof Node &&
+        !popupRef.current.contains(event.target)
+      ) {
         setIsPopupOpen(false)
       }
     }
@@ -112,20 +116,18 @@ export const RotatingFilter = ({
           type="button"
           size="lg"
           onClick={() => setIsPopupOpen((open) => !open)}
-          aria-haspopup="listbox"
           aria-expanded={isPopupOpen}
         >
           {label}
         </Button>
 
         {isPopupOpen && (
-          <div role="listbox" className="rotating-filter__listbox">
+          <div className="rotating-filter__listbox">
             <Button
               type="button"
               variant={selected === null ? 'default' : 'secondary'}
               size="xs"
-              role="option"
-              aria-selected={selected === null}
+              aria-pressed={selected === null}
               onClick={() => handleSelect(null)}
             >
               {allLabel}
@@ -136,8 +138,7 @@ export const RotatingFilter = ({
                 type="button"
                 variant={option === selected ? 'default' : 'secondary'}
                 size="xs"
-                role="option"
-                aria-selected={option === selected}
+                aria-pressed={option === selected}
                 onClick={() => handleSelect(option)}
               >
                 {startCase(option)}

@@ -32,9 +32,9 @@ export const buildResumeDocumentData = async (
     locale,
     documentUrl,
     document: {
-      author: name,
+      author: name ?? '',
       title: translate(locale, 'document.title', {
-        name,
+        name: name ?? '',
       }),
       creationDate,
       language,

@@ -2,7 +2,11 @@ import { type JSX, type ReactNode, Suspense } from 'react'
 import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
 
 import { renderServerBlocks } from '@/blocks/renderServerBlocks'
-import { ArticleSidebar, TableOfContents } from '@/components/ArticleSidebar'
+import {
+  ArticleSidebar,
+  type ArticleSidebarSection,
+  TableOfContents,
+} from '@/components/ArticleSidebar'
 import { LinkList } from '@/components/ArticleSidebar/LinkList'
 import { RichText } from '@/components/RichText'
 import { extractHeadings } from '@/lib/extractHeadings'
@@ -72,7 +76,7 @@ export const ArticleLayout = async ({
                 title: 'Links',
                 children: <LinkList links={links} />,
               },
-          ].filter(Boolean)}
+          ].filter((section): section is ArticleSidebarSection => !!section)}
         />
       </div>
     </div>

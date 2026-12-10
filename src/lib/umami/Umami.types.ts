@@ -1,3 +1,8 @@
+/** A property value Umami records with an event; an `undefined` one is dropped when sent. */
+export type UmamiEventValue = string | number | boolean | null | undefined
+
+export type UmamiEventData = Record<string, UmamiEventValue>
+
 export interface UmamiSendPayloadPayload {
   website: string
   url?: string
@@ -7,7 +12,7 @@ export interface UmamiSendPayloadPayload {
   screen?: string
   title?: string
   name?: string
-  data?: Record<string, unknown>
+  data?: UmamiEventData
 }
 
 export interface UmamiSendPayload {
@@ -18,7 +23,7 @@ export interface UmamiSendPayload {
 export interface TrackFunction {
   (): void
   (eventName: string): void
-  (data: Record<string, unknown>): void
-  (eventName: string, data: Record<string, unknown>): void
-  (fn: (data: Record<string, unknown>) => Record<string, unknown>): void
+  (data: UmamiEventData): void
+  (eventName: string, data: UmamiEventData): void
+  (fn: (data: UmamiEventData) => UmamiEventData): void
 }

@@ -1,5 +1,7 @@
 import type { Payload } from 'payload'
 
+import { isString } from 'lodash-es'
+
 import { FEATURE_CARD_COLORS } from '@/blocks/FeatureCardsBlock'
 import { SHADER_PRESET_META } from '@/components/HeroMedia/shaderPresetMeta'
 import { clearReferences } from '@/lib/references'
@@ -116,6 +118,7 @@ const CODE_SNIPPETS: {
 
 /** One `RichTextBlock` with 2-3 paragraphs and, sometimes, a heading/list/quote. */
 const richTextBlock = (random: Random) => {
+  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- dev-only fixtures: generic Lexical nodes and blocks
   const nodes: Record<string, unknown>[] = []
 
   if (chance(random, 0.5)) {
@@ -280,12 +283,14 @@ const pageBlocks = (seed: string): Page['sections'] => {
 
   const extraCount = 1 + Math.floor(random() * 3)
 
+  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- dev-only fixtures: generic Lexical nodes and blocks
   const blocks: Record<string, unknown>[] = [
     richTextBlock(random),
     ...pickSome(random, builders, extraCount).map((build) => build(random)),
   ]
 
   // SAFETY: each builder above produces the shape of its block's generated type
+  // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- dev-only fixtures built from untyped literals (string blockType, generic Lexical nodes); no single block type overlaps the union
   return blocks as unknown as Page['sections']
 }
 
@@ -293,6 +298,7 @@ const pageBlocks = (seed: string): Page['sections'] => {
 const pageRichText = (seed: string): Page['richText'] => {
   const random = createRandom(seed)
 
+  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- dev-only fixtures: generic Lexical nodes and blocks
   const nodes: Record<string, unknown>[] = [
     paragraph(pick(random, BODY_PARAGRAPHS)),
     heading(pick(random, SECTION_HEADINGS)),
@@ -306,7 +312,7 @@ const pageRichText = (seed: string): Page['richText'] => {
   ]
 
   // SAFETY: the node builders produce Lexical's serialized shape
-  return root(nodes) as unknown as Page['richText']
+  return root(nodes) as Page['richText']
 }
 
 /**
@@ -395,7 +401,7 @@ export const seedPages = async (
     // both layouts, alternating, so a small seed run already covers each
     const layout: Page['layout'] = index % 2 === 0 ? 'richText' : 'sections'
 
-    let slides: Page['hero']['slides']
+    let slides: NonNullable<Page['hero']>['slides']
 
     if (useShader) {
       slides = [
@@ -496,7 +502,7 @@ export const cleanPages = async (
     for (const slide of page.hero?.slides ?? []) {
       if (slide.media?.relationTo === 'images') {
         const { value } = slide.media
-        mediaIds.add(typeof value === 'string' ? value : String(value.id))
+        mediaIds.add(isString(value) ? value : String(value.id))
       }
     }
   }

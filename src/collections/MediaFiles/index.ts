@@ -32,6 +32,8 @@ const FILE_MIME_TYPES = [
   'text/x-markdown',
   'text/plain',
   'text/csv',
+  // WebVTT captions for videos
+  'text/vtt',
   // office documents
   'application/msword',
   'application/vnd.ms-excel',
@@ -99,7 +101,8 @@ export const MediaFiles: CollectionConfig<CollectionSlug['MediaFiles']> = {
 
         return `/api/${CollectionSlug.MediaImages}/file/${thumbnailFilename}`
       }
-      // return `/api/${CollectionSlug['MediaImages']}/file/${thumbnailFilename}`
+
+      return null
     },
   },
 

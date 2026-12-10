@@ -40,7 +40,7 @@ export const syncBilingualAddress = async ({
   value,
   previousValue,
   // oxlint-disable-next-line typescript/no-explicit-any -- Payload FieldHookArgs parent/sibling doc types are not worth narrowing here
-}: FieldHookArgs<any, BilingualAddress, any>): Promise<BilingualAddress> => {
+}: FieldHookArgs<any, BilingualAddress, any>): Promise<BilingualAddress | undefined> => {
   if (!value || !previousValue) return value
 
   const enChanged = addressTextChanged(previousValue.en ?? {}, value.en ?? {})

@@ -20,8 +20,8 @@ const SHEET_CLASSES = ['rotate-0', 'translate-x-[-12%] -rotate-6', 'translate-x-
 
 interface ResumeDownloadsBlockClientRendererProps extends ResumeDownloadsBlock, BlockAnchors {
   title: string
-  document_en: MediaFile
-  document_de: MediaFile
+  document_en?: MediaFile
+  document_de?: MediaFile
   thumbnails_en: MediaImage[]
   thumbnails_de: MediaImage[]
 }
@@ -64,7 +64,7 @@ export const ResumeDownloadsBlockClientRenderer = ({
               <ResumeDownloadButton
                 locale="en"
                 url={document_en.url}
-                fileName={document_en.filename}
+                fileName={document_en.filename ?? ''}
                 label="Download"
                 subline="English Version"
               />
@@ -73,7 +73,7 @@ export const ResumeDownloadsBlockClientRenderer = ({
               <ResumeDownloadButton
                 locale="de"
                 url={document_de.url}
-                fileName={document_de.filename}
+                fileName={document_de.filename ?? ''}
                 label="Download"
                 subline="German Version"
               />

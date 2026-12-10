@@ -1,4 +1,4 @@
-import type { RichTextField as PayloadRichTextField, RichTextAdapterProvider } from 'payload'
+import type { RichTextField as PayloadRichTextField } from 'payload'
 import { deepMerge } from 'payload'
 import {
   BlockquoteFeature,
@@ -55,12 +55,15 @@ export const RichTextFeatureSize = {
 
 export type RichTextFeatureSize = (typeof RichTextFeatureSize)[keyof typeof RichTextFeatureSize]
 
-const getRichTextFeatureSize = (variant: RichTextEditorVariant): RichTextFeatureSize => {
-  const index =
-    Object.keys(RichTextEditorVariant)[Object.values(RichTextEditorVariant).indexOf(variant)]
-
-  return index ? RichTextFeatureSize[index] : RichTextFeatureSize.Minimal
+const FEATURE_SIZE_BY_VARIANT: Record<RichTextEditorVariant, RichTextFeatureSize> = {
+  [RichTextEditorVariant.Minimal]: RichTextFeatureSize.Minimal,
+  [RichTextEditorVariant.Caption]: RichTextFeatureSize.Caption,
+  [RichTextEditorVariant.Content]: RichTextFeatureSize.Content,
+  [RichTextEditorVariant.Post]: RichTextFeatureSize.Post,
 }
+
+const getRichTextFeatureSize = (variant: RichTextEditorVariant): RichTextFeatureSize =>
+  FEATURE_SIZE_BY_VARIANT[variant] ?? RichTextFeatureSize.Minimal
 
 type ModifyBlocksFunc = (blocks: BlockSlugValue[]) => BlockSlugValue[]
 
@@ -151,8 +154,8 @@ export const RichTextField = ({
 
 type CreateRichTextEditorOptions = {
   featureSize: RichTextFeatureSize
-  modifyBlocks?: ModifyBlocksFunc
-  modifyInlineBlocks?: ModifyBlocksFunc
+  modifyBlocks: ModifyBlocksFunc
+  modifyInlineBlocks: ModifyBlocksFunc
   headingSizes: RichTextHeadingSize[]
 }
 
@@ -161,8 +164,11 @@ function createRichTextEditor({
   modifyBlocks,
   modifyInlineBlocks,
   headingSizes,
-}: CreateRichTextEditorOptions): RichTextAdapterProvider {
-  let features: FeatureProviderServer<unknown, unknown, unknown>[] = []
+}: CreateRichTextEditorOptions): ReturnType<typeof lexicalEditor> {
+  // Each feature has its own props types and the generics are invariant; Payload types its own
+  // feature lists the same way.
+  // oxlint-disable-next-line typescript/no-explicit-any -- heterogeneous feature providers
+  let features: FeatureProviderServer<any, any, any>[] = []
 
   if (featureSize >= RichTextFeatureSize.Minimal) {
     features = [

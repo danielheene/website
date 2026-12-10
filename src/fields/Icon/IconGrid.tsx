@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { isEqual } from 'lodash-es'
 import { cn } from 'tailwind-variants'
 
-import { Icon, type IconName } from '@/components/Icon'
+import { Icon } from '@/components/Icon'
 import { Tooltip } from '@/components/Tooltip'
 
 /**
@@ -144,7 +144,7 @@ export const IconGrid = ({ icons, isSelected, onSelectAction, describe }: IconGr
                     selected ? 'border-primary' : 'border-transparent',
                   ])}
                 >
-                  <Icon name={candidate as IconName} className="size-[65%]" />
+                  <Icon name={candidate} className="size-[65%]" />
                 </button>
               </Tooltip>
             )

@@ -10,16 +10,18 @@ import {
   resolveDocumentRef,
 } from './definitions'
 
+/** The document as the caller has it; its slug or filename becomes the ref. */
+export type DocumentTaskDoc = {
+  id: string | number
+  slug?: string | null
+  filename?: string | null
+}
+
 type EnqueueDocumentTaskArgs = {
   payload: BasePayload
   task: DocumentTask
   collection: string
-  /** The document as the caller has it; its slug or filename becomes the ref. */
-  doc: {
-    id: string | number
-    slug?: string | null
-    filename?: string | null
-  }
+  doc: DocumentTaskDoc
   /** The steps to run; empty or omitted runs all of them. */
   steps?: string[]
 }

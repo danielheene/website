@@ -26,7 +26,7 @@ const run: TaskHandler<TaskSlug['GenerateBlogPostExcerpt']> = async ({ input, re
   // SAFETY: `content` is a Lexical rich-text field
   const content = post.content as SerializedEditorState | undefined
 
-  if (isEmptyValue(content)) return skip('it has no content')
+  if (!content || isEmptyValue(content)) return skip('it has no content')
 
   const excerpt = await fetchAnthropicExcerpt(content)
 

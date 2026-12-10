@@ -6,7 +6,10 @@ import { COLLECTION_PREFIX_MAP } from '@/types/collections'
  * @param slug
  */
 export const generateContentPath = (collection: string, slug: string = ''): string => {
-  const path = [COLLECTION_PREFIX_MAP[collection], slug]
+  // an unknown collection stringifies to "undefined", as generateContentPath.test.ts pins
+  const prefixes: Record<string, string | undefined> = COLLECTION_PREFIX_MAP
+  const prefix = String(prefixes[collection])
+  const path = [prefix, slug]
 
   return path.reduce((acc, curr) => {
     if (curr !== 'home') {

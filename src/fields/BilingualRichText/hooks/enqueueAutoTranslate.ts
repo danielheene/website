@@ -27,7 +27,7 @@ type AnyDocWithID = {
  * task itself sets that context on its own writeback so this hook does not
  * re-trigger itself.
  */
-export const enqueueAutoTranslate: FieldHook<AnyDocWithID, BilingualValue> = async ({
+export const enqueueAutoTranslate: FieldHook<AnyDocWithID, BilingualValue | undefined> = async ({
   value,
   previousValue,
   data,
@@ -68,12 +68,9 @@ export const enqueueAutoTranslate: FieldHook<AnyDocWithID, BilingualValue> = asy
         path: path.join('.'),
         sourceLanguage: source,
         targetLanguage: target,
-        // The task's `sourceValue` input is a generic `json` field (see
-        // autoTranslateBilingualField.ts), typed as a loose JSON union —
-        // it doesn't structurally match SerializedEditorState's specific
-        // shape, so this bridges through `unknown` rather than lying
-        // about literal type compatibility.
-        sourceValue: value?.[source] as unknown as Record<string, unknown>,
+        // the task's `sourceValue` input is a generic `json` field; copying the editor state into
+        // an object literal gives it the index signature that field's type asks for
+        sourceValue: { ...value?.[source] },
       },
     })
 

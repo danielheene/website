@@ -16,6 +16,7 @@ import {
   ListJSXConverter,
 } from '@payloadcms/richtext-lexical/react'
 
+import { isFunction, isString } from 'lodash-es'
 import { cn } from 'tailwind-variants'
 
 // import { CodeBlock, CodeBlockProps } from '@/blocks/Code/Component'
@@ -38,6 +39,7 @@ import {
 } from '@/fields/RichText/uploadDisplay'
 import { createHeadingIdGenerator, lexicalNodeText } from '@/lib/extractHeadings'
 import { generateContentURL } from '@/lib/generateContentURL'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { codeBlockKey, type HighlightedCodeMap } from '@/lib/shiki/codeBlockKey'
 import { type BlockData, BlockSlug } from '@/types/blocks'
 import { CollectionSlug } from '@/types/collections'
@@ -49,13 +51,13 @@ type NodeTypes = DefaultNodeTypes | SerializedBlockNode<BlockData>
 const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
   const { value, relationTo } = linkNode.fields.doc!
 
-  if (typeof value !== 'object') {
+  if (!isNonNullObject(value)) {
     throw new Error('Expected value to be an object')
   }
 
   return generateContentURL({
     collection: relationTo,
-    slug: value.slug as string,
+    slug: 'slug' in value && isString(value.slug) ? value.slug : undefined,
   })
 }
 
@@ -144,8 +146,12 @@ const buildJsxConverters =
           return (
             <li
               aria-checked={node.checked ? 'true' : 'false'}
-              className={`list-item-checkbox${node.checked ? ' list-item-checkbox-checked' : ' list-item-checkbox-unchecked'}${hasSubLists ? ' nestedListItem' : ''}`}
-              // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- matches Payload's own ListJSXConverter, which this overrides for stable hydration ids
+              className={cn([
+                'list-item-checkbox',
+                node.checked ? 'list-item-checkbox-checked' : 'list-item-checkbox-unchecked',
+                hasSubLists && 'nestedListItem',
+              ])}
+              // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- matches Payload's own ListJSXConverter, which this overrides for stable hydration ids
               role="checkbox"
               style={{ listStyleType: 'none' }}
               tabIndex={-1}
@@ -164,7 +170,7 @@ const buildJsxConverters =
           )
         }
 
-        return typeof ListJSXConverter.listitem === 'function'
+        return isFunction(ListJSXConverter.listitem)
           ? ListJSXConverter.listitem(args)
           : ListJSXConverter.listitem
       },
@@ -175,6 +181,7 @@ const buildJsxConverters =
        * nothing. Both are handled explicitly here.
        */
       upload: (args) => {
+        // SAFETY: a populated upload value is the media document; every field is read as optional
         const value = args.node.value as
           | {
               url?: string
@@ -199,27 +206,36 @@ const buildJsxConverters =
 
         // populated upload values don't carry mimeType, so the collection the node
         // points at is the reliable discriminator
-        const relationTo = (
-          args.node as {
-            relationTo?: string
-          }
-        ).relationTo
+        const relationTo = // SAFETY: upload nodes always serialize relationTo
+          (
+            args.node as {
+              relationTo?: string
+            }
+          ).relationTo
 
         if (relationTo === CollectionSlug.MediaVideos) {
+          const video = // SAFETY: upload nodes always serialize relationTo
+            (
+              args.node as {
+                value?: {
+                  thumbnails?: {
+                    value?: {
+                      url?: string
+                      blurDataURL?: string
+                    }
+                  }[]
+                  captions?: string | { url?: string | null } | null
+                }
+              }
+            ).value
+
           // the first thumbnail is the poster frame produced by the
           // GenerateVideoThumbnails task; its blurDataURL drives the blur-up
-          const thumbnail = (
-            args.node as {
-              value?: {
-                thumbnails?: {
-                  value?: {
-                    url?: string
-                    blurDataURL?: string
-                  }
-                }[]
-              }
-            }
-          ).value?.thumbnails?.[0]?.value
+          const thumbnail = video?.thumbnails?.[0]?.value
+
+          // populated only when the rich text was loaded deep enough
+          const captions = video?.captions
+          const captionsURL = isNonNullObject(captions) ? captions.url : undefined
 
           return (
             <div className={layoutClass}>
@@ -227,6 +243,7 @@ const buildJsxConverters =
                 url={value.url}
                 thumbnailURL={thumbnail?.url}
                 blurDataURL={thumbnail?.blurDataURL}
+                captionsURL={captionsURL ?? undefined}
                 width={value.width}
                 height={value.height}
                 className="w-full rounded-lg"
@@ -255,7 +272,7 @@ const buildJsxConverters =
         return null
       },
       heading: ({ node, nodesToJSX }) => {
-        const Tag = node.tag as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
+        const Tag = node.tag
 
         const children = nodesToJSX({
           nodes: node.children,
@@ -271,11 +288,12 @@ const buildJsxConverters =
       },
       /** Inline icon node inserted by the IconPicker Lexical feature. */
       icon: ({ node }) => {
-        const iconName = (
-          node as {
-            iconName?: string
-          }
-        ).iconName
+        const iconName = // SAFETY: IconPicker serializes icon nodes with an optional iconName
+          (
+            node as {
+              iconName?: string
+            }
+          ).iconName
 
         if (!iconName) return null
 
@@ -339,7 +357,8 @@ const buildJsxConverters =
   }
 
 type Props = {
-  data: DefaultTypedEditorState
+  // Payload's rich-text fields are nullable; nothing renders for an empty value, as in Payload's own renderer
+  data: DefaultTypedEditorState | null | undefined
   enableGutter?: boolean
   enableProse?: boolean
   /**
@@ -370,11 +389,14 @@ export function RichText(props: Props) {
     headingIds,
     renderedBlocks,
     eagerImages: eagerImagesFromProps,
+    data,
     ...rest
   } = props
 
   const inheritedEagerImages = useContext(EagerImagesContext)
   const eagerImages = eagerImagesFromProps ?? inheritedEagerImages
+
+  if (!data) return null
 
   return (
     <EagerImagesContext value={eagerImages}>
@@ -388,6 +410,7 @@ export function RichText(props: Props) {
           enableProse && 'prose mx-auto',
           className,
         ])}
+        data={data}
         {...rest}
       />
     </EagerImagesContext>

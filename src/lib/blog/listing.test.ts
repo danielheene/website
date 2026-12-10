@@ -174,7 +174,7 @@ describe('resolveBlogListingUrl', () => {
       const target = resolveBlogListingUrl(pathname, search)?.redirect
       expect(target).toBeTruthy()
 
-      const url = new URL(target, 'http://localhost')
+      const url = new URL(target ?? '', 'http://localhost')
       expect(resolveBlogListingUrl(url.pathname, url.search)?.redirect).toBeNull()
     }
   })

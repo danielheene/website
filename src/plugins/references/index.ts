@@ -9,8 +9,10 @@ import type {
 } from 'payload'
 import { APIError } from 'payload'
 
+import { isString } from 'lodash-es'
+
 import { References } from '@/collections/References'
-import { enqueueDocumentTask } from '@/lib/documentTasks/enqueueDocumentTask'
+import { type DocumentTaskDoc, enqueueDocumentTask } from '@/lib/documentTasks/enqueueDocumentTask'
 import { findTargetUsages, syncReferences, type TargetUsage } from '@/lib/references'
 import { CollectionSlug } from '@/types/collections'
 import { TaskSlug } from '@/types/jobs-queue'
@@ -59,10 +61,11 @@ const MAX_LISTED_USAGES = 5
 
 /** Human label for a collection, falling back to its slug. */
 const labelFor = (payload: Payload, slug: string): string => {
-  const labels = payload.collections?.[slug]?.config?.labels
+  // SAFETY: an unknown slug finds no collection, which the optional chain handles
+  const labels = payload.collections?.[slug as keyof Payload['collections']]?.config?.labels
   const singular = labels?.singular
 
-  return typeof singular === 'string' && singular ? singular : slug
+  return isString(singular) && singular ? singular : slug
 }
 
 /**
@@ -87,23 +90,31 @@ const describeUsages = async (
       let title: string | null = null
 
       if (sourceType === 'collection') {
-        const titleField = payload.collections?.[sourceCollection]?.config?.admin?.useAsTitle
+        // SAFETY: an unknown slug finds no collection, which the optional chain handles
+        const titleField =
+          payload.collections?.[sourceCollection as keyof Payload['collections']]?.config?.admin
+            ?.useAsTitle
 
         if (titleField) {
           try {
             const doc = await payload.findByID({
+              // SAFETY: the references index only stores registered collection slugs
               collection: sourceCollection as never,
               id: sourceId,
               depth: 0,
+              // SAFETY: the title field comes from this collection's own config
               select: {
                 [titleField]: true,
               } as never,
               req,
             })
 
-            const value = (doc as Record<string, unknown> | null)?.[titleField]
+            // the title field is configured per collection, so it is read by name
+            const value: unknown = Object.entries(doc ?? {}).find(
+              ([key]) => key === titleField,
+            )?.[1]
 
-            if (typeof value === 'string' && value.trim()) title = value.trim()
+            if (isString(value) && value.trim()) title = value.trim()
           } catch {
             // fall through to the id
           }
@@ -140,7 +151,8 @@ const withReferenceTracking = (collection: CollectionConfig): CollectionConfig =
           payload: req.payload,
           task: TaskSlug.SyncReferences,
           collection: collection.slug,
-          doc,
+          // SAFETY: every document has an id; slug and filename are optional
+          doc: doc as DocumentTaskDoc,
         })
 
         return doc
@@ -153,7 +165,8 @@ const withReferenceTracking = (collection: CollectionConfig): CollectionConfig =
           payload: req.payload,
           task: TaskSlug.SyncReferences,
           collection: collection.slug,
-          doc,
+          // SAFETY: every document has an id; slug and filename are optional
+          doc: doc as DocumentTaskDoc,
         })
 
         return doc

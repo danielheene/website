@@ -69,6 +69,7 @@ const getHighlighter = (): Promise<Highlighter> => {
 }
 
 const isSupported = (language: string): language is SupportedLanguage =>
+  // SAFETY: widened only to call includes; the guard narrows the result
   (SUPPORTED_LANGUAGES as readonly string[]).includes(language)
 
 export interface HighlightCodeOptions {

@@ -72,11 +72,9 @@ export const HeroSlidesField = ({
     maxRows: editorVariant === 'single' ? 1 : maxRows,
     admin: {
       initCollapsed: true,
-      ...(resolvedPosition
-        ? {
-            position: resolvedPosition,
-          }
-        : {}),
+      ...(resolvedPosition && {
+        position: resolvedPosition,
+      }),
       components: {
         RowLabel: {
           path: '@/fields/HeroSlides/Components/RowLabel',
@@ -116,13 +114,15 @@ export const HeroSlidesField = ({
         type: 'upload',
         relationTo: [CollectionSlug.MediaImages, CollectionSlug.MediaVideos],
         filterOptions: ({ siblingData }) => {
-          const slideType = (
-            siblingData as
-              | {
-                  slideType?: string
-                }
-              | undefined
-          )?.slideType
+          const slideType =
+            // SAFETY: the slide row holds the slideType select; it is read as optional
+            (
+              siblingData as
+                | {
+                    slideType?: string
+                  }
+                | undefined
+            )?.slideType
 
           if (slideType === 'video') {
             return {

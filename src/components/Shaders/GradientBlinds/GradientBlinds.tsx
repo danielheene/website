@@ -303,7 +303,8 @@ const link = (gl: WebGL2RenderingContext): Program | null => {
   }
 
   const uniforms: Record<string, WebGLUniformLocation | null> = {}
-  const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS)
+  // SAFETY: WebGL specifies ACTIVE_UNIFORMS as a GLint
+  const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS) as number
 
   for (let i = 0; i < count; i++) {
     const info = gl.getActiveUniform(program, i)

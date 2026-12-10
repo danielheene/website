@@ -9,9 +9,9 @@ import { buildRssFeed, type RssItem } from '@/lib/blog/rss'
 import { createETag, isNotModified, type Validators, validatorHeaders } from '@/lib/conditionalGet'
 import { fetchGlobalUserSettingsCached, fetchSiteSettingsCached } from '@/lib/fetchers'
 import { generateContentURL } from '@/lib/generateContentURL'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { latestTimestamp } from '@/lib/latestTimestamp'
 import { CollectionSlug } from '@/types/collections'
-import type { BlogPostData, Topic } from '@/types/payload'
 
 /**
  * Builds the whole document once, with its validators, and caches it under
@@ -45,7 +45,7 @@ const buildBlogFeed = async (): Promise<Validators & { xml: string }> => {
     },
   })
 
-  const posts = docs as BlogPostData[]
+  const posts = docs
 
   const items: RssItem[] = posts.map((post) => ({
     title: post.title,
@@ -55,10 +55,10 @@ const buildBlogFeed = async (): Promise<Validators & { xml: string }> => {
     }),
     pubDate: post.createdAt,
     description: post.meta?.description ?? undefined,
-    contentHtml: postContentToHtml(post.content as Parameters<typeof postContentToHtml>[0]),
+    contentHtml: postContentToHtml(post.content),
     categories: (post.topics ?? [])
-      .map(({ value }) => (typeof value === 'object' ? (value as Topic).title : null))
-      .filter(Boolean),
+      .map(({ value }) => (isNonNullObject(value) ? value.title : null))
+      .filter((title): title is string => !!title),
     creator: author ?? undefined,
   }))
 

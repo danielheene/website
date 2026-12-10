@@ -5,11 +5,11 @@ import { type FormatDurationOptions, formatDuration, intervalToDuration } from '
  * @param seconds
  */
 export const formatSecondsToDuration = (seconds: number = 0) => {
-  const formatDistanceLocale = {
-    xSeconds: '{{count}}s',
-    xMinutes: '{{count}}m',
-    xHours: '{{count}} h',
-  }
+  const formatDistanceLocale = new Map([
+    ['xSeconds', '{{count}}s'],
+    ['xMinutes', '{{count}}m'],
+    ['xHours', '{{count}} h'],
+  ])
 
   const durationOptions = {
     format: ['hours', 'minutes', 'seconds'],
@@ -17,9 +17,9 @@ export const formatSecondsToDuration = (seconds: number = 0) => {
     delimiter: ' ',
     locale: {
       formatDistance: (token: string, count: number) =>
-        formatDistanceLocale[token].replace('{{count}}', count.toString()),
+        (formatDistanceLocale.get(token) ?? '').replace('{{count}}', count.toString()),
     },
-  } as FormatDurationOptions
+  } satisfies FormatDurationOptions
 
   return seconds > 0
     ? formatDuration(

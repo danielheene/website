@@ -59,8 +59,9 @@ export const enqueueGenerateResumeDocument = async (
   })
 
   const customId = await generateResumeId()
-  const timeoutBetweenJobs = timeoutBetweenJobsFromProps ?? timeoutBetweenJobsFromSettings
-  const generateThrottle = generateThrottleFromProps ?? generateThrottleFromSettings
+  // an unset duration means no wait
+  const timeoutBetweenJobs = timeoutBetweenJobsFromProps ?? timeoutBetweenJobsFromSettings ?? 0
+  const generateThrottle = generateThrottleFromProps ?? generateThrottleFromSettings ?? 0
   const maximumRetries = maximumRetriesFromProps ?? maximumRetriesFromSettings
 
   const waitUntil = forceNow
@@ -80,7 +81,7 @@ export const enqueueGenerateResumeDocument = async (
   })
 
   payload.logger.info(
-    `Enqueued job ${job.id} at ${formatDate(job.waitUntil, 'yyyy-MM-dd HH:mm:ss')}`,
+    `Enqueued job ${job.id} at ${formatDate(job.waitUntil ?? waitUntil, 'yyyy-MM-dd HH:mm:ss')}`,
   )
 
   return {

@@ -54,7 +54,7 @@ export const ResumeCustomersBlockRenderer = async ({
   return (
     <ResumeCustomersBlockClientRenderer
       anchorId={anchorId}
-      title={title}
+      title={title ?? ''}
       caption={caption}
       logos={logos}
       rows={rows}

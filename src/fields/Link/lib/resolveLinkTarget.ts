@@ -1,3 +1,5 @@
+import { isString } from 'lodash-es'
+
 import type { LinkFieldData } from '@/types/payload'
 
 /** The pseudo-slug standing in for "this link points outside the CMS". */
@@ -109,7 +111,7 @@ export const resolveLinkTarget = (link?: Partial<LinkFieldDataLean> | null): Lin
     }
   }
 
-  if (typeof url === 'string' && url.trim()) {
+  if (isString(url) && url.trim()) {
     return {
       relationTo: CUSTOM_URL_SLUG,
       value: url.trim(),

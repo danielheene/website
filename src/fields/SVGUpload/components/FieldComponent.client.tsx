@@ -32,7 +32,7 @@ export const FieldComponentClient = ({
    * Handles the start of the drag event.
    */
   const handleStart = useCallback(
-    (event: DragEvent<HTMLLabelElement> | ChangeEvent<HTMLInputElement>) => {
+    (event: DragEvent<HTMLDivElement> | ChangeEvent<HTMLInputElement>) => {
       event.preventDefault()
       event.stopPropagation()
       setIsDragging(true)
@@ -44,7 +44,7 @@ export const FieldComponentClient = ({
    * Handles the end of the drag event.
    */
   const handleEnd = useCallback(
-    (event: DragEvent<HTMLLabelElement> | ChangeEvent<HTMLInputElement>) => {
+    (event: DragEvent<HTMLDivElement> | ChangeEvent<HTMLInputElement>) => {
       event.preventDefault()
       event.stopPropagation()
       setIsDragging(false)
@@ -147,14 +147,14 @@ export const FieldComponentClient = ({
    * Handles the file change event.
    */
   const handleDrop = useCallback(
-    async (event: DragEvent<HTMLLabelElement> | ChangeEvent<HTMLInputElement>) => {
+    async (event: DragEvent<HTMLDivElement> | ChangeEvent<HTMLInputElement>) => {
       handleEnd(event)
 
       const file =
         'dataTransfer' in event
           ? event.dataTransfer.files[0]
           : 'target' in event
-            ? event.target.files[0]
+            ? event.target.files?.[0]
             : null
 
       if (!file?.type?.includes('svg')) {
@@ -171,7 +171,7 @@ export const FieldComponentClient = ({
   const logoContent = useMemo(() => {
     return value || initialValue
       ? sanitizeSvg(
-          optimize(value || initialValue, {
+          optimize(value || initialValue || '', {
             js2svg: {
               indent: 2,
               pretty: true,
@@ -195,15 +195,13 @@ export const FieldComponentClient = ({
         'relative aspect-3-2 w-full overflow-hidden',
         'border border-border bg-card',
       ])}
+      // the drop zone; the label opens the file input for keyboard and click users
+      onDragEnter={handleStart}
+      onDragOver={handleStart}
+      onDragLeave={handleEnd}
+      onDrop={handleDrop}
     >
-      <label
-        htmlFor={id}
-        className={cn(['cursor-pointer'])}
-        onDragEnter={handleStart}
-        onDragOver={handleStart}
-        onDragLeave={handleEnd}
-        onDrop={handleDrop}
-      >
+      <label htmlFor={id} className={cn(['cursor-pointer'])}>
         {!logoContent && !isUploading && (
           <Fragment>
             <div className={cn([baseIconStyles, '[&>svg]:opacity-10'])}>

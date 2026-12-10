@@ -39,7 +39,7 @@ export default definePreview({
     },
     docs: {
       container: LightDocsContainer,
-    } as DocsTypes['parameters']['docs'],
+    } satisfies DocsTypes['parameters']['docs'],
   },
   tags: ['autodocs'],
   // toggled by the toolbar buttons in manager.tsx; the dark Vitest project starts dark

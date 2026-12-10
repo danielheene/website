@@ -23,7 +23,7 @@ export const fetchResumeCustomers = async (locale: BilingualLanguage = 'en', dra
     config,
   })
 
-  const { docs = [] } = await payload.find({
+  const { docs } = await payload.find({
     collection: CollectionSlug.ResumeCustomers,
     draft,
     pagination: false,

@@ -117,7 +117,8 @@ export const seedTopics = async (
         featured,
         generatorFlags: ['seeded-dummy'],
         _status: 'published',
-        content: root([paragraph(`Posts about ${title}.`)]) as unknown as Topic['content'],
+        // SAFETY: the seed builders produce the JSON Lexical persists
+        content: root([paragraph(`Posts about ${title}.`)]) as Topic['content'],
       },
     })
 

@@ -29,6 +29,7 @@ export const deleteThumbnails = async (
 ): Promise<void> => {
   for (const { relationTo, value } of thumbnails) {
     await payload.delete({
+      // SAFETY: relationTo is the media collection the thumbnail was uploaded to
       collection: relationTo as never,
       id: isString(value) ? value : value.id,
     })

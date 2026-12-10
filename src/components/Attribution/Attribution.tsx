@@ -45,7 +45,7 @@ export const Attribution = ({ attribution, className }: AttributionProps) => {
         </p>
       )}
 
-      {notes && (
+      {!!notes && (
         <RichText
           // SAFETY: resolveAttribution only keeps notes that are a Lexical state with text.
           data={notes as DefaultTypedEditorState}

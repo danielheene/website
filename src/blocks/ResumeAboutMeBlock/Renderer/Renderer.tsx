@@ -16,7 +16,7 @@ export const ResumeAboutMeBlockRenderer = async ({
   return (
     <ResumeAboutMeBlockClientRenderer
       anchorId={anchorId}
-      title={title}
+      title={title ?? ''}
       caption={caption}
       portrait={resolvedPortrait}
       blockType={blockType}
