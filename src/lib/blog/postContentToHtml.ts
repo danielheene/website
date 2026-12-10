@@ -1,4 +1,4 @@
-import type { DefaultNodeTypes } from '@payloadcms/richtext-lexical'
+import type { DefaultNodeTypes, SerializedBlockNode } from '@payloadcms/richtext-lexical'
 import {
   convertLexicalToHTML,
   type HTMLConverter,
@@ -12,8 +12,10 @@ import type {
 import type { LinkFieldDataLean } from '@/fields/Link/lib/resolveLinkTarget'
 import { CUSTOM_URL_SLUG, resolveLinkTarget } from '@/fields/Link/lib/resolveLinkTarget'
 import { generateContentURL } from '@/lib/generateContentURL'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { BlockSlug } from '@/types/blocks'
 import { CollectionSlug } from '@/types/collections'
+import type { CodeBlock, LinkGroupBlock, TwoColumnContentBlock } from '@/types/payload'
 
 /**
  *    Post content → HTML, for syndication
@@ -34,16 +36,16 @@ type NodeOf<T extends DefaultNodeTypes['type']> = Extract<
   }
 >
 
-const HTML_ESCAPES: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-}
+const HTML_ESCAPES = new Map([
+  ['&', '&amp;'],
+  ['<', '&lt;'],
+  ['>', '&gt;'],
+  ['"', '&quot;'],
+  ["'", '&#39;'],
+])
 
 const escapeHTML = (value: string): string =>
-  value.replace(/[&<>"']/g, (char) => HTML_ESCAPES[char])
+  value.replace(/[&<>"']/g, (char) => HTML_ESCAPES.get(char) ?? char)
 
 type UploadValue = {
   url?: string | null
@@ -95,7 +97,7 @@ const linkHref = (fields: LinkFieldDataLean | undefined): string | null => {
   if (target.relationTo === CUSTOM_URL_SLUG) return safeHref(target.value)
 
   // only a populated reference carries a slug; a bare id cannot become a URL
-  return typeof target.value === 'object' && target.value.slug
+  return isNonNullObject(target.value) && target.value.slug
     ? generateContentURL({
         collection: target.relationTo,
         slug: target.value.slug,
@@ -110,7 +112,8 @@ const anchor = (href: string | null, children: string, newTab?: boolean | null):
 
 const linkConverter: HTMLConverter<NodeOf<'link'>> = ({ node, nodesToHTML }) =>
   anchor(
-    linkHref(node.fields as unknown as LinkFieldDataLean | undefined),
+    // SAFETY: only doc.value is looser than LinkFieldDataLean, and linkHref reads it as unknown
+    linkHref(node.fields as LinkFieldDataLean | undefined),
     nodesToHTML({
       nodes: node.children,
     }).join(''),
@@ -132,9 +135,10 @@ const autolinkConverter: HTMLConverter<NodeOf<'autolink'>> = ({ node, nodesToHTM
  * same as on the site.
  */
 const uploadConverter: HTMLConverter<NodeOf<'upload'>> = ({ node }) => {
-  const value = node.value as unknown as UploadValue | string | undefined
+  // SAFETY: an upload value is the populated document or its id
+  const value = node.value as UploadValue | string | undefined
 
-  if (!value || typeof value !== 'object') return ''
+  if (!isNonNullObject(value)) return ''
 
   const src = safeMediaUrl(value.url)
 
@@ -172,7 +176,13 @@ const passthroughConverter: HTMLConverter<
       }).join('')
     : ''
 
-const converters: HTMLConvertersFunction = ({ defaultConverters }) => ({
+type PostNodeTypes =
+  | DefaultNodeTypes
+  | SerializedBlockNode<CodeBlock>
+  | SerializedBlockNode<TwoColumnContentBlock>
+  | SerializedBlockNode<LinkGroupBlock>
+
+const converters: HTMLConvertersFunction<PostNodeTypes> = ({ defaultConverters }) => ({
   ...defaultConverters,
   link: linkConverter,
   autolink: autolinkConverter,
@@ -194,24 +204,27 @@ const converters: HTMLConvertersFunction = ({ defaultConverters }) => ({
     // columns collapse to consecutive sections — a reader has no grid
     [BlockSlug.TwoColumnContent]: ({ node }) =>
       [node.fields?.contentLeft, node.fields?.contentRight]
-        .map((column: RichTextData) => postContentToHtml(column))
-        .filter(Boolean)
-        .map((html) => `<div>${html}</div>`)
+        .flatMap((column: RichTextData) => {
+          const html = postContentToHtml(column)
+
+          return html ? [`<div>${html}</div>`] : []
+        })
         .join(''),
     [BlockSlug.LinkGroup]: ({ node }) => {
-      const items = (
-        (node.fields?.links ?? []) as {
-          link?: LinkFieldDataLean
-        }[]
-      )
-        .map(({ link }) => {
-          const href = linkHref(link)
+      const items = // SAFETY: the LinkGroup block's links field is an array of link fields
+        (
+          (node.fields?.links ?? []) as {
+            link?: LinkFieldDataLean
+          }[]
+        )
+          .map(({ link }) => {
+            const href = linkHref(link)
 
-          return href && link?.text
-            ? `<li>${anchor(href, escapeHTML(link.text), link.newTab)}</li>`
-            : ''
-        })
-        .filter(Boolean)
+            return href && link?.text
+              ? `<li>${anchor(href, escapeHTML(link.text), link.newTab)}</li>`
+              : ''
+          })
+          .filter(Boolean)
 
       return items.length > 0 ? `<ul>${items.join('')}</ul>` : ''
     },

@@ -1,4 +1,4 @@
-export type BilingualLanguage = 'en' | 'de' | undefined
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 
 export const DEFAULT_LOCALE: BilingualLanguage = 'en'
 

@@ -54,14 +54,16 @@ export const HeroSlide = ({
    * point we fade the video in and hide the placeholder.
    */
   const [videoReady, setVideoReady] = useState(false)
+  const [wasActive, setWasActive] = useState(isActive)
 
   // Reset ready state when the slide goes off-screen so the next activation
-  // starts with the placeholder visible again.
-  useEffect(() => {
-    if (item.kind !== 'video') return
+  // starts with the placeholder visible again (adjusted during render, as React advises for
+  // state that follows a prop).
+  if (wasActive !== isActive) {
+    setWasActive(isActive)
 
     if (!isActive) setVideoReady(false)
-  }, [isActive, item.kind])
+  }
 
   /**
    * Restart a video whenever its slide becomes active, and pause it when it
@@ -119,7 +121,9 @@ export const HeroSlide = ({
           blurDataURL={item.blurDataURL}
           className="object-cover"
           fill
-          priority={priority}
+          // the first slide is the page's LCP image; `priority` is deprecated since Next 16
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : undefined}
           sizes="100vw"
           url={item.url}
         />

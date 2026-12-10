@@ -1,5 +1,7 @@
 import type { CollectionConfig, DocumentTabCondition } from 'payload'
 
+import { isNonNullObject } from '@/lib/isNonNullObject'
+
 /**
  * versions.drafts config for collections that only need a publish/unpublish
  * toggle, not browsable version history — maxPerDoc: 1 keeps just the
@@ -8,7 +10,7 @@ import type { CollectionConfig, DocumentTabCondition } from 'payload'
 export const SINGLE_VERSION_DRAFTS: NonNullable<CollectionConfig['versions']> = {
   drafts: {
     autosave: {
-      interval: 750,
+      interval: 500,
       showSaveDraftButton: false,
     },
     schedulePublish: true,
@@ -27,7 +29,7 @@ export const hideVersionsTabForSingleVersion: DocumentTabCondition = ({
 }) =>
   Boolean(
     collectionConfig?.versions &&
-    typeof collectionConfig.versions === 'object' &&
+    isNonNullObject(collectionConfig.versions) &&
     collectionConfig.versions.maxPerDoc !== 1 &&
     permissions?.collections?.[collectionConfig.slug]?.readVersions,
   )

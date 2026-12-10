@@ -1,6 +1,6 @@
 'use client'
 
-import { type SyntheticEvent, useCallback, useMemo, useState } from 'react'
+import { type SyntheticEvent, useCallback, useId, useMemo, useState } from 'react'
 import type { ImageProps } from 'next/image'
 import NextImage from 'next/image'
 
@@ -21,9 +21,10 @@ export interface ImageMediaProps
   imgClassName?: ClassValue
 
   imgLoadedClassName?: ClassValue
-  alt?: string
-  width?: number
-  height?: number
+  // nullable like the media fields they usually come from
+  alt?: string | null
+  width?: number | null
+  height?: number | null
   // onClick?: (event: SyntheticEvent<HTMLImageElement>) => void
   onLoadAction?: (event: SyntheticEvent<HTMLImageElement>) => void
   // priority?: boolean
@@ -50,8 +51,9 @@ export const ImageMedia = ({
 }: ImageMediaProps) => {
   const [loaded, setLoaded] = useState<boolean>(false)
   const [revealed, setRevealed] = useState<boolean>(false)
+  const filterId = useId()
 
-  const fixedSrc = src ? new URL(src).pathname : undefined
+  const fixedSrc = src ? new URL(src, process.env.NEXT_PUBLIC_SERVER_URL).pathname : undefined
 
   const handleOnLoad = useCallback(
     (_event: SyntheticEvent<HTMLImageElement>) => {
@@ -62,7 +64,7 @@ export const ImageMedia = ({
   )
 
   const aspectRatio = useMemo(() => {
-    if (fill) return 'auto'
+    if (fill || !width || !height) return 'auto'
 
     return `${Math.round(width / height)}`
   }, [width, height, fill])
@@ -77,10 +79,12 @@ export const ImageMedia = ({
       style={{
         aspectRatio,
       }}
-      className={cn(['contents', !fill && 'relative', className, loaded && loadedClassName])}
+      // `fill` images need a positioned parent of their own; otherwise the
+      // wrapper stays out of layout.
+      className={cn([fill ? 'absolute inset-0' : 'contents', className, loaded && loadedClassName])}
     >
       <NextImage
-        alt={alt}
+        alt={alt ?? ''}
         className={cn([
           !fill && 'flex shrink grow basis-full',
           fill && 'absolute inset-0 block size-full object-cover',
@@ -88,13 +92,14 @@ export const ImageMedia = ({
           loaded && imgLoadedClassName,
         ])}
         fill={fill}
-        height={!fill ? height : undefined}
-        width={!fill ? width : undefined}
+        height={!fill ? (height ?? undefined) : undefined}
+        width={!fill ? (width ?? undefined) : undefined}
         onLoad={handleOnLoad}
         placeholder="empty"
         // priority={priority}
         sizes={sizes}
-        src={fixedSrc}
+        // a missing src fails in next/image the same way it did before
+        src={fixedSrc ?? ''}
         {...otherProps}
       />
 
@@ -109,7 +114,7 @@ export const ImageMedia = ({
           aria-hidden="true"
           onAnimationEnd={() => setRevealed(true)}
         >
-          <filter id="blur" colorInterpolationFilters="sRGB">
+          <filter id={filterId} colorInterpolationFilters="sRGB">
             <feGaussianBlur stdDeviation="20" />
             <feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 100 -1" result="s" />
             <feFlood x="0" y="0" width="100%" height="100%" />
@@ -123,8 +128,8 @@ export const ImageMedia = ({
             x="0"
             y="0"
             preserveAspectRatio="none"
-            filter="url(#blur)"
-            href={blurDataURL}
+            filter={`url(#${filterId})`}
+            href={blurDataURL ?? undefined}
           />
         </svg>
       )}

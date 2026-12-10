@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { extractErrorMessage } from '@/lib/extractErrorMessage'
+
 /** Interval the server pings at; see `app/(frontend)/api/sse/route.ts`. */
 const SERVER_HEARTBEAT_INTERVAL_MS = 30_000
 
@@ -44,7 +46,8 @@ export const useServerSentEvents = <T = unknown>({
   enabled = true,
 }: UseServerSentEventsOptions<T>): UseServerSentEventsResult<T> => {
   const [data, setData] = useState<T | null>(null)
-  const [status, setStatus] = useState<SSEStatus>('closed')
+  // the status a connection reported, keyed so a newer connection starts out 'connecting'
+  const [reported, setReported] = useState<{ key: string; status: SSEStatus } | null>(null)
   const [error, setError] = useState<Error | null>(null)
   const [reconnectToken, setReconnectToken] = useState(0)
 
@@ -59,12 +62,19 @@ export const useServerSentEvents = <T = unknown>({
     setReconnectToken((token) => token + 1)
   }, [])
 
-  useEffect(() => {
-    if (!enabled || !channel) {
-      setStatus('closed')
+  const connectionKey = enabled && channel ? `${channel}|${reconnectToken}` : null
 
-      return
-    }
+  const status: SSEStatus = !connectionKey
+    ? 'closed'
+    : reported?.key === connectionKey
+      ? reported.status
+      : 'connecting'
+
+  useEffect(() => {
+    if (!enabled || !channel) return
+
+    const key = `${channel}|${reconnectToken}`
+    const setStatus = (next: SSEStatus) => setReported({ key, status: next })
 
     // reconnectToken is what re-runs this effect: reconnect() bumps it, which
     // tears the EventSource down and opens a fresh one. Carrying it in the URL
@@ -79,8 +89,6 @@ export const useServerSentEvents = <T = unknown>({
       `/api/sse?channel=${encodeURIComponent(channel)}` +
         (reconnectToken > 0 ? `&r=${reconnectToken}` : ''),
     )
-
-    setStatus('connecting')
 
     let lastActivity = Date.now()
 
@@ -103,13 +111,14 @@ export const useServerSentEvents = <T = unknown>({
 
       try {
         // the publisher JSON-stringifies every payload
+        // SAFETY: the publisher of this channel serializes a T
         const parsed = JSON.parse(event.data) as T
         setData(parsed)
         setError(null)
         onMessageRef.current?.(parsed)
       } catch (caught) {
         setError(
-          new Error(`Failed to parse SSE payload on "${channel}": ${(caught as Error).message}`),
+          new Error(`Failed to parse SSE payload on "${channel}": ${extractErrorMessage(caught)}`),
         )
       }
     }
@@ -132,7 +141,6 @@ export const useServerSentEvents = <T = unknown>({
     return () => {
       clearInterval(staleCheck)
       source.close()
-      setStatus('closed')
     }
   }, [channel, enabled, reconnectToken, reconnect])
 

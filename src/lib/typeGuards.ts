@@ -1,10 +1,12 @@
+import * as util from 'node:util'
+
 import { CollectionSlug } from '@/types/collections'
-import type { MediaAudio, MediaDocument, MediaImage, MediaVideo } from '@/types/payload'
+import type { MediaAudio, MediaFile, MediaImage, MediaVideo } from '@/types/payload'
 
 export const isMediaObject = (
   media: unknown,
-): media is MediaImage | MediaVideo | MediaDocument | MediaAudio =>
-  media && typeof media === 'object' && 'mimeType' in media && typeof media.mimeType === 'string'
+): media is (MediaImage | MediaVideo | MediaFile | MediaAudio) & { mimeType: string } =>
+  !!media && typeof media === 'object' && 'mimeType' in media && typeof media.mimeType === 'string'
 
 export const isMediaImage = (media: unknown): media is MediaImage =>
   isMediaObject(media) && media.mimeType.startsWith('image/')
@@ -12,8 +14,9 @@ export const isMediaImage = (media: unknown): media is MediaImage =>
 export const isMediaVideo = (media: unknown): media is MediaVideo =>
   isMediaObject(media) && media.mimeType.startsWith('video/')
 
-export const isMediaDocument = (media: unknown): media is MediaDocument =>
-  isMediaObject(media) && media.mimeType.startsWith('application/')
+// the files collection takes any type the image, video and audio collections don't
+export const isMediaFile = (media: unknown): media is MediaFile =>
+  isMediaObject(media) && !/^(image|video|audio)\//.test(media.mimeType)
 
 export const isMediaAudio = (media: unknown): media is MediaAudio =>
   isMediaObject(media) && media.mimeType.startsWith('audio/')
@@ -56,6 +59,7 @@ export const isRenderableImageRelation = (
   typeof object === 'object' &&
   'value' in object &&
   isRenderableImage(
+    // SAFETY: the `in` check above guarantees the value key
     (
       object as {
         value: unknown
@@ -69,7 +73,7 @@ export const isMediaImageReference = (
   referenceTo: CollectionSlug['MediaImages']
   value: MediaImage
 } =>
-  object &&
+  !!object &&
   typeof object === 'object' &&
   'referenceTo' in object &&
   object.referenceTo === CollectionSlug.MediaImages &&
@@ -82,7 +86,7 @@ export const isMediaVideoReference = (
   referenceTo: CollectionSlug['MediaVideos']
   value: MediaVideo
 } =>
-  object &&
+  !!object &&
   typeof object === 'object' &&
   'referenceTo' in object &&
   object.referenceTo === CollectionSlug.MediaVideos &&
@@ -90,4 +94,7 @@ export const isMediaVideoReference = (
   isMediaVideo(object.value)
 
 export const isArrayBuffer = (data: unknown): data is ArrayBuffer =>
-  typeof data === 'object' && data !== null && data.toString() === '[object ArrayBuffer]'
+  typeof data === 'object' && data !== null && util.types.isArrayBuffer(data)
+
+export const isCachedRedisValue = (value: unknown): value is string =>
+  typeof value === 'string' && value !== ''

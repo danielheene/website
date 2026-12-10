@@ -9,7 +9,7 @@ export interface LinkListProps {
 
 export const LinkList = ({ links }: LinkListProps) => (
   <ul className="flex flex-col gap-1 border-l border-border">
-    {links.map(({ id, link }) => (
+    {(links ?? []).map(({ id, link }) => (
       <li key={id}>
         <CMSLink
           {...link}

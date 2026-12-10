@@ -1,7 +1,6 @@
 'use client'
 
-import type React from 'react'
-import { useCallback, useState } from 'react'
+import React, { useCallback, useState } from 'react'
 import type { TextFieldClientProps } from 'payload'
 
 import './TextFieldWithLockAndGenerate.styles.css'
@@ -12,7 +11,8 @@ import { cn } from 'tailwind-variants'
 
 import { Icon } from '@/components/Icon'
 
-export type TextFieldGenerateFunction = () => string | Promise<string>
+// an empty result leaves the value as it is
+export type TextFieldGenerateFunction = () => string | undefined | Promise<string | undefined>
 
 export type TextFieldWithLockAndGenerateProps = (
   | {
@@ -33,21 +33,19 @@ export const TextFieldWithLockAndGenerate: React.FC<TextFieldWithLockAndGenerate
   hasGenerate,
   hasLock,
   path,
-  readOnly: readOnlyFromProps,
+  readOnly,
   generateFunction,
   inputRef,
 }) => {
-  const {
-    label,
-    name,
-    admin: { placeholder },
-  } = field
+  const { label, name, admin: { placeholder } = {} } = field
 
   const { value, setValue } = useField<string>({
     path,
   })
 
-  const [isLocked, setIsLocked] = useState<boolean>(hasLock && readOnlyFromProps !== true)
+  const [isLocked, setIsLocked] = useState<boolean>(
+    !!hasLock && readOnly !== true && Boolean(value),
+  )
 
   const handleUnlockClick = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault()
@@ -62,20 +60,25 @@ export const TextFieldWithLockAndGenerate: React.FC<TextFieldWithLockAndGenerate
     (event: React.MouseEvent<HTMLButtonElement>) => {
       event.preventDefault()
 
-      Promise.resolve(generateFunction()).then((nextValue) => {
+      if (!generateFunction) return
+
+      void Promise.resolve(generateFunction()).then((nextValue) => {
         if (nextValue && nextValue !== value) setValue(nextValue)
       })
     },
     [setValue, value, generateFunction],
   )
 
+  // the id Payload's TextInput gives its <input>
+  const inputId = `field-${(path || name).replace(/\./g, '__')}`
+
   return (
     <div className="field-type text-field-with-lock-and-generate">
       <div className="label-wrapper">
-        <FieldLabel label={label} path={path} htmlFor={inputRef?.current?.id} />
+        <FieldLabel label={label} path={path} htmlFor={inputId} />
       </div>
       <div className="input-wrapper">
-        {hasLock && !readOnlyFromProps && (
+        {hasLock && !readOnly && (
           <button
             type="button"
             className="input-button input-button--lock"
@@ -99,10 +102,10 @@ export const TextFieldWithLockAndGenerate: React.FC<TextFieldWithLockAndGenerate
           onChange={setValue}
           placeholder={placeholder}
           path={path || name}
-          readOnly={Boolean(readOnlyFromProps || isLocked)}
+          readOnly={Boolean(readOnly || isLocked)}
           inputRef={inputRef}
         />
-        {hasGenerate && !readOnlyFromProps && (
+        {hasGenerate && !readOnly && (
           <button
             type="button"
             className="input-button input-button--generate"

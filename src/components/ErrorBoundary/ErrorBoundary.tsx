@@ -2,6 +2,9 @@
 
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 
+import * as Sentry from '@sentry/nextjs'
+import { isFunction } from 'lodash-es'
+
 export interface ErrorBoundaryProps {
   children: ReactNode
   /**
@@ -12,7 +15,7 @@ export interface ErrorBoundaryProps {
    * Pass a render function to show something contextual, e.g. a retry button.
    */
   fallback?: ReactNode | ((error: Error, reset: () => void) => ReactNode)
-  /** Label identifying which boundary caught the error (e.g. the block type that failed). */
+  /** Sent with the Sentry report as the `errorBoundary` tag (e.g. the block type that failed). */
   name?: string
   /** Additional side effect on catch, e.g. local logging or a metric. */
   onError?: (error: Error, errorInfo: ErrorInfo) => void
@@ -32,7 +35,8 @@ interface ErrorBoundaryState {
  * root-level crashes, but they replace the *entire* route. This boundary is
  * for the finer-grained case: one CMS block, widget, or third-party embed
  * failing should degrade to nothing while the rest of the page renders
- * normally.
+ * normally. Errors are still reported to Sentry, so a silent fallback never
+ * hides a crash.
  *
  * Note this catches errors thrown while *rendering* on the client. It does not
  * catch errors in event handlers, `setTimeout`, or async code — those need
@@ -50,7 +54,18 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
-    const { onError } = this.props
+    const { name, onError } = this.props
+
+    Sentry.captureException(error, {
+      tags: {
+        errorBoundary: name ?? 'unnamed',
+      },
+      contexts: {
+        react: {
+          componentStack: errorInfo.componentStack,
+        },
+      },
+    })
 
     onError?.(error, errorInfo)
   }
@@ -66,7 +81,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     const { children, fallback } = this.props
 
     if (error) {
-      return typeof fallback === 'function' ? fallback(error, this.reset) : (fallback ?? null)
+      return isFunction(fallback) ? fallback(error, this.reset) : (fallback ?? null)
     }
 
     return children

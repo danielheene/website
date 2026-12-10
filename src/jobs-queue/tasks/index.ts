@@ -1,26 +1,40 @@
 import { autoTranslateBilingualField } from './autoTranslateBilingualField'
 import { buildLocalizedResumeData } from './buildLocalizedResumeData'
-import { calculateSkillTagInterval } from './calculateSkillTagInterval'
-import { calculateSkillTagType } from './calculateSkillTagType'
+import { buildRouteIndex } from './buildRouteIndex'
+import { calculateReadingTime } from './calculateReadingTime'
+import { calculateSkillTag } from './calculateSkillTag'
 import { createResumeDocument } from './createResumeDocument'
+import { generateAudioPeaks } from './generateAudioPeaks'
+import { generateBlogPostAudio } from './generateBlogPostAudio'
 import { generateBlogPostExcerpt } from './generateBlogPostExcerpt'
 import { generateDocumentThumbnails } from './generateDocumentThumbnails'
 import { generateLocalizedResumeDocument } from './generateLocalizedResumeDocument'
+import { generateMeta } from './generateMeta'
 import { generateResumeDocumentTitle } from './generateResumeDocumentTitle'
 import { generateResumeFile } from './generateResumeFile'
 import { generateResumeFilename } from './generateResumeFilename'
 import { generateVideoThumbnails } from './generateVideoThumbnails'
 import { heartbeatCleanup } from './heartbeatCleanup'
 import { heartbeatPing } from './heartbeatPing'
+import { processImage } from './processImage'
+import { regenerate } from './regenerate'
+import { revalidateDocument } from './revalidateDocument'
 import { seedCollection } from './seedCollection'
+import { syncReferences } from './syncReferences'
 import { syncSkillSorting } from './syncSkillSorting'
 
 export const TASKS = [
   generateDocumentThumbnails,
   generateVideoThumbnails,
-  calculateSkillTagInterval,
-  calculateSkillTagType,
+  generateAudioPeaks,
+  calculateSkillTag,
+  calculateReadingTime,
+  generateMeta,
+  processImage,
+  syncReferences,
+  revalidateDocument,
   generateBlogPostExcerpt,
+  generateBlogPostAudio,
   generateLocalizedResumeDocument,
   generateResumeFilename,
   buildLocalizedResumeData,
@@ -32,4 +46,6 @@ export const TASKS = [
   heartbeatPing,
   seedCollection,
   syncSkillSorting,
+  buildRouteIndex,
+  regenerate,
 ]

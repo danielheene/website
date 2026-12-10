@@ -211,6 +211,8 @@ describe('cleanTopics', () => {
 
     expect(result.deleted).toBe(1)
     expect(result.skipped).toBe(1)
-    expect(deleteFn).toHaveBeenCalledTimes(2)
+    expect(
+      deleteFn.mock.calls.filter(([args]) => args.collection !== 'document-references'),
+    ).toHaveLength(2)
   })
 })

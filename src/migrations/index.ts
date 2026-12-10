@@ -1,45 +1,21 @@
-import * as migration_00000001_initialize_basic_site from './00000001_initialize_basic_site'
-import * as migration_00000002_remove_resume_skill_published_field from './00000002_remove_resume_skill_published_field'
-import * as migration_00000003_backfill_draft_status from './00000003_backfill_draft_status'
-import * as migration_00000004_recompute_stale_excerpts from './00000004_recompute_stale_excerpts'
-import * as migration_00000005_manual_rich_text_excerpts from './00000005_manual_rich_text_excerpts'
-import * as migration_00000006_rich_text_page_blocks from './00000006_rich_text_page_blocks'
-import * as migration_00000007_backfill_draft_versions from './00000007_backfill_draft_versions'
+import * as migration_00000001_pages from './00000001_pages'
+import * as migration_00000002_nav_menus from './00000002_nav_menus'
+import * as migration_00000003_settings_globals from './00000003_settings_globals'
+import * as migration_00000004_resume_skill_tags from './00000004_resume_skill_tags'
+import * as migration_00000005_resume_skills from './00000005_resume_skills'
+import * as migration_00000006_resume_jobs from './00000006_resume_jobs'
+import * as migration_00000007_resume_projects from './00000007_resume_projects'
+import * as migration_00000008_resume_customers from './00000008_resume_customers'
+import * as migration_00000009_blog_topics from './00000009_blog_topics'
 
 export const migrations = [
-  {
-    up: migration_00000001_initialize_basic_site.up,
-    down: migration_00000001_initialize_basic_site.down,
-    name: '00000001_initialize_basic_site',
-  },
-  {
-    up: migration_00000002_remove_resume_skill_published_field.up,
-    down: migration_00000002_remove_resume_skill_published_field.down,
-    name: '00000002_remove_resume_skill_published_field',
-  },
-  {
-    up: migration_00000003_backfill_draft_status.up,
-    down: migration_00000003_backfill_draft_status.down,
-    name: '00000003_backfill_draft_status',
-  },
-  {
-    up: migration_00000004_recompute_stale_excerpts.up,
-    down: migration_00000004_recompute_stale_excerpts.down,
-    name: '00000004_recompute_stale_excerpts',
-  },
-  {
-    up: migration_00000005_manual_rich_text_excerpts.up,
-    down: migration_00000005_manual_rich_text_excerpts.down,
-    name: '00000005_manual_rich_text_excerpts',
-  },
-  {
-    up: migration_00000006_rich_text_page_blocks.up,
-    down: migration_00000006_rich_text_page_blocks.down,
-    name: '00000006_rich_text_page_blocks',
-  },
-  {
-    up: migration_00000007_backfill_draft_versions.up,
-    down: migration_00000007_backfill_draft_versions.down,
-    name: '00000007_backfill_draft_versions',
-  },
+  { ...migration_00000001_pages, name: '00000001_pages' },
+  { ...migration_00000002_nav_menus, name: '00000002_nav_menus' },
+  { ...migration_00000003_settings_globals, name: '00000003_settings_globals' },
+  { ...migration_00000004_resume_skill_tags, name: '00000004_resume_skill_tags' },
+  { ...migration_00000005_resume_skills, name: '00000005_resume_skills' },
+  { ...migration_00000006_resume_jobs, name: '00000006_resume_jobs' },
+  { ...migration_00000007_resume_projects, name: '00000007_resume_projects' },
+  { ...migration_00000008_resume_customers, name: '00000008_resume_customers' },
+  { ...migration_00000009_blog_topics, name: '00000009_blog_topics' },
 ]

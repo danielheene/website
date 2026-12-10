@@ -2,28 +2,27 @@ import { connection } from 'next/server'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
-import { fetchSiteSettingsCached } from '@/lib/fetchers'
+import { RESUME_PAGE_SLUG } from '@/collections/Pages/constants'
+import {
+  fetchGlobalUserSettingsCached,
+  fetchResumeSkillTagsCached,
+  fetchSiteSettingsCached,
+} from '@/lib/fetchers'
 import { generateContentURL } from '@/lib/generateContentURL'
+import { type LlmsTxtLink, renderLlmsTxt } from '@/lib/llmsTxt/renderLlmsTxt'
+import { LATEST_RESUME_PATH, RESUME_VALIDATE_PATH } from '@/lib/routeIndex/buildRouteIndex'
 import { CollectionSlug } from '@/types/collections'
 
-type ListedEntry = {
-  title: string
+type ListedCollection =
+  | typeof CollectionSlug.Pages
+  | typeof CollectionSlug.BlogPosts
+  | typeof CollectionSlug.BlogTopics
+
+type ListedEntry = LlmsTxtLink & {
   slug: string
-  description?: string
 }
 
-type ListedCollection =
-  | CollectionSlug['Pages']
-  | CollectionSlug['BlogPosts']
-  | CollectionSlug['BlogTopics']
-
-const escapeLinkText = (text: string) => text.replace(/[[\]]/g, '')
-
-const escapeDescription = (text: string) =>
-  text
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/[\\`()[\]]/g, (char) => `\\${char}`)
+const LEGAL_NOTICE_SLUG = 'legal-notice'
 
 const getPublishedEntries = async (collection: ListedCollection): Promise<ListedEntry[]> => {
   const payload = await getPayload({
@@ -46,60 +45,57 @@ const getPublishedEntries = async (collection: ListedCollection): Promise<Listed
   })
 
   return docs.map((doc) => ({
-    title: doc.title,
     slug: doc.slug,
-    description: doc.meta?.description ?? undefined,
-  }))
-}
-
-const renderSection = (
-  heading: string,
-  collection: ListedCollection,
-  entries: ListedEntry[],
-): string[] => {
-  if (entries.length === 0) return []
-
-  const links = entries.map((entry) => {
-    const url = generateContentURL({
+    title: doc.title,
+    url: generateContentURL({
       collection,
-      slug: entry.slug,
-    })
-
-    const description = entry.description ? `: ${escapeDescription(entry.description)}` : ''
-
-    return `- [${escapeLinkText(entry.title)}](${url})${description}`
-  })
-
-  return [`## ${heading}`, '', ...links, '']
+      slug: doc.slug,
+    }),
+    description: doc.meta?.description,
+  }))
 }
 
 export async function GET() {
   await connection()
 
-  const { general } = await fetchSiteSettingsCached()
-
-  const [pages, posts, topics] = await Promise.all([
+  const [{ general }, user, skillTags, pages, posts, topics] = await Promise.all([
+    fetchSiteSettingsCached(),
+    fetchGlobalUserSettingsCached(),
+    fetchResumeSkillTagsCached(),
     getPublishedEntries(CollectionSlug.Pages),
     getPublishedEntries(CollectionSlug.BlogPosts),
     getPublishedEntries(CollectionSlug.BlogTopics),
   ])
 
-  const lines = [
-    `# ${general.siteName ?? 'Website'}`,
-    '',
-    ...(general.description ? [`> ${general.description}`, ''] : []),
-    ...renderSection('Pages', CollectionSlug.Pages, pages),
-    ...renderSection('Blog Posts', CollectionSlug.BlogPosts, posts),
-    ...renderSection('Blog Topics', CollectionSlug.BlogTopics, topics),
-    '## Resume',
-    '',
-    `- [Download Resume (PDF)](${generateContentURL({
-      path: '/download/resume.pdf',
-    })})`,
-    '',
-  ]
+  const resumePage = pages.find(({ slug }) => slug === RESUME_PAGE_SLUG)
+  const legalNotice = pages.find(({ slug }) => slug === LEGAL_NOTICE_SLUG)
 
-  return new Response(lines.join('\n'), {
+  const body = renderLlmsTxt({
+    siteName: general.siteName,
+    description: general.description,
+    author: {
+      name: user.name,
+      jobTitle: user.jobTitle,
+      homeLocation: user.homeLocation,
+      worksFor: user.worksFor,
+      languages: user.languages,
+      profiles: user.sameAs,
+      skills: skillTags.map(({ title }) => title),
+    },
+    resumePageUrl: resumePage?.url,
+    latestResumeUrl: generateContentURL({
+      path: LATEST_RESUME_PATH,
+    }),
+    resumeValidateUrl: generateContentURL({
+      path: RESUME_VALIDATE_PATH,
+    }),
+    contactUrl: legalNotice?.url,
+    pages,
+    posts,
+    topics,
+  })
+
+  return new Response(body, {
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
     },

@@ -15,11 +15,9 @@ const sendViaFetch = async (url: string, body: string, keepalive: boolean) => {
       'Content-Type': 'application/json',
     },
     body,
-    ...(keepalive
-      ? {
-          keepalive: true,
-        }
-      : {}),
+    ...(keepalive && {
+      keepalive: true,
+    }),
   })
 
   if (!response.ok) {

@@ -16,6 +16,7 @@ import {
 import { useThrottledValue } from '@payloadcms/ui/hooks/useThrottledValue'
 import { mergeFieldStyles } from '@payloadcms/ui/shared'
 
+import { isString } from 'lodash-es'
 import isNumber from 'lodash-es/isNumber'
 import prettyMs from 'pretty-ms'
 import { cn } from 'tailwind-variants'
@@ -28,11 +29,15 @@ export const FieldComponent: NumberFieldClientComponent = ({
   path,
 }: NumberFieldClientProps) => {
   const { label, admin } = field
-  const { description, placeholder: placeholderFromProps, readOnly, className } = admin
+  const description = admin?.description
+  // SAFETY: the number field's admin union widens placeholder to `{}`; every member declares this shape
+  const placeholderFromProps = admin?.placeholder as Record<string, string> | string | undefined
+  const readOnly = admin?.readOnly
+  const className = admin?.className
 
   const inputRef = useRef<HTMLInputElement>(null)
   const [localValue, setLocalValue] = useState<string>('')
-  const throttledLocalValue = useThrottledValue(localValue, 1000)
+  const throttledLocalValue: unknown = useThrottledValue(localValue, 1000)
 
   const { i18n } = useTranslation()
 
@@ -45,21 +50,15 @@ export const FieldComponent: NumberFieldClientComponent = ({
     errorMessage,
     customComponents: {
       Description: DescriptionComponent,
-      Labe: LabelComponent,
+      Label: LabelComponent,
       Error: ErrorComponent,
-    },
+    } = {},
   } = useField<number>({
     path,
   })
 
   useEffect(() => {
-    if (localValue || !isNumber(fieldValue)) return
-
-    setLocalValue(prettyMs(fieldValue))
-  }, [fieldValue, localValue])
-
-  useEffect(() => {
-    if (!throttledLocalValue) return
+    if (!isString(throttledLocalValue) || !throttledLocalValue) return
 
     try {
       setFieldValue(timestring(throttledLocalValue, 'ms'))
@@ -70,7 +69,13 @@ export const FieldComponent: NumberFieldClientComponent = ({
   }, [setFieldValue, throttledLocalValue])
 
   const styles = useMemo(() => mergeFieldStyles(field), [field])
-  const placeholder = getTranslation(placeholderFromProps, i18n)
+
+  // until something is typed, the input shows the saved duration
+  const inputValue = localValue || (isNumber(fieldValue) ? prettyMs(fieldValue) : '')
+
+  const placeholder = placeholderFromProps
+    ? String(getTranslation(placeholderFromProps, i18n))
+    : undefined
 
   return (
     <div
@@ -110,7 +115,7 @@ export const FieldComponent: NumberFieldClientComponent = ({
           placeholder={placeholder}
           ref={inputRef}
           type="text"
-          value={localValue}
+          value={inputValue}
         />
       </div>
     </div>

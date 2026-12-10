@@ -22,6 +22,8 @@ export interface VideoMediaProps extends Omit<
   thumbnailURL?: string
   /** Low-quality placeholder of the poster frame, shown blurred while loading. */
   blurDataURL?: string
+  /** WebVTT captions, in the site's language. */
+  captionsURL?: string
   width?: number
   height?: number
   className?: ClassValue
@@ -39,6 +41,7 @@ export const VideoMedia = ({
   url,
   thumbnailURL,
   blurDataURL,
+  captionsURL,
   width,
   height,
   className,
@@ -55,7 +58,6 @@ export const VideoMedia = ({
 
   const handleLoadedData = useCallback(
     (event: SyntheticEvent<HTMLVideoElement>) => {
-      console.log(event)
       setLoaded(true)
       onLoadAction(event)
     },
@@ -74,6 +76,7 @@ export const VideoMedia = ({
       }}
       className={cn(['relative overflow-hidden', className, loaded && loadedClassName])}
     >
+      {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- the captions track renders whenever the video has captions; the rule can't see through the condition */}
       <video
         className={cn(['block size-full object-cover', videoClassName])}
         controls={controls}
@@ -85,6 +88,9 @@ export const VideoMedia = ({
         {...otherProps}
       >
         <source src={url} />
+        {captionsURL && (
+          <track kind="captions" src={captionsURL} srcLang="en" label="English" default />
+        )}
       </video>
 
       {blurDataURL && !revealed && (

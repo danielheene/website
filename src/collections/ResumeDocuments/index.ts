@@ -1,5 +1,6 @@
 import { CollectionConfig, JSONField } from 'payload'
 
+import { isString } from 'lodash-es'
 import { cn } from 'tailwind-variants'
 
 import { GeneratorFlagsField } from '@/fields/GeneratorFlags'
@@ -8,10 +9,11 @@ import { TitleField } from '@/fields/Title'
 import { authenticated } from '@/lib/access/authenticated'
 import { forbidden } from '@/lib/access/forbidden'
 import { generateContentURL } from '@/lib/generateContentURL'
+import { routeIndexHooks } from '@/lib/payloadHooks/routeIndexHooks'
 import { AdminGroup } from '@/types/admin-panel'
 import { CollectionSlug } from '@/types/collections'
 
-import { revalidateLatestResumeDocument } from './hooks/revalidateLatestResumeDocument'
+import { revalidateResumeDocumentHooks } from './hooks/revalidateResumeDocument'
 
 const adminDefaults = {
   allowCreate: false,
@@ -29,8 +31,8 @@ const codeDefaults = {
     readOnly: true,
     fontFamily: 'var(--font-mono)',
     contextmenu: false,
-  } as JSONField['admin']['editorOptions'],
-} as JSONField['admin']
+  } satisfies NonNullable<JSONField['admin']>['editorOptions'],
+} satisfies JSONField['admin']
 
 const uploadDefaults = {
   className: cn([
@@ -40,6 +42,8 @@ const uploadDefaults = {
     String.raw`[&.read-only_.upload-relationship-details\_\_details]:mr-0`,
   ]),
 }
+
+const routeIndexHook = routeIndexHooks(CollectionSlug.ResumeDocuments)
 
 export const ResumeDocuments: CollectionConfig<CollectionSlug['ResumeDocuments']> = {
   slug: CollectionSlug.ResumeDocuments,
@@ -62,7 +66,8 @@ export const ResumeDocuments: CollectionConfig<CollectionSlug['ResumeDocuments']
     delete: forbidden,
   },
   hooks: {
-    afterChange: [revalidateLatestResumeDocument],
+    afterChange: [revalidateResumeDocumentHooks.afterChange, routeIndexHook.afterChange],
+    afterDelete: [revalidateResumeDocumentHooks.afterDelete, routeIndexHook.afterDelete],
   },
   admin: {
     useAsTitle: 'title',
@@ -71,7 +76,7 @@ export const ResumeDocuments: CollectionConfig<CollectionSlug['ResumeDocuments']
       url: ({ data }) =>
         generateContentURL({
           collection: CollectionSlug.ResumeDocuments,
-          slug: data?.slug,
+          slug: isString(data?.slug) ? data.slug : undefined,
         }),
     },
     defaultColumns: ['title', 'slug', 'createdAt'],
@@ -153,7 +158,7 @@ export const ResumeDocuments: CollectionConfig<CollectionSlug['ResumeDocuments']
           type: 'upload',
           name: 'document_en',
           label: 'EN',
-          relationTo: [CollectionSlug.MediaDocuments],
+          relationTo: [CollectionSlug.MediaFiles],
           maxDepth: 0,
           admin: {
             ...adminDefaults,
@@ -164,7 +169,7 @@ export const ResumeDocuments: CollectionConfig<CollectionSlug['ResumeDocuments']
           type: 'upload',
           name: 'document_de',
           label: 'DE',
-          relationTo: [CollectionSlug.MediaDocuments],
+          relationTo: [CollectionSlug.MediaFiles],
           maxDepth: 0,
           admin: {
             ...adminDefaults,

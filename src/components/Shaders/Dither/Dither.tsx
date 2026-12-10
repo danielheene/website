@@ -72,7 +72,7 @@ type Ripple = { x: number; y: number; age: number }
 
 type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation | null> }
 
-const MODES: Record<string, number> = {
+const MODES = {
   bayer: 0,
   bayer4: 1,
   bayer2: 2,
@@ -81,9 +81,9 @@ const MODES: Record<string, number> = {
   crosshatch: 5,
   noise: 6,
   none: 7,
-}
+} satisfies Record<string, number>
 
-const EFFECTS: Record<string, number> = { erase: 0, reveal: 1, ripple: 2 }
+const EFFECTS = { erase: 0, reveal: 1, ripple: 2 } satisfies Record<string, number>
 const MAX_TRAIL = 16
 const MAX_RIPPLES = 4
 const MAX_PALETTE = 8
@@ -355,7 +355,8 @@ const link = (gl: WebGL2RenderingContext, fragmentSource: string): Program | nul
   }
 
   const uniforms: Record<string, WebGLUniformLocation | null> = {}
-  const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS)
+  // SAFETY: WebGL specifies ACTIVE_UNIFORMS as a GLint
+  const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS) as number
 
   for (let i = 0; i < count; i++) {
     const info = gl.getActiveUniform(program, i)
@@ -792,7 +793,9 @@ export const Dither = ({
       gl.deleteVertexArray(vao)
       gl.deleteTexture(field)
       gl.deleteFramebuffer(framebuffer)
-      gl.getExtension('WEBGL_lose_context')?.loseContext()
+      // No loseContext() here: the canvas is React-owned, and a re-run of this effect
+      // on the same node (Strict Mode, <Activity>) would get a dead context. The
+      // browser frees it once the canvas leaves the DOM.
     }
   }, [])
 

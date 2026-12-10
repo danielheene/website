@@ -8,26 +8,27 @@ import {
   stripExtension,
   toMediaImageRelations,
 } from '@/jobs-queue/lib/thumbnails'
+import { extractErrorMessage } from '@/lib/extractErrorMessage'
 import { CollectionSlug } from '@/types/collections'
 import { TaskSlug } from '@/types/jobs-queue'
 
 /**
  * Render a PDF document's pages to thumbnail images and attach them.
  *
- * Old thumbnails are deleted before the new ones are created: `MediaDocuments`'
+ * Old thumbnails are deleted before the new ones are created: `MediaFiles`'
  * `adminThumbnail` builds its preview URL from a fixed filename pattern, so
  * the new files must land on those exact names, not whatever
  * `getSafeFileName` renames them to if the old ones are still there. The
  * delete is best-effort so a failure there can't block regeneration.
  */
 const run: TaskHandler<TaskSlug['GenerateDocumentThumbnails']> = async ({
-  input: { documentId, maxThumbnails },
+  input: { id: documentId, maxThumbnails },
   req: { payload },
 }) => {
   payload.logger.info(`Generating thumbnails for document: ${documentId}`)
 
   const document = await payload.findByID({
-    collection: CollectionSlug.MediaDocuments,
+    collection: CollectionSlug.MediaFiles,
     id: documentId,
     showHiddenFields: true,
     select: {
@@ -38,13 +39,17 @@ const run: TaskHandler<TaskSlug['GenerateDocumentThumbnails']> = async ({
     },
   })
 
+  if (!document.url) {
+    throw new Error(`Document ${documentId} has no URL`)
+  }
+
   const parser = new PDFParse({
     url: document.url,
   })
 
   const { pages: thumbnails } = await (async () => {
     try {
-      return await parser.getScreenshot({ first: maxThumbnails })
+      return await parser.getScreenshot({ first: maxThumbnails ?? undefined })
     } finally {
       await parser.destroy()
     }
@@ -54,7 +59,9 @@ const run: TaskHandler<TaskSlug['GenerateDocumentThumbnails']> = async ({
     try {
       await deleteThumbnails(payload, document.thumbnails)
     } catch (error) {
-      payload.logger.error(`Failed to delete old document thumbnails: ${error}`)
+      payload.logger.error(
+        `Failed to delete old document thumbnails: ${extractErrorMessage(error)}`,
+      )
     }
   }
 
@@ -88,7 +95,7 @@ const run: TaskHandler<TaskSlug['GenerateDocumentThumbnails']> = async ({
   }
 
   await payload.update({
-    collection: CollectionSlug.MediaDocuments,
+    collection: CollectionSlug.MediaFiles,
     id: documentId,
     data: {
       thumbnails: toMediaImageRelations(ids),

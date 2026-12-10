@@ -22,6 +22,8 @@ const findGlobal = vi.fn(
   }),
 )
 
+// the email footer's legal links come from the meta menu (`getEmailSite`)
+const find = vi.fn(async () => ({ docs: [] }))
 const sendEmail = vi.fn(async (_options: SendEmailOptions) => ({}))
 const loggerError = vi.fn()
 
@@ -36,6 +38,7 @@ beforeEach(() => {
   loggerError.mockClear()
 
   vi.mocked(getPayload).mockResolvedValue({
+    find,
     findGlobal,
     sendEmail,
     logger: {

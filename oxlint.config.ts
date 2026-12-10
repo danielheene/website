@@ -8,10 +8,13 @@ import tailwindcss from 'oxlint-tailwindcss/config'
  * oxlint auto-discovers `oxlint.config.ts`, not `.oxlintrc.ts`, and silently
  * falls back to its defaults when the name is wrong.
  *
- * Mirrors what Biome enforced: its recommended rules for the React, next and
- * types domains, with the same rules switched off or down to warnings.
+ * Started from what Biome enforced (its recommended rules for the React, next
+ * and types domains); every rule kept on is now an error.
  */
 export default defineConfig({
+  options: {
+    typeAware: true,
+  },
   extends: [tailwindcss()],
   settings: {
     tailwindcss: {
@@ -25,9 +28,9 @@ export default defineConfig({
     'oxc',
     'react',
     'react-perf',
-    'jsx-a11y',
     'nextjs',
     'import',
+    'jsx-a11y',
   ],
   categories: {
     correctness: 'error',
@@ -73,36 +76,35 @@ export default defineConfig({
     'anti-slop/no-unknown-type-aliases': 'error',
     'anti-slop/require-readable-spacing': 'error',
 
-    // --- anti-slop: backlog remains, warn until each is cleared and promoted
-    // to 'error' (same pattern as the pre-existing warnings below) ----------
-    'anti-slop/no-array-filter-map': 'warn',
-    'anti-slop/no-chained-type-assertions': 'warn',
-    'anti-slop/no-conditional-empty-object-spread': 'warn',
-    'anti-slop/no-known-value-widening': 'warn',
-    'anti-slop/no-module-mocking': 'warn',
-    'anti-slop/no-object-parameters': 'warn',
-    'anti-slop/no-reflect-get': 'warn',
-    'anti-slop/no-runtime-typeof': 'warn',
-    'anti-slop/no-shape-in-symbol-names': 'warn',
-    'anti-slop/no-unknown-parameters': 'warn',
-    'anti-slop/no-unknown-returns': 'warn',
-    'anti-slop/no-unsafe-dictionary-type': 'warn',
-    'anti-slop/no-widen-then-assert': 'warn',
-    'anti-slop/require-safety-comment-for-type-assertion': 'warn',
+    // --- anti-slop: vendored rules, each enabled once its findings were fixed
+    'anti-slop/no-array-filter-map': 'error',
+    'anti-slop/no-chained-type-assertions': 'error',
+    'anti-slop/no-conditional-empty-object-spread': 'error',
+    'anti-slop/no-known-value-widening': 'error',
+    'anti-slop/no-module-mocking': 'error',
+    'anti-slop/no-object-parameters': 'error',
+    'anti-slop/no-reflect-get': 'error',
+    'anti-slop/no-runtime-typeof': ['error', { allowInTypeGuards: true }],
+    'anti-slop/no-shape-in-symbol-names': 'error',
+    'anti-slop/no-unknown-parameters': 'error',
+    'anti-slop/no-unknown-returns': 'error',
+    'anti-slop/no-unsafe-dictionary-type': 'error',
+    'anti-slop/no-widen-then-assert': 'error',
+    'anti-slop/require-safety-comment-for-type-assertion': 'error',
 
-    // --- tailwindcss: backlog remains, warn until cleared -------------------
-    'tailwindcss/no-unknown-classes': 'warn',
-    'tailwindcss/no-hardcoded-colors': 'warn',
-    'tailwindcss/no-dynamic-classes': 'warn',
-    'tailwindcss/no-conflicting-classes': 'warn',
-    'tailwindcss/no-contradicting-variants': 'warn',
+    // --- tailwindcss -----------------------------------------------------
+    'tailwindcss/no-unknown-classes': 'off', // disabled due to classnames are needed for react-email and payload
+    'tailwindcss/no-hardcoded-colors': 'error',
+    'tailwindcss/no-dynamic-classes': 'error',
+    'tailwindcss/no-conflicting-classes': 'error',
+    'tailwindcss/no-contradicting-variants': 'error',
 
-    'typescript/no-explicit-any': 'warn',
-    'typescript/no-unsafe-assignment': 'warn',
-    'typescript/no-useless-default-assignment': 'warn',
+    'typescript/no-explicit-any': 'error',
+    'typescript/no-unsafe-assignment': 'error',
+    'typescript/no-redundant-type-constituents': 'off',
+    'typescript/no-base-to-string': 'off',
 
     'react/rules-of-hooks': 'error',
-    'react/exhaustive-deps': 'warn',
     'react/jsx-key': 'error',
     'react/no-danger-with-children': 'error',
 
@@ -113,8 +115,7 @@ export default defineConfig({
     'eslint/no-implied-eval': 'error',
     'react/iframe-missing-sandbox': 'error',
     'react/jsx-no-script-url': 'error',
-    'react/button-has-type': 'warn',
-    'nextjs/no-img-element': 'warn',
+    'react/button-has-type': 'error',
     'eslint/no-debugger': 'error',
     'eslint/eqeqeq': [
       'error',
@@ -127,19 +128,14 @@ export default defineConfig({
     // Carried over from biome.json, where these were off or warnings.
     'react/no-array-index-key': 'off',
     'jsx-a11y/aria-role': [
-      'warn',
+      'error',
       {
         ignoreNonDOM: true,
         allowedInvalidRoles: ['application', 'draggable'],
       },
     ],
-    'jsx-a11y/no-noninteractive-tabindex': 'warn',
 
-    // --- Pre-existing findings, non-blocking like Biome left them -----------
-    // Biome reported unused code as warnings and had no equivalent for the
-    // rest (React Compiler purity/refs/effect rules, several a11y and unicorn
-    // checks). Each still flags code on main, so they warn rather than fail CI
-    // and are follow-ups, not part of the migration.
+    // Unused code; a leading underscore marks a binding kept on purpose.
     'eslint/no-unused-vars': [
       'error',
       {
@@ -150,18 +146,6 @@ export default defineConfig({
         ignoreRestSiblings: true,
       },
     ],
-    'react/set-state-in-effect': 'warn',
-    'react/purity': 'warn',
-    'react/refs': 'warn',
-    'jsx-a11y/prefer-tag-over-role': 'warn',
-    'jsx-a11y/no-noninteractive-element-interactions': 'warn',
-    'jsx-a11y/control-has-associated-label': 'warn',
-    'jsx-a11y/media-has-caption': 'warn',
-    'jsx-a11y/role-supports-aria-props': 'warn',
-    'unicorn/no-useless-spread': 'warn',
-    'unicorn/no-empty-file': 'warn',
-    'eslint/no-unused-expressions': 'warn',
-    'eslint/no-control-regex': 'warn',
 
     // Both are in the correctness category but force full module resolution,
     // the single biggest oxlint slowdown; Biome had no equivalent either.

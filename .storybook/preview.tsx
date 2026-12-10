@@ -7,12 +7,17 @@ import addonA11y from '@storybook/addon-a11y'
 import * as addonA11yPreview from '@storybook/addon-a11y/preview'
 import { DocsTypes } from '@storybook/addon-docs'
 import * as addonDocsPreview from '@storybook/addon-docs/preview'
-import { withThemeByClassName } from '@storybook/addon-themes'
-import * as addonThemesPreview from '@storybook/addon-themes/preview'
 import { definePreview } from '@storybook/nextjs-vite'
 
+import { TooltipProvider } from '@/components/AdminPanel/TooltipProvider'
+import { DuoTone } from '@/components/DuoTone'
+
+import { LightDocsContainer } from './LightDocsContainer'
+import { StoryCanvasTheme } from './StoryCanvasTheme'
+import { applyDarkMode, DARK_MODE_GLOBAL, DUO_TONE_GLOBAL } from './toolbarGlobals'
+
 export default definePreview({
-  addons: [addonA11yPreview, addonDocsPreview, addonThemesPreview, addonA11y()],
+  addons: [addonA11yPreview, addonDocsPreview, addonA11y()],
   parameters: {
     nextjs: {
       appDirectory: true,
@@ -21,6 +26,10 @@ export default definePreview({
       rsc: true,
     },
     layout: 'centered',
+    // axe violations fail the story's Vitest test (`bun run test:stories`)
+    a11y: {
+      test: 'error',
+    },
     controls: {
       matchers: {
         color: /(background|color)$/i,
@@ -28,17 +37,48 @@ export default definePreview({
       },
       exclude: ['className', 'children'],
     },
-    docs: {} as DocsTypes['parameters']['docs'],
+    docs: {
+      container: LightDocsContainer,
+    } satisfies DocsTypes['parameters']['docs'],
   },
   tags: ['autodocs'],
+  // toggled by the toolbar buttons in manager.tsx; the dark Vitest project starts dark
+  initialGlobals: {
+    [DARK_MODE_GLOBAL]: globalThis.STORYBOOK_DARK_MODE === true,
+    [DUO_TONE_GLOBAL]: false,
+  },
   decorators: [
-    withThemeByClassName({
-      defaultTheme: 'light',
-      themes: {
-        light: 'light',
-        dark: 'dark',
-        primary: 'primary',
-      },
-    }),
+    (Story, { globals }) =>
+      globals[DUO_TONE_GLOBAL] === true ? (
+        <DuoTone contained>
+          <Story />
+        </DuoTone>
+      ) : (
+        <Story />
+      ),
+    // `Tooltip` renders no Provider of its own; the app mounts one globally
+    (Story) => (
+      <TooltipProvider>
+        <Story />
+      </TooltipProvider>
+    ),
+    (Story, { globals, viewMode }) => {
+      const isDark = globals[DARK_MODE_GLOBAL] === true
+
+      // a docs page themes each story's canvas, not the page around it
+      if (viewMode === 'docs') {
+        applyDarkMode(false)
+
+        return (
+          <StoryCanvasTheme isDark={isDark}>
+            <Story />
+          </StoryCanvasTheme>
+        )
+      }
+
+      applyDarkMode(isDark)
+
+      return <Story />
+    },
   ],
 })

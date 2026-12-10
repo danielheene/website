@@ -3,9 +3,10 @@ import type { CollectionSlug } from 'payload'
 import { BlogPosts } from '@/collections/BlogPosts'
 import { BlogTopics } from '@/collections/BlogTopics'
 import { MediaAudios } from '@/collections/MediaAudios'
-import { MediaDocuments } from '@/collections/MediaDocuments'
+import { MediaFiles } from '@/collections/MediaFiles'
 import { MediaImages } from '@/collections/MediaImages'
 import { MediaVideos } from '@/collections/MediaVideos'
+import { NavMenus } from '@/collections/NavMenus'
 import { Pages } from '@/collections/Pages'
 import { ResumeCustomers } from '@/collections/ResumeCustomers'
 import { ResumeDocuments } from '@/collections/ResumeDocuments'
@@ -20,11 +21,12 @@ export const COLLECTIONS = [
   BlogTopics,
   Pages,
   Users,
+  NavMenus,
 
   /* Media Upload Collections */
   MediaImages,
   MediaVideos,
-  MediaDocuments,
+  MediaFiles,
   MediaAudios,
 
   /* Resume Collections */
@@ -36,4 +38,5 @@ export const COLLECTIONS = [
   ResumeSkillTags,
 ]
 
+// SAFETY: CollectionSlug lists the slugs of exactly these collections
 export const COLLECTION_SLUGS = COLLECTIONS.map((c) => c.slug as CollectionSlug)

@@ -5,6 +5,8 @@ import { useState } from 'react'
 import { cn } from 'tailwind-variants'
 
 import { Icon } from '@/components/Icon'
+import { UmamiEvent } from '@/lib/umami/events'
+import { track } from '@/lib/umami/track'
 
 export interface ChecksumEntry {
   locale: string
@@ -26,6 +28,7 @@ export const ChecksumRow = ({ label, checksum }: ChecksumEntry) => {
     try {
       await navigator.clipboard.writeText(checksum)
       setCopied(true)
+      track(UmamiEvent.ChecksumCopy, { label })
       setTimeout(() => setCopied(false), 1500)
     } catch {
       // Clipboard access can fail (permissions, insecure context); the
@@ -40,7 +43,7 @@ export const ChecksumRow = ({ label, checksum }: ChecksumEntry) => {
       title={checksum}
       aria-label={`Copy ${label} checksum`}
       className={cn([
-        'group flex items-center gap-2 self-center text-xs',
+        'group flex min-h-6 items-center gap-2 self-center text-xs',
         'cursor-pointer opacity-70 transition-opacity hover:opacity-100',
       ])}
     >

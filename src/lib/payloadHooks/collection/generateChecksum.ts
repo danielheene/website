@@ -13,7 +13,7 @@ export const generateChecksum: CollectionBeforeChangeHook = async ({
 }) => {
   if (context.skipGenerateChecksum) return data
 
-  let checksum: string
+  let checksum: string | undefined
 
   if ((operation === 'create' || operation === 'update') && req.file) {
     checksum = await sha256(Buffer.from(req.file.data))

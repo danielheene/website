@@ -1,14 +1,18 @@
-import { CollectionAfterOperationHook } from 'payload'
+import type { CollectionAfterOperationHook, CollectionSlug } from 'payload'
 
 import { enqueueGenerateResumeDocument } from '@/lib/actions/enqueueGenerateResumeDocument'
 
-export const generateResumeDocumentHook: CollectionAfterOperationHook = async ({
+// generic so one hook fits each résumé collection's slug-typed hook list
+export const generateResumeDocumentHook = async <TSlug extends CollectionSlug>({
   operation,
   req,
-}): Promise<void> => {
-  if (req.context?.skipGenerateResumeDocumentHook) return
+  result,
+}: Parameters<CollectionAfterOperationHook<TSlug>>[0]) => {
+  if (req.context?.skipGenerateResumeDocumentHook) return result
 
   if (['create', 'update', 'updateByID', 'delete', 'deleteByID'].includes(operation)) {
     await enqueueGenerateResumeDocument()
   }
+
+  return result
 }

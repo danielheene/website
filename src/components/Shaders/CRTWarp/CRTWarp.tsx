@@ -86,7 +86,7 @@ interface Settings {
   paused: boolean
 }
 
-const MASKS: Record<string, number> = { none: 0, aperture: 1, shadow: 2, slot: 3 }
+const MASKS = { none: 0, aperture: 1, shadow: 2, slot: 3 } satisfies Record<string, number>
 const CELL_ASPECT = 0.56
 const INTRO_SECONDS = 1.6
 const FLIP_SECONDS = 0.8
@@ -680,8 +680,8 @@ export const CRTWarp = ({
       height: 1,
       pixel: 1,
       grid: [0, 0],
-      cells: [null, null] as (Target | null)[],
-      glows: [null, null] as (Target | null)[],
+      cells: Array.of<Target | null>(null, null),
+      glows: Array.of<Target | null>(null, null),
       flip: 0,
       time: 0,
       clock: 0,
@@ -698,6 +698,7 @@ export const CRTWarp = ({
       magnetGoal: 0,
       lost: false,
       quiet: 0,
+      // SAFETY: nothing is seen before the first frame stores its settings
       seen: null as Settings | null,
     }
 
@@ -1017,7 +1018,9 @@ export const CRTWarp = ({
       ;[content, glowSource, blur, display].forEach((item) => gl.deleteProgram(item.program))
       gl.deleteBuffer(buffer)
       gl.deleteVertexArray(vao)
-      gl.getExtension('WEBGL_lose_context')?.loseContext()
+      // No loseContext() here: the canvas is React-owned, and a re-run of this effect
+      // on the same node (Strict Mode, <Activity>) would get a dead context. The
+      // browser frees it once the canvas leaves the DOM.
     }
   }, [])
 

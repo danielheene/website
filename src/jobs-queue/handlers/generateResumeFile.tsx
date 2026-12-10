@@ -13,16 +13,17 @@ const run: TaskHandler<TaskSlug['GenerateResumeFile']> = async ({ input, req: { 
 
   // The rendered buffer stays local to this task — it is never passed
   // through a task's input/output, which would persist it as JSON.
-  const arrayBufferLike = await renderToBuffer(
-    <ResumeDocument {...(resumeDocumentData as DocumentData)} />,
-  )
+  // SAFETY: the task's JSON input carries the DocumentData its enqueuer built
+  const documentData = resumeDocumentData as DocumentData
+
+  const arrayBufferLike = await renderToBuffer(<ResumeDocument {...documentData} />)
 
   const fileSizeBytes = Buffer.byteLength(arrayBufferLike)
 
   payload.logger.info(`Uploading resume file: ${filename}`)
 
   const { id, checksum } = await payload.create({
-    collection: CollectionSlug.MediaDocuments,
+    collection: CollectionSlug.MediaFiles,
     data: {
       createdAt,
       generatorFlags: ['resume-asset', 'thumbnail', 'document'],
@@ -37,6 +38,10 @@ const run: TaskHandler<TaskSlug['GenerateResumeFile']> = async ({ input, req: { 
       skipGenerateDocumentThumbnails: true,
     },
   })
+
+  if (!checksum) {
+    throw new Error(`Uploaded resume file ${filename} has no checksum`)
+  }
 
   payload.logger.info(`Uploaded resume file: ${filename}`)
 

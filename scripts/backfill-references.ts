@@ -22,8 +22,6 @@ const SKIPPED_COLLECTIONS = new Set<string>([
   CollectionSlug.PayloadMigrations,
   CollectionSlug.PayloadPreferences,
   CollectionSlug.PayloadQueryPresets,
-  CollectionSlug.PayloadExports,
-  CollectionSlug.PayloadImports,
   CollectionSlug.PayloadFolders,
 ])
 
@@ -55,7 +53,9 @@ const payload = await getPayload({
 
     // depth 0 keeps relations as ids, which is all the extractor needs and
     // avoids pulling entire referenced documents into memory
+    // SAFETY: depth 0 returns each document with its id; nothing else is read
     const { docs } = (await payload.find({
+      // SAFETY: the slug comes from the loaded config, so it names a registered collection
       collection: slug as never,
       pagination: false,
       limit: 0,
@@ -95,6 +95,7 @@ const payload = await getPayload({
 
   for (const global of payload.config.globals) {
     const data = await payload.findGlobal({
+      // SAFETY: the slug comes from the loaded config, so it names a registered global
       slug: global.slug as never,
       depth: 0,
     })

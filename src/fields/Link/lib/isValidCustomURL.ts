@@ -1,3 +1,5 @@
+import { isString } from 'lodash-es'
+
 /**
  * Protocols a custom link target may use. Deliberately narrow: anything
  * script-bearing (`javascript:`, `data:`) must never reach an href built from
@@ -33,8 +35,8 @@ const RELATIVE_BASE = 'https://link-validation.invalid'
  * opaque and report an origin of `"null"`, so an origin comparison would be
  * meaningless for them.
  */
-export const isValidCustomURL = (value: unknown): boolean => {
-  if (typeof value !== 'string') return false
+export const isValidCustomURL = (value: string | null | undefined): boolean => {
+  if (!isString(value)) return false
 
   const candidate = value.trim()
 

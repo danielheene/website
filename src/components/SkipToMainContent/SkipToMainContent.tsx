@@ -1,6 +1,6 @@
 'use client'
 
-import { JSX, useCallback } from 'react'
+import { JSX, type MouseEvent, useCallback } from 'react'
 import Link from 'next/link'
 
 import { cn } from 'tailwind-variants'
@@ -11,11 +11,16 @@ interface SkipToMainContentProps {
 
 export const SkipToMainContent = ({ targetId }: SkipToMainContentProps): JSX.Element => {
   const handleClick = useCallback(
-    (event) => {
+    (event: MouseEvent<HTMLAnchorElement>) => {
       event.preventDefault()
-      document.getElementById(targetId)?.scrollIntoView({
+
+      const target = document.getElementById(targetId)
+
+      target?.scrollIntoView({
         behavior: 'smooth',
       })
+      // move keyboard focus too, so the next Tab continues inside the main content
+      target?.focus({ preventScroll: true })
     },
     [targetId],
   )

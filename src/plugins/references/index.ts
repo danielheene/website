@@ -9,14 +9,20 @@ import type {
 } from 'payload'
 import { APIError } from 'payload'
 
+import { isString } from 'lodash-es'
+
 import { References } from '@/collections/References'
-import {
-  clearReferences,
-  findTargetUsages,
-  syncReferences,
-  type TargetUsage,
-} from '@/lib/references'
+import { type DocumentTaskDoc, enqueueDocumentTask } from '@/lib/documentTasks/enqueueDocumentTask'
+import { findTargetUsages, syncReferences, type TargetUsage } from '@/lib/references'
 import { CollectionSlug } from '@/types/collections'
+import { TaskSlug } from '@/types/jobs-queue'
+
+import { ALWAYS_EXCLUDED } from './excludedCollections'
+
+/** What the plugin leaves in `config.custom.references` for the `syncReferences` task. */
+export type ReferencesCustomConfig = {
+  trackCollections?: string[]
+}
 
 export interface ReferencesPluginOptions {
   /** Skip tracking for these collection slugs. */
@@ -50,29 +56,16 @@ export interface ReferencesPluginOptions {
   enabled?: boolean
 }
 
-/** Collections that must never be scanned — the table itself, plus churn-heavy internals. */
-const ALWAYS_EXCLUDED = new Set<string>([
-  CollectionSlug.DocumentReferences,
-  CollectionSlug.PayloadJobs,
-  CollectionSlug.PayloadKVS,
-  CollectionSlug.PayloadLockedDocuments,
-  CollectionSlug.PayloadMigrations,
-  CollectionSlug.PayloadPreferences,
-  CollectionSlug.PayloadQueryPresets,
-  CollectionSlug.PayloadExports,
-  CollectionSlug.PayloadImports,
-  CollectionSlug.PayloadFolders,
-])
-
 /** How many usages are named before the rest are summarised as a count. */
 const MAX_LISTED_USAGES = 5
 
 /** Human label for a collection, falling back to its slug. */
 const labelFor = (payload: Payload, slug: string): string => {
-  const labels = payload.collections?.[slug]?.config?.labels
+  // SAFETY: an unknown slug finds no collection, which the optional chain handles
+  const labels = payload.collections?.[slug as keyof Payload['collections']]?.config?.labels
   const singular = labels?.singular
 
-  return typeof singular === 'string' && singular ? singular : slug
+  return isString(singular) && singular ? singular : slug
 }
 
 /**
@@ -97,23 +90,31 @@ const describeUsages = async (
       let title: string | null = null
 
       if (sourceType === 'collection') {
-        const titleField = payload.collections?.[sourceCollection]?.config?.admin?.useAsTitle
+        // SAFETY: an unknown slug finds no collection, which the optional chain handles
+        const titleField =
+          payload.collections?.[sourceCollection as keyof Payload['collections']]?.config?.admin
+            ?.useAsTitle
 
         if (titleField) {
           try {
             const doc = await payload.findByID({
+              // SAFETY: the references index only stores registered collection slugs
               collection: sourceCollection as never,
               id: sourceId,
               depth: 0,
+              // SAFETY: the title field comes from this collection's own config
               select: {
                 [titleField]: true,
               } as never,
               req,
             })
 
-            const value = (doc as Record<string, unknown> | null)?.[titleField]
+            // the title field is configured per collection, so it is read by name
+            const value: unknown = Object.entries(doc ?? {}).find(
+              ([key]) => key === titleField,
+            )?.[1]
 
-            if (typeof value === 'string' && value.trim()) title = value.trim()
+            if (isString(value) && value.trim()) title = value.trim()
           } catch {
             // fall through to the id
           }
@@ -131,61 +132,41 @@ const describeUsages = async (
   return remainder > 0 ? `${described.join(', ')} and ${remainder} more` : described.join(', ')
 }
 
-const withReferenceTracking = (
-  collection: CollectionConfig,
-  blocks?: Block[],
-  only?: string[],
-): CollectionConfig => ({
+const withReferenceTracking = (collection: CollectionConfig): CollectionConfig => ({
   ...collection,
   hooks: {
     ...collection.hooks,
     /**
-     *    Tracking runs *before* the collection's own hooks.
+     *    Queues the `syncReferences` task, which reads the saved document and rewrites its rows
+     *    (or clears them once the document is gone), then clears the media credits' cache.
      *
-     *    Payload awaits afterChange hooks in order, so anything that throws
-     *    earlier in the chain skips everything after it. Several collections
-     *    revalidate paths here, which throws outside a Next.js request scope
-     *    (Local API, jobs, seeds) — appending would silently cost the save its
-     *    references while the write itself succeeded.
+     *    Queued *before* the collection's own hooks: Payload awaits afterChange hooks in order,
+     *    so anything that throws earlier in the chain would skip it.
      */
     afterChange: [
       async ({ doc, req, context }) => {
         if (context?.skipReferences) return doc
 
-        try {
-          await syncReferences({
-            payload: req.payload,
-            req,
-            sourceCollection: collection.slug,
-            sourceId: String(doc.id),
-            data: doc,
-            fields: collection.fields,
-            blocks,
-            only,
-          })
-        } catch (error) {
-          // name the source: a bare failure here is hard to trace back, since
-          // the save itself still looks like it succeeded
-          req.payload.logger.error(
-            `[references] failed to sync ${collection.slug}/${doc.id}: ${
-              error instanceof Error ? error.message : String(error)
-            }`,
-          )
-          throw error
-        }
+        await enqueueDocumentTask({
+          payload: req.payload,
+          task: TaskSlug.SyncReferences,
+          collection: collection.slug,
+          // SAFETY: every document has an id; slug and filename are optional
+          doc: doc as DocumentTaskDoc,
+        })
 
         return doc
       },
       ...(collection.hooks?.afterChange ?? []),
     ],
-    // likewise first, so cleanup is not skipped by an earlier hook throwing
     afterDelete: [
       async ({ doc, req }) => {
-        await clearReferences({
+        await enqueueDocumentTask({
           payload: req.payload,
-          req,
-          sourceCollection: collection.slug,
-          sourceId: String(doc.id),
+          task: TaskSlug.SyncReferences,
+          collection: collection.slug,
+          // SAFETY: every document has an id; slug and filename are optional
+          doc: doc as DocumentTaskDoc,
         })
 
         return doc
@@ -312,11 +293,18 @@ export const referencesPlugin =
 
     return {
       ...incomingConfig,
+      // read by the `syncReferences` task, which has the config but not these options
+      custom: {
+        ...incomingConfig.custom,
+        references: {
+          trackCollections,
+        } satisfies ReferencesCustomConfig,
+      },
       collections: [
         ...(incomingConfig.collections ?? []).map((collection) => {
           if (excludedCollections.has(collection.slug)) return collection
 
-          const tracked = withReferenceTracking(collection, incomingConfig.blocks, trackCollections)
+          const tracked = withReferenceTracking(collection)
 
           // undefined (the default) guards everything tracked; an explicit list
           // narrows it, and [] disables the guard without touching tracking

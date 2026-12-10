@@ -8,6 +8,7 @@ import { optimize } from 'svgo/browser'
 import { cn } from 'tailwind-variants'
 
 import { extractErrorMessage } from '@/lib/extractErrorMessage'
+import { sanitizeSvg } from '@/lib/sanitizeSvg'
 
 interface FieldComponentClientProps extends UIFieldClientProps {
   initialValue?: string
@@ -31,7 +32,7 @@ export const FieldComponentClient = ({
    * Handles the start of the drag event.
    */
   const handleStart = useCallback(
-    (event: DragEvent<HTMLLabelElement> | ChangeEvent<HTMLInputElement>) => {
+    (event: DragEvent<HTMLDivElement> | ChangeEvent<HTMLInputElement>) => {
       event.preventDefault()
       event.stopPropagation()
       setIsDragging(true)
@@ -43,7 +44,7 @@ export const FieldComponentClient = ({
    * Handles the end of the drag event.
    */
   const handleEnd = useCallback(
-    (event: DragEvent<HTMLLabelElement> | ChangeEvent<HTMLInputElement>) => {
+    (event: DragEvent<HTMLDivElement> | ChangeEvent<HTMLInputElement>) => {
       event.preventDefault()
       event.stopPropagation()
       setIsDragging(false)
@@ -68,7 +69,7 @@ export const FieldComponentClient = ({
         }
 
         try {
-          const svg = event.target.result.toString()
+          const svg = String(event.target.result)
 
           const { data } = optimize(svg, {
             js2svg: {
@@ -146,14 +147,14 @@ export const FieldComponentClient = ({
    * Handles the file change event.
    */
   const handleDrop = useCallback(
-    async (event: DragEvent<HTMLLabelElement> | ChangeEvent<HTMLInputElement>) => {
+    async (event: DragEvent<HTMLDivElement> | ChangeEvent<HTMLInputElement>) => {
       handleEnd(event)
 
       const file =
         'dataTransfer' in event
           ? event.dataTransfer.files[0]
           : 'target' in event
-            ? event.target.files[0]
+            ? event.target.files?.[0]
             : null
 
       if (!file?.type?.includes('svg')) {
@@ -165,14 +166,18 @@ export const FieldComponentClient = ({
     [handleEnd, handleFileChange],
   )
 
+  // svgo only optimizes; a just-picked file reaches the preview before the server-side sanitizing
+  // on save, so it goes through the same sanitizer here
   const logoContent = useMemo(() => {
     return value || initialValue
-      ? optimize(value || initialValue, {
-          js2svg: {
-            indent: 2,
-            pretty: true,
-          },
-        }).data
+      ? sanitizeSvg(
+          optimize(value || initialValue || '', {
+            js2svg: {
+              indent: 2,
+              pretty: true,
+            },
+          }).data,
+        )
       : null
   }, [value, initialValue])
 
@@ -190,15 +195,13 @@ export const FieldComponentClient = ({
         'relative aspect-3-2 w-full overflow-hidden',
         'border border-border bg-card',
       ])}
+      // the drop zone; the label opens the file input for keyboard and click users
+      onDragEnter={handleStart}
+      onDragOver={handleStart}
+      onDragLeave={handleEnd}
+      onDrop={handleDrop}
     >
-      <label
-        htmlFor={id}
-        className={cn(['cursor-pointer'])}
-        onDragEnter={handleStart}
-        onDragOver={handleStart}
-        onDragLeave={handleEnd}
-        onDrop={handleDrop}
-      >
+      <label htmlFor={id} className={cn(['cursor-pointer'])}>
         {!logoContent && !isUploading && (
           <Fragment>
             <div className={cn([baseIconStyles, '[&>svg]:opacity-10'])}>
@@ -233,9 +236,8 @@ export const FieldComponentClient = ({
         {logoContent && !isUploading && (
           <div
             className={cn([baseIconStyles])}
-            // oxlint-disable-next-line react/no-danger -- sanitized via 'isomorphic-dompurify'
             dangerouslySetInnerHTML={{
-              __html: logoContent, // nosemgrep: react-dangerouslysetinnerhtml -- reviewed, see the oxlint-disable reason above
+              __html: logoContent, // nosemgrep: react-dangerouslysetinnerhtml -- sanitized by sanitizeSvg (logoContent)
             }}
           />
         )}

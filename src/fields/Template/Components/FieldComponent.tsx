@@ -1,8 +1,10 @@
 import { TextFieldServerComponent, TextFieldServerProps } from 'payload'
 
+import { isFunction } from 'lodash-es'
 import { z } from 'zod'
 
-import { BilingualLanguage } from '@/lib/i18n'
+import { isNonNullObject } from '@/lib/isNonNullObject'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 
 import {
   TemplateFieldAnnotation,
@@ -34,7 +36,7 @@ export const FieldComponent: TextFieldServerComponent = async (props: FieldCompo
   const customAnnotation = ((
     anntotation?: TemplateFieldAnnotation | TemplateFieldAnnotationFunction,
   ) => {
-    if (typeof anntotation === 'function') {
+    if (isFunction(anntotation)) {
       return [
         anntotation({
           siblingData,
@@ -45,7 +47,7 @@ export const FieldComponent: TextFieldServerComponent = async (props: FieldCompo
       ]
     }
 
-    if (typeof anntotation === 'object') {
+    if (isNonNullObject(anntotation)) {
       return [anntotation]
     }
 
@@ -53,15 +55,14 @@ export const FieldComponent: TextFieldServerComponent = async (props: FieldCompo
   })(customAnnotationFromProps)
 
   const customData = ((data?: TemplateFieldData | TemplateFieldDataFunction) => {
-    const nextData =
-      typeof data === 'function'
-        ? data({
-            siblingData,
-            data,
-            user,
-            payload,
-          })
-        : data
+    const nextData = isFunction(data)
+      ? data({
+          siblingData,
+          data,
+          user,
+          payload,
+        })
+      : data
 
     const parsed = z.record(z.string(), z.string()).safeParse(nextData)
 

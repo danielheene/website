@@ -21,11 +21,13 @@ export const MetaTitleField = ({ titlePath }: MetaTitleFieldProps): TextField =>
         path: '@/fields/Meta/MetaTitleField/FieldComponent',
         serverProps: {
           titlePath,
+          readOnly: true,
         },
       },
     },
   },
   hooks: {
-    beforeValidate: [generateMetaTitleHook(titlePath)],
+    // a missing title still reads as the rendered template; saves queue `generateMeta` (enqueueGenerateMeta)
+    afterRead: [generateMetaTitleHook(titlePath)],
   },
 })

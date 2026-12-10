@@ -1,44 +1,44 @@
-import { cacheLife, cacheTag, revalidateTag } from 'next/cache'
+import { cacheLife, cacheTag } from 'next/cache'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
-import { BilingualLanguage, reduceDataToBilingualLanguage } from '@/lib/i18n'
+import { reduceDataToBilingualLanguage } from '@/lib/i18n'
+import { isDraftMode } from '@/lib/isDraftMode'
 import { resolveRelations } from '@/lib/resolveRelation'
-import { sanitizeSvg } from '@/lib/sanitizeSvg'
+import { revalidateCache } from '@/lib/revalidation/revalidateCache'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 import { CollectionSlug } from '@/types/collections'
 
-export const fetchResumeCustomers = async (locale: BilingualLanguage = 'en') => {
+const PUBLISHED = {
+  _status: {
+    equals: 'published' as const,
+  },
+}
+
+/**
+ * Published résumé data, or with `draft` the newest version of every document, drafts included.
+ */
+export const fetchResumeCustomers = async (locale: BilingualLanguage = 'en', draft = false) => {
   const payload = await getPayload({
     config,
   })
 
-  const { docs = [] } = await payload.find({
+  const { docs } = await payload.find({
     collection: CollectionSlug.ResumeCustomers,
-    draft: false,
+    draft,
     pagination: false,
     limit: 0,
-    // runs with overrideAccess, so never-published drafts must be excluded here
-    where: {
-      _status: {
-        equals: 'published',
-      },
+    // the logo itself is served by the logo endpoint
+    select: {
+      title: true,
+      slug: true,
+      updatedAt: true,
     },
+    // runs with overrideAccess, so outside draft mode never-published drafts are excluded here
+    where: draft ? undefined : PUBLISHED,
   })
 
-  const resolved = await resolveRelations(reduceDataToBilingualLanguage(docs, locale))
-
-  /**
-   * Sanitized on read as well as on write: rows saved before the
-   * `ResumeCustomers` `beforeChange` hook existed still hold whatever was
-   * stored then, and `LogoCarousel` renders this with
-   * `dangerouslySetInnerHTML`. Done here — inside the caller's `use cache`
-   * boundary — because DOMPurify's JSDOM backing reads the current time, which
-   * a bare prerender is not allowed to observe.
-   */
-  return resolved.map((customer) => ({
-    ...customer,
-    svg: typeof customer.svg === 'string' ? sanitizeSvg(customer.svg) : customer.svg,
-  }))
+  return resolveRelations(reduceDataToBilingualLanguage(docs, locale))
 }
 
 export const fetchResumeCustomersCached = async (locale: BilingualLanguage = 'en') => {
@@ -46,9 +46,12 @@ export const fetchResumeCustomersCached = async (locale: BilingualLanguage = 'en
   cacheLife('max')
   cacheTag(CollectionSlug.ResumeCustomers)
 
-  return await fetchResumeCustomers(locale)
+  // in draft mode Next neither reads nor stores this cache entry
+  return await fetchResumeCustomers(locale, await isDraftMode())
 }
 
 export const revalidateResumeCustomers = async (): Promise<void> => {
-  revalidateTag(CollectionSlug.ResumeCustomers, 'max')
+  await revalidateCache({
+    tags: [CollectionSlug.ResumeCustomers],
+  })
 }

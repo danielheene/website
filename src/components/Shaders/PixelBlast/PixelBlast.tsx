@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, type CSSProperties } from 'react'
 
+import { isNumber } from 'lodash-es'
+
 export type PixelBlastVariant = 'square' | 'circle' | 'triangle' | 'diamond' | 'cross' | 'ring'
 
 export type PixelBlastHoverEffect = 'reveal' | 'grow' | 'none'
@@ -81,16 +83,16 @@ type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLoc
 const MAX_CLICKS = 10
 const INTRO_SECONDS = 1.8
 
-const SHAPES: Record<string, number> = {
+const VARIANT_INDEX = {
   square: 0,
   circle: 1,
   triangle: 2,
   diamond: 3,
   cross: 4,
   ring: 5,
-}
+} satisfies Record<string, number>
 
-const HOVERS: Record<string, number> = { none: 0, grow: 1, reveal: 2 }
+const HOVERS = { none: 0, grow: 1, reveal: 2 } satisfies Record<string, number>
 
 const bayer2 = (x: number, y: number): number =>
   (Math.floor(x) / 2 + Math.floor(y) * Math.floor(y) * 0.75) % 1
@@ -499,7 +501,8 @@ const link = (gl: WebGL2RenderingContext, fragmentSource: string): Program | nul
   }
 
   const uniforms: Record<string, WebGLUniformLocation | null> = {}
-  const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS)
+  // SAFETY: WebGL specifies ACTIVE_UNIFORMS as a GLint
+  const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS) as number
 
   for (let i = 0; i < count; i++) {
     const info = gl.getActiveUniform(program, i)
@@ -622,6 +625,14 @@ const planeFor = (tiltX: number, tiltY: number, width: number, height: number) =
   return invert3(forward)
 }
 
+type ViewState = {
+  width: number
+  height: number
+  ratio: number
+  plane: number[] | null
+  tiltKey: string
+}
+
 export const PixelBlast = ({
   variant = 'square',
   pixelSize = 3,
@@ -662,7 +673,7 @@ export const PixelBlast = ({
   const wakeRef = useRef<(() => void) | null>(null)
 
   const settings: Settings = {
-    variant: SHAPES[variant] ?? 0,
+    variant: VARIANT_INDEX[variant] ?? 0,
     pixelSize: Math.max(0.5, pixelSize),
     color,
     accentColor: accentColor || color,
@@ -748,13 +759,7 @@ export const PixelBlast = ({
 
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
-    const view: {
-      width: number
-      height: number
-      ratio: number
-      plane: number[] | null
-      tiltKey: string
-    } = {
+    const view: ViewState = {
       width: 1,
       height: 1,
       ratio: 1,
@@ -769,7 +774,7 @@ export const PixelBlast = ({
     const clickAt = new Float32Array(MAX_CLICKS)
     const clickAge = new Float32Array(MAX_CLICKS)
     const seedOffset = settingsRef.current.variation
-    const timeOffset = typeof seedOffset === 'number' ? seedOffset * 37 : randomFloat() * 1000
+    const timeOffset = isNumber(seedOffset) ? seedOffset * 37 : randomFloat() * 1000
 
     const state = {
       clickIndex: 0,
@@ -1163,7 +1168,9 @@ export const PixelBlast = ({
       gl.deleteVertexArray(vao)
       gl.deleteProgram(cellShader.program)
       gl.deleteProgram(mainShader.program)
-      gl.getExtension('WEBGL_lose_context')?.loseContext()
+      // No loseContext() here: the canvas is React-owned, and a re-run of this effect
+      // on the same node (Strict Mode, <Activity>) would get a dead context. The
+      // browser frees it once the canvas leaves the DOM.
     }
   }, [])
 
@@ -1172,7 +1179,7 @@ export const PixelBlast = ({
       ref={containerRef}
       className={['relative h-full w-full overflow-hidden', className].filter(Boolean).join(' ')}
       style={style}
-      aria-label="PixelBlast interactive background"
+      aria-hidden="true"
     >
       <canvas ref={canvasRef} className="absolute inset-0 block size-full" aria-hidden="true" />
     </div>

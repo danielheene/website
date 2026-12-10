@@ -5,15 +5,15 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 
-import type { BilingualLanguageValue } from '@/types/bilingualLanguage'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 import { QueueSlug, TaskSlug } from '@/types/jobs-queue'
 
 type Args = {
   collectionSlug: string
   docId?: string
   path: string
-  sourceLanguage: BilingualLanguageValue
-  targetLanguage: BilingualLanguageValue
+  sourceLanguage: BilingualLanguage
+  targetLanguage: BilingualLanguage
   sourceValue: SerializedEditorState
 }
 
@@ -35,7 +35,7 @@ export const enqueueBilingualTranslation = async (
   // `TranslateControls` only renders inside the Payload admin panel, but a
   // Server Action is its own reachable endpoint regardless of which page
   // renders the button that calls it — without this, anyone who discovers
-  // the action's reference could trigger paid OpenAI/Anthropic translation
+  // the action's reference could trigger paid Anthropic translation
   // calls with no session at all.
   const { user } = await payload.auth({
     headers: await headers(),
@@ -55,10 +55,8 @@ export const enqueueBilingualTranslation = async (
       path: args.path,
       sourceLanguage: args.sourceLanguage,
       targetLanguage: args.targetLanguage,
-      // See the matching comment in enqueueAutoTranslate.ts: the task's
-      // `sourceValue` input is a generic `json` field, not literally typed
-      // as SerializedEditorState.
-      sourceValue: args.sourceValue as unknown as Record<string, unknown>,
+      // see the matching comment in enqueueAutoTranslate.ts
+      sourceValue: { ...args.sourceValue },
     },
   })
 

@@ -217,7 +217,7 @@ describe('HeroSlidesField', () => {
 
     expect(
       media?.admin?.condition?.(
-        undefined,
+        {},
         {
           slideType: 'shader',
         },
@@ -226,7 +226,7 @@ describe('HeroSlidesField', () => {
     ).toBe(false)
     expect(
       media?.admin?.condition?.(
-        undefined,
+        {},
         {
           slideType: 'image',
         },
@@ -276,7 +276,7 @@ describe('HeroSlidesField', () => {
 
     expect(
       shader?.admin?.condition?.(
-        undefined,
+        {},
         {
           slideType: 'shader',
         },
@@ -285,7 +285,7 @@ describe('HeroSlidesField', () => {
     ).toBe(true)
     expect(
       shader?.admin?.condition?.(
-        undefined,
+        {},
         {
           slideType: 'video',
         },

@@ -76,7 +76,7 @@ const STIR_STEP = 0.06
 const TWIRL_LIFE = 2.6
 const INTRO_SECONDS = 1.6
 const DEFAULT_COLORS = ['#120f17', '#2a0f0a', '#9a3412', '#f97316', '#fed7aa']
-const TYPES: Record<string, number> = { linear: 0, radial: 1 }
+const TYPES = { linear: 0, radial: 1 } satisfies Record<string, number>
 const LIFT = 0.2
 
 const VERTEX = `#version 300 es
@@ -316,7 +316,8 @@ const link = (gl: WebGL2RenderingContext, fragmentSource: string): Program | nul
   }
 
   const uniforms: Record<string, WebGLUniformLocation | null> = {}
-  const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS)
+  // SAFETY: WebGL specifies ACTIVE_UNIFORMS as a GLint
+  const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS) as number
 
   for (let i = 0; i < count; i++) {
     const info = gl.getActiveUniform(program, i)
@@ -483,6 +484,7 @@ export const Grainient = ({
         const blank = labs.map(([L]) => Math.abs(L - labs[0][0]) < 0.1)
         const tints = labs.filter((_, i) => !blank[i]).reverse()
         labs.forEach((_, i) => {
+          // SAFETY: tints has one entry per non-blank stop, shifted once per non-blank index
           const [L, a, b] = blank[i] ? [1, 0, 0] : (tints.shift() as number[])
           ramp.set([L + (1 - L) * LIFT, a * (1 - LIFT), b * (1 - LIFT)], i * 3)
         })
@@ -749,7 +751,9 @@ export const Grainient = ({
       gl.deleteVertexArray(vao)
       gl.deleteProgram(field.program)
       gl.deleteProgram(composite.program)
-      gl.getExtension('WEBGL_lose_context')?.loseContext()
+      // No loseContext() here: the canvas is React-owned, and a re-run of this effect
+      // on the same node (Strict Mode, <Activity>) would get a dead context. The
+      // browser frees it once the canvas leaves the DOM.
     }
   }, [])
 

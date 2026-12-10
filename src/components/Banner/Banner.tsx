@@ -12,7 +12,7 @@ export const BannerVariant = {
   Error: 'error',
 } as const
 
-export const BannerIconNameMap: Record<BannerProps['variant'], string> = {
+export const BannerIconNameMap: Record<NonNullable<BannerProps['variant']>, string> = {
   [BannerVariant.Neutral]: 'material-symbols:arrow-forward',
   [BannerVariant.Info]: 'material-symbols:info',
   [BannerVariant.Warning]: 'material-symbols:warning',
@@ -28,9 +28,9 @@ export const bannerStyles = tv({
   ],
   variants: {
     variant: {
-      [BannerVariant.Neutral]: ['[--banner-color:var(--color-neutral-700)]'],
+      [BannerVariant.Neutral]: ['[--banner-color:var(--color-gray-700)]'],
       [BannerVariant.Info]: ['[--banner-color:var(--color-info-600)]'],
-      [BannerVariant.Success]: ['[--banner-color:var(--color-success-600)]'],
+      [BannerVariant.Success]: ['[--banner-color:var(--color-success-700)]'],
       [BannerVariant.Warning]: ['[--banner-color:var(--color-warning-700)]'],
       [BannerVariant.Error]: ['[--banner-color:var(--color-error-700)]'],
     },

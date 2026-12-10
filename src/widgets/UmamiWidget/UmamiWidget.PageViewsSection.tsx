@@ -101,7 +101,7 @@ export const PageViewsSection = ({ data, dataIsLoading, className }: PageViewsSe
           ) : (
             <BarChart
               responsive
-              data={refinedData}
+              data={refinedData ?? []}
               // accessibilityLayer's role="application" surface paints a native focus ring on click that CSS can't suppress
               accessibilityLayer={false}
               // internal <g> layers keep tabindex="-1" (click-focusable), so unset outline on every [tabindex]

@@ -10,7 +10,9 @@ vi.mock('@payload-config', () => ({
 
 const JOB_ID = 'job-1'
 
-const findByID = vi.fn(async () => ({
+type JobStub = { id: string; processing: boolean; completedAt: string | null; hasError: boolean }
+
+const findByID = vi.fn(async (): Promise<JobStub | null> => ({
   id: JOB_ID,
   processing: false,
   completedAt: null,

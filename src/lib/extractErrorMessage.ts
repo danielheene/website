@@ -16,7 +16,7 @@ export function isErrorWithMessage(error: unknown): error is ErrorWithMessage {
     typeof error === 'object' &&
     error !== null &&
     'message' in error &&
-    typeof (error as Record<string, unknown>).message === 'string'
+    typeof error.message === 'string'
   )
 }
 
@@ -25,6 +25,7 @@ export function isErrorWithMessage(error: unknown): error is ErrorWithMessage {
  * @param maybeError
  * @returns
  */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses whatever was thrown
 export function toErrorWithMessage(maybeError: unknown): ErrorWithMessage {
   if (isErrorWithMessage(maybeError)) return maybeError
 
@@ -42,6 +43,7 @@ export function toErrorWithMessage(maybeError: unknown): ErrorWithMessage {
  * @param error
  * @returns
  */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses whatever was thrown
 export function extractErrorMessage(error: unknown): string {
   return toErrorWithMessage(error).message
 }

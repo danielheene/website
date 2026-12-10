@@ -9,10 +9,10 @@ type MediaFieldProps = {
   name: string
   label?: string
   relationTo: MediaCollectionSlug[]
-  position?: UploadField['admin']['position']
-  disabled?: UploadField['admin']['disabled']
-  allowCreate?: UploadField['admin']['allowCreate']
-  readOnly?: UploadField['admin']['readOnly']
+  position?: NonNullable<UploadField['admin']>['position']
+  disabled?: NonNullable<UploadField['admin']>['disabled']
+  allowCreate?: NonNullable<UploadField['admin']>['allowCreate']
+  readOnly?: NonNullable<UploadField['admin']>['readOnly']
   sortOptions?: Partial<Record<CollectionSlugValue, string>>
   className?: ClassValue
 } & OmitDeep<

@@ -5,7 +5,8 @@ import { getPayload } from 'payload'
 
 import { CollectionSlug } from '@/types/collections'
 
-import { buildCreditsValue } from './buildCreditsValue'
+import { buildUnsplashAttribution } from './buildAttribution'
+import { unsplashErrorMessage } from './errorMessage'
 import type { UnsplashApiPhoto } from './types'
 
 const UNSPLASH_API_BASE = 'https://api.unsplash.com'
@@ -32,16 +33,16 @@ const fetchPhotoDetail = async (photoId: string, accessKey: string): Promise<Uns
     headers: unsplashHeaders(accessKey),
   })
 
-  const body = await response.json()
+  const body: unknown = await response.json()
 
   if (!response.ok) {
-    const message = Array.isArray(body?.errors)
-      ? body.errors.join(', ')
-      : `Failed to load Unsplash photo ${photoId} (${response.status}).`
+    const message =
+      unsplashErrorMessage(body) ?? `Failed to load Unsplash photo ${photoId} (${response.status}).`
 
     throw new Error(message)
   }
 
+  // SAFETY: a successful /photos/:id response is the documented photo object
   return body as UnsplashApiPhoto
 }
 
@@ -118,7 +119,7 @@ export const importPhoto = async ({
     collection: CollectionSlug.MediaImages,
     data: {
       generatorFlags: ['unsplash-import'],
-      credits: buildCreditsValue({
+      attribution: buildUnsplashAttribution({
         photographerName: photo.user.name,
         photographerProfileUrl: photo.user.links.html,
       }),

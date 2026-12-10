@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { CodeFieldClientComponent } from 'payload'
 import { CodeField, useFormFields } from '@payloadcms/ui'
 
-import type { Monaco } from '@monaco-editor/react'
+import type * as MonacoApi from 'monaco-editor'
 import type { editor } from 'monaco-editor'
 
 import type { SupportedLanguage } from '@/lib/shiki'
@@ -24,6 +24,7 @@ export const CodeFieldComponent: CodeFieldClientComponent = (props) => {
 
   const languagePath = path.replace(/\.code$/, '.language')
 
+  // SAFETY: the sibling language field is a select over SUPPORTED_LANGUAGES
   const siblingLanguage = useFormFields(([fields]) => fields?.[languagePath]?.value) as
     | SupportedLanguage
     | undefined
@@ -31,7 +32,7 @@ export const CodeFieldComponent: CodeFieldClientComponent = (props) => {
   const monacoLanguage = siblingLanguage ? toMonacoLanguage(siblingLanguage) : undefined
 
   const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null)
-  const monacoRef = useRef<Monaco | null>(null)
+  const monacoRef = useRef<typeof MonacoApi | null>(null)
 
   useEffect(() => {
     const currentEditor = editorRef.current
@@ -62,7 +63,9 @@ export const CodeFieldComponent: CodeFieldClientComponent = (props) => {
       field={fieldWithResolvedLanguage}
       onMount={(mountedEditor, monaco) => {
         editorRef.current = mountedEditor
-        monacoRef.current = monaco
+        // SAFETY: @monaco-editor/react hands over the monaco-editor namespace; its own `Monaco` type
+        // points at a subpath monaco-editor no longer exports, so it resolves to any
+        monacoRef.current = monaco as typeof MonacoApi
         onMount?.(mountedEditor, monaco)
       }}
     />

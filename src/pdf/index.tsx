@@ -4,7 +4,6 @@ import createHyphenator, { type HyphenationFunctionSync, type PatternsDefinition
 import dePattern from 'hyphen/patterns/de-1996'
 import enPattern from 'hyphen/patterns/en-us'
 
-import type { BilingualLanguage } from '@/lib/i18n'
 import { BulletPoint } from '@/pdf/components/BulletPoint'
 import { Footer } from '@/pdf/components/Footer'
 import { Header } from '@/pdf/components/Header'
@@ -15,12 +14,15 @@ import { WorkExperience } from '@/pdf/components/WorkExperience'
 import { sizes, textStyles } from '@/pdf/constants'
 import { lexicalToJSX } from '@/pdf/lib/lexicalToJSX'
 import { DocumentHeader, DocumentSection, DocumentSectionType } from '@/pdf/types'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 
-const hyphenateEN = createHyphenator(enPattern as unknown as PatternsDefinition, {
+// SAFETY: the pattern JSON is a hyphenation pattern set; async: false returns the sync hyphenator
+const hyphenateEN = createHyphenator(enPattern as PatternsDefinition, {
   async: false,
 }) as HyphenationFunctionSync
 
-const hyphenateDE = createHyphenator(dePattern as unknown as PatternsDefinition, {
+// SAFETY: the pattern JSON is a hyphenation pattern set; async: false returns the sync hyphenator
+const hyphenateDE = createHyphenator(dePattern as PatternsDefinition, {
   async: false,
 }) as HyphenationFunctionSync
 
@@ -51,7 +53,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
     ...sizes.footer,
   },
-  debug: {
+  draft: {
     position: 'absolute',
     top: 0,
     right: 0,
@@ -64,6 +66,7 @@ const styles = StyleSheet.create({
 })
 
 interface ResumeDocumentProps {
+  isDraftMode: boolean
   locale: BilingualLanguage
   documentUrl: string
   document: {
@@ -77,6 +80,7 @@ interface ResumeDocumentProps {
 }
 
 export const ResumeDocument = ({
+  isDraftMode,
   locale,
   documentUrl,
   document,
@@ -98,9 +102,9 @@ export const ResumeDocument = ({
         orientation="portrait"
         bookmark={document.title}
       >
-        {process.env.SERVER_HOST !== 'daniel.heene.io' && (
-          <View style={styles.debug} fixed>
-            <Text style={textStyles.debugText}>DRAFT</Text>
+        {isDraftMode && (
+          <View style={styles.draft} fixed>
+            <Text style={textStyles.draftText}>DRAFT</Text>
           </View>
         )}
         <Header {...header} style={styles.header} fixed />

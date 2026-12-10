@@ -4,6 +4,7 @@ import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import type { SelectFieldClientComponent } from 'payload'
 import { FieldDescription, FieldError, FieldLabel, ReactSelect, useField } from '@payloadcms/ui'
 
+import { isString } from 'lodash-es'
 import { cn } from 'tailwind-variants'
 
 import { SkillTypeBadge } from './SkillTypeBadge'
@@ -22,14 +23,7 @@ type OptionRenderProps = {
   isSelected: boolean
 }
 
-const Option = ({
-  children,
-  data,
-  innerProps,
-  innerRef,
-  isFocused,
-  isSelected,
-}: OptionRenderProps) => (
+const Option = ({ data, innerProps, innerRef, isFocused, isSelected }: OptionRenderProps) => (
   <div
     ref={innerRef}
     {...innerProps}
@@ -39,7 +33,7 @@ const Option = ({
       isSelected && 'rs__option--is-selected',
     ])}
   >
-    <SkillTypeBadge label={String(children)} value={data.value} />
+    <SkillTypeBadge label={data.label} value={data.value} />
   </div>
 )
 
@@ -49,9 +43,9 @@ type SingleValueRenderProps = {
   innerProps: HTMLAttributes<HTMLDivElement>
 }
 
-const SingleValue = ({ children, data, innerProps }: SingleValueRenderProps) => (
+const SingleValue = ({ data, innerProps }: SingleValueRenderProps) => (
   <div {...innerProps} className="rs__single-value">
-    <SkillTypeBadge label={String(children)} value={data.value} />
+    <SkillTypeBadge label={data.label} value={data.value} />
   </div>
 )
 
@@ -67,19 +61,19 @@ export const FieldComponent: SelectFieldClientComponent = ({ field, path, readOn
     path,
   })
 
-  const options: SkillTypeOption[] = (field.options ?? []).map((option) =>
-    typeof option === 'string'
+  const options = (field.options ?? []).map((option) =>
+    isString(option)
       ? {
           label: option,
           value: option,
         }
       : {
-          label: String(option.label),
+          label: option.label,
           value: option.value,
         },
   )
 
-  const selected = options.find((option) => option.value === value) ?? null
+  const selected = options.find((option) => option.value === value)
 
   return (
     <div className="field-type select">
@@ -93,7 +87,16 @@ export const FieldComponent: SelectFieldClientComponent = ({ field, path, readOn
           }}
           disabled={readOnly}
           isClearable
-          onChange={(option) => setValue(option ? (option as SkillTypeOption).value : null)}
+          isSearchable={false}
+          className={cn([
+            String.raw`[&_.rs\_\_control_.rs\_\_value-container]:relative!`,
+            String.raw`[&_.rs\_\_control_.rs\_\_value-container]:-ml-1!`,
+            String.raw`[&_.rs\_\_control_.rs\_\_value-container>input]:absolute!`,
+          ])}
+
+          onChange={(option) =>
+            setValue(option ? (Array.isArray(option) ? option.at(0)?.value : option.value) : null)
+          }
           options={options}
           value={selected}
         />

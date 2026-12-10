@@ -21,22 +21,39 @@ export function useSectionData<T>(
   selectedInterval: Interval | null,
   fetchFn: (interval: Interval) => Promise<T | null>,
 ): UseSectionDataResult<T> {
-  const [data, setData] = useState<T | null>(null)
-  const [isLoading, setIsLoading] = useState(false)
+  // the last finished request, with what it was made for
+  const [result, setResult] = useState<{
+    interval: Interval
+    fetchFn: (interval: Interval) => Promise<T | null>
+    data: T | null
+  }>()
+
+  // a running request keeps the previous data on screen
+  const data = result?.data ?? null
+
+  const isLoading =
+    !!selectedInterval && (result?.interval !== selectedInterval || result.fetchFn !== fetchFn)
 
   useEffect(() => {
     if (!selectedInterval) return
 
     let isCancelled = false
 
-    setIsLoading(true)
-    fetchFn(selectedInterval)
-      .then((result) => {
-        if (!isCancelled) setData(result)
-      })
-      .finally(() => {
-        if (!isCancelled) setIsLoading(false)
-      })
+    void fetchFn(selectedInterval).then(
+      (next) => {
+        if (!isCancelled) setResult({ interval: selectedInterval, fetchFn, data: next })
+      },
+      () => {
+        // a failed request keeps the previous data, as before
+        if (!isCancelled) {
+          setResult((previous) => ({
+            interval: selectedInterval,
+            fetchFn,
+            data: previous?.data ?? null,
+          }))
+        }
+      },
+    )
 
     return () => {
       isCancelled = true

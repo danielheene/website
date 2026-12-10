@@ -1,4 +1,4 @@
-import type { UIFieldServerComponent, UIFieldServerProps } from 'payload'
+import type { UIFieldServerProps } from 'payload'
 
 import type { SerpProgressBarConfig } from '@/fields/Meta/components/SerpProgressBar'
 
@@ -9,7 +9,7 @@ type FieldComponentProps = {
   serpConfig: SerpProgressBarConfig
 } & UIFieldServerProps
 
-export const FieldComponent: UIFieldServerComponent = ({
+export const FieldComponent = ({
   watchPath,
   serpConfig,
   clientField,

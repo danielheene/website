@@ -1,5 +1,7 @@
 import type { CollectionBeforeValidateHook } from 'payload'
 
+import { isString } from 'lodash-es'
+
 /**
  * Normalizes the source path so lookups can be a single exact match.
  *
@@ -18,13 +20,13 @@ export const normalizeRedirectPath = (input: string): string => {
 export const normalizeFromPath: CollectionBeforeValidateHook = ({ data }) => {
   if (!data) return data
 
-  if (typeof data.from === 'string') {
+  if (isString(data.from)) {
     data.from = normalizeRedirectPath(data.from)
   }
 
   // an internal target is normalized too, so loop detection compares like
   // with like; absolute URLs are left untouched
-  if (typeof data.toPath === 'string' && data.toPath.trim() && !/^https?:\/\//i.test(data.toPath)) {
+  if (isString(data.toPath) && data.toPath.trim() && !/^https?:\/\//i.test(data.toPath)) {
     data.toPath = normalizeRedirectPath(data.toPath)
   }
 

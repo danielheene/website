@@ -1,4 +1,4 @@
-import { CollectionAfterOperationHook } from 'payload'
+import type { CollectionAfterOperationHook } from 'payload'
 
 import { QueueSlug, TaskSlug } from '@/types/jobs-queue'
 
@@ -11,11 +11,15 @@ import { QueueSlug, TaskSlug } from '@/types/jobs-queue'
  * The task itself dedupes via `concurrency` + `supersedes`, so a burst of
  * skill edits collapses into a single sync rather than one job per change.
  */
-export const enqueueSyncSkillSorting: CollectionAfterOperationHook = async ({ operation, req }) => {
-  if (req.context?.skipSyncSkillSorting) return
+export const enqueueSyncSkillSorting: CollectionAfterOperationHook<'resume-skills'> = async ({
+  operation,
+  req,
+  result,
+}) => {
+  if (req.context?.skipSyncSkillSorting) return result
 
   if (!['create', 'update', 'updateByID', 'delete', 'deleteByID'].includes(operation)) {
-    return
+    return result
   }
 
   await req.payload.jobs.queue({
@@ -23,4 +27,6 @@ export const enqueueSyncSkillSorting: CollectionAfterOperationHook = async ({ op
     input: {},
     queue: QueueSlug.HookHandler,
   })
+
+  return result
 }

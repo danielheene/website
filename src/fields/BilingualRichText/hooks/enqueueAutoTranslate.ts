@@ -2,11 +2,10 @@ import type { FieldHook } from 'payload'
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 
 import { isEmptyValue } from '@/lib/lexical/isEmptyValue'
-import type { BilingualLanguageValue } from '@/types/bilingualLanguage'
-import { BilingualLanguage } from '@/types/bilingualLanguage'
+import { BilingualLanguageMap, type BilingualLanguage } from '@/types/bilingualLanguage'
 import { QueueSlug, TaskSlug } from '@/types/jobs-queue'
 
-type BilingualValue = Partial<Record<BilingualLanguageValue, SerializedEditorState>>
+type BilingualValue = Partial<Record<BilingualLanguage, SerializedEditorState>>
 
 /** The hook doesn't care about the parent document's shape, only that
  * `FieldHook`'s `TData` constraint (`TypeWithID`) is satisfied. */
@@ -23,12 +22,12 @@ type AnyDocWithID = {
  *
  * "Always on" for every consumer of `BilingualRichTextField` — no opt-in
  * prop. `context.skipAutoTranslate` is the escape hatch, matching the
- * `skipGenerateResumeDocumentHook` / `skipRevalidate` /
- * `skipUpdateCachedData` pattern used by 10+ other hooks in this repo. The
+ * `skipGenerateResumeDocumentHook` / `skipRevalidate` pattern used by other
+ * hooks in this repo. The
  * task itself sets that context on its own writeback so this hook does not
  * re-trigger itself.
  */
-export const enqueueAutoTranslate: FieldHook<AnyDocWithID, BilingualValue> = async ({
+export const enqueueAutoTranslate: FieldHook<AnyDocWithID, BilingualValue | undefined> = async ({
   value,
   previousValue,
   data,
@@ -49,7 +48,7 @@ export const enqueueAutoTranslate: FieldHook<AnyDocWithID, BilingualValue> = asy
 
   if (!docId) return value
 
-  const shouldFill = (source: BilingualLanguageValue, target: BilingualLanguageValue): boolean =>
+  const shouldFill = (source: BilingualLanguage, target: BilingualLanguage): boolean =>
     !isEmptyValue(value?.[source]) &&
     isEmptyValue(value?.[target]) &&
     isEmptyValue(previousValue?.[target])
@@ -58,7 +57,7 @@ export const enqueueAutoTranslate: FieldHook<AnyDocWithID, BilingualValue> = asy
   // finds this job and subscribes to its SSE progress right after the save
   // that queues it). Not awaited for completion: this hook already has its own
   // `value` to return.
-  const enqueue = (source: BilingualLanguageValue, target: BilingualLanguageValue) =>
+  const enqueue = (source: BilingualLanguage, target: BilingualLanguage) =>
     req.payload.jobs.queue({
       task: TaskSlug.AutoTranslateBilingualField,
       queue: QueueSlug.HookHandler,
@@ -69,23 +68,20 @@ export const enqueueAutoTranslate: FieldHook<AnyDocWithID, BilingualValue> = asy
         path: path.join('.'),
         sourceLanguage: source,
         targetLanguage: target,
-        // The task's `sourceValue` input is a generic `json` field (see
-        // autoTranslateBilingualField.ts), typed as a loose JSON union —
-        // it doesn't structurally match SerializedEditorState's specific
-        // shape, so this bridges through `unknown` rather than lying
-        // about literal type compatibility.
-        sourceValue: value?.[source] as unknown as Record<string, unknown>,
+        // the task's `sourceValue` input is a generic `json` field; copying the editor state into
+        // an object literal gives it the index signature that field's type asks for
+        sourceValue: { ...value?.[source] },
       },
     })
 
   const jobs: Promise<unknown>[] = []
 
-  if (shouldFill(BilingualLanguage.English, BilingualLanguage.German)) {
-    jobs.push(enqueue(BilingualLanguage.English, BilingualLanguage.German))
+  if (shouldFill(BilingualLanguageMap.English, BilingualLanguageMap.German)) {
+    jobs.push(enqueue(BilingualLanguageMap.English, BilingualLanguageMap.German))
   }
 
-  if (shouldFill(BilingualLanguage.German, BilingualLanguage.English)) {
-    jobs.push(enqueue(BilingualLanguage.German, BilingualLanguage.English))
+  if (shouldFill(BilingualLanguageMap.German, BilingualLanguageMap.English)) {
+    jobs.push(enqueue(BilingualLanguageMap.German, BilingualLanguageMap.English))
   }
 
   await Promise.all(jobs)

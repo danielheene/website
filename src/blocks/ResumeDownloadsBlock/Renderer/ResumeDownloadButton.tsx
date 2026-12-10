@@ -1,10 +1,9 @@
 'use client'
 
-import Link from 'next/link'
-
 import { cn } from 'tailwind-variants'
 
 import { Button } from '@/components/Button'
+import { resumeDownloadEvent } from '@/lib/umami/events'
 import { track } from '@/lib/umami/track'
 
 export const ResumeDownloadButton = ({
@@ -29,16 +28,18 @@ export const ResumeDownloadButton = ({
     <Button
       variant="outline"
       className={cn(
-        'h-auto w-full border-border bg-card px-4 py-2 font-mono text-card-foreground uppercase',
+        'h-auto w-full rounded-lg border-border bg-card px-4 py-2 font-mono text-card-foreground uppercase',
         className,
       )}
       asChild
     >
-      <Link
+      {/* A file download, not a route: next/link would prefetch it and throws without an href. */}
+      <a
         href={url}
         download={fileName}
+        aria-label={`${label}: ${subline}`}
         onClick={() =>
-          track(`resume-download-${locale}`, {
+          track(resumeDownloadEvent(locale), {
             slug,
             fileName,
           })
@@ -75,7 +76,7 @@ export const ResumeDownloadButton = ({
             <span className="text-xs leading-none opacity-80">{subline}</span>
           </div>
         </div>
-      </Link>
+      </a>
     </Button>
   )
 }

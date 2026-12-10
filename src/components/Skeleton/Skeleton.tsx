@@ -10,7 +10,7 @@ export interface SkeletonProps extends Omit<React.HTMLProps<HTMLDivElement>, 'cl
 
 export const Skeleton = ({ ref, className, noPulse, ...props }: SkeletonProps) => {
   return (
-    <aside
+    <div
       ref={ref}
       className={cn([
         'skeleton',

@@ -52,7 +52,7 @@ const TARGET_COLLECTIONS = [
   CollectionSlug.ResumeProjects,
   CollectionSlug.MediaImages,
   CollectionSlug.MediaVideos,
-  CollectionSlug.MediaDocuments,
+  CollectionSlug.MediaFiles,
   CollectionSlug.MediaAudios,
   'globals',
 ]
@@ -80,6 +80,8 @@ for (const collectionName of TARGET_COLLECTIONS) {
       },
       {
         _id,
+        // SAFETY: value is the stored link object, copied with its renamed keys
+        // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- rewrites raw Mongo values of any shape
         ...(value as Record<string, unknown>),
       },
     )

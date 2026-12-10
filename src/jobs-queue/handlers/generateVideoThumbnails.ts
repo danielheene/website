@@ -10,6 +10,7 @@ import {
   stripExtension,
   toMediaImageRelations,
 } from '@/jobs-queue/lib/thumbnails'
+import { extractErrorMessage } from '@/lib/extractErrorMessage'
 import { CollectionSlug } from '@/types/collections'
 import { TaskSlug } from '@/types/jobs-queue'
 
@@ -77,7 +78,7 @@ const sampleToPng = async (sample: VideoSample) => {
  * block regeneration.
  */
 const run: TaskHandler<TaskSlug['GenerateVideoThumbnails']> = async ({
-  input: { videoId, timestampInSeconds },
+  input: { id: videoId },
   req: { payload },
 }) => {
   const video = await payload.findByID({
@@ -94,6 +95,10 @@ const run: TaskHandler<TaskSlug['GenerateVideoThumbnails']> = async ({
 
   // The upload lives in S3, so the frame is decoded from a fetched copy
   // rather than from req.file (unavailable outside the upload request).
+  if (!video.url) {
+    throw new Error(`Video ${videoId} has no URL`)
+  }
+
   const response = await fetch(video.url)
 
   if (!response.ok) {
@@ -104,7 +109,7 @@ const run: TaskHandler<TaskSlug['GenerateVideoThumbnails']> = async ({
 
   const sample = await extractThumbnail({
     data,
-    timestampInSeconds: timestampInSeconds ?? 0,
+    timestampInSeconds: 0,
   })
 
   const { width, height, buffer } = await sampleToPng(sample).finally(() => sample.close())
@@ -114,7 +119,7 @@ const run: TaskHandler<TaskSlug['GenerateVideoThumbnails']> = async ({
     try {
       await deleteThumbnails(payload, video.thumbnails)
     } catch (error) {
-      payload.logger.error(`Failed to delete old video thumbnail: ${error}`)
+      payload.logger.error(`Failed to delete old video thumbnail: ${extractErrorMessage(error)}`)
     }
   }
 

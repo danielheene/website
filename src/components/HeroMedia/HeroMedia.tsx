@@ -44,10 +44,14 @@ export const HeroMedia = ({
 
   return (
     <section
+      // turns the overlaid site header white (see `#header` in frontend.css)
+      data-header-backdrop
       className={cn(
         // Fills the first desktop screen without trapping short viewports.
-        'relative flex min-h-svh w-full flex-col overflow-hidden',
+        'relative flex min-h-svh w-full flex-col overflow-hidden rounded',
         align === 'center' ? 'justify-center' : 'justify-end',
+        // without media the hero is a plain brand surface, so its white text still reads
+        !hasVisual && 'bg-primary',
         className,
       )}
     >
@@ -81,7 +85,20 @@ export const HeroMedia = ({
         </DuoTone>
       )}
 
-      {children && <div className="relative z-30 w-full">{children}</div>}
+      {hasVisual && (
+        // Keeps the white header readable over bright patches of the media.
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-60 bg-ease-to-b from-primary/70 to-transparent"
+        />
+      )}
+
+      {/* The visual is always the blue duotone or the brand surface, so text on it is white in both themes. */}
+      {children && (
+        <div className="relative z-30 w-full text-white [--color-foreground:var(--color-white)]">
+          {children}
+        </div>
+      )}
     </section>
   )
 }

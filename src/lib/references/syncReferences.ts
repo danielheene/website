@@ -170,7 +170,7 @@ export const findTargetUsages = async ({
     .map((doc) => ({
       sourceCollection: String(doc.sourceCollection),
       sourceId: String(doc.sourceId),
-      sourceType: (doc.sourceType ?? 'collection') as 'collection' | 'global',
+      sourceType: doc.sourceType ?? 'collection',
       path: doc.path ? String(doc.path) : undefined,
     }))
     .filter(

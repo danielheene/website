@@ -8,7 +8,7 @@ import { cn } from 'tailwind-variants'
 
 export interface FieldComponentProps extends GroupFieldClientProps {
   imageSrc: string
-  variant: 'primary' | 'default'
+  variant?: 'primary' | 'default'
 }
 
 export const FieldComponent = memo(
@@ -46,17 +46,17 @@ export const FieldComponent = memo(
               <RenderFields
                 className="w-full text-foreground"
                 fields={field.fields}
-                parentIndexPath={indexPath}
-                parentPath={path}
-                parentSchemaPath={schemaPath}
-                permissions={permissions}
+                parentIndexPath={indexPath ?? ''}
+                parentPath={path ?? ''}
+                parentSchemaPath={schemaPath ?? ''}
+                permissions={permissions ?? {}}
                 forceRender={forceRender}
                 readOnly={readOnly}
               />
             </div>
           ) : (
             <Fragment>
-              {/** oxlint-disable-next-line nextjs/no-img-element -- used for payload blocks */}
+              {/* oxlint-disable-next-line nextjs/no-img-element -- used for payload blocks */}
               <img
                 className={cn([
                   'absolute size-full object-contain opacity-0',
@@ -72,9 +72,8 @@ export const FieldComponent = memo(
                   'absolute bottom-4 left-1/2 -translate-x-1/2',
                   'm-0 px-4 py-2 font-mono leading-none text-inherit',
                   'rounded-md border-none',
-                  variant === 'default' &&
-                    'hover:bg-primary-accent bg-primary text-primary-foreground',
-                  variant === 'primary' && 'bg-white text-primary hover:bg-neutral-300',
+                  variant === 'default' && 'bg-primary text-primary-foreground hover:bg-primary/80',
+                  variant === 'primary' && 'bg-white text-primary hover:bg-gray-300',
                 ])}
                 onClick={() => setShowFields(true)}
               >

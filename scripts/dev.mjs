@@ -30,7 +30,7 @@ const child = spawn(process.execPath, [nextCli, 'dev', ...forwarded], {
   stdio: tunnel ? ['inherit', 'pipe', 'pipe'] : 'inherit',
   env: {
     ...process.env,
-    ...(tunnel ? { DEV_TUNNEL: '1' } : {}),
+    ...(tunnel && { DEV_TUNNEL: '1' }),
   },
 })
 
@@ -44,6 +44,7 @@ if (tunnel) {
    *    Splice the tunnel host in after Next's `- Network:` line so it reads as
    *    part of the address block rather than trailing the "Ready" line.
    */
+  /** @param {string} text */
   const splice = (text) => {
     const lines = text.split('\n')
     const at = lines.findIndex((line) => line.startsWith('- Network:'))
@@ -71,7 +72,7 @@ if (tunnel) {
    *    worker whose output can arrive *after* the address block — so the block
    *    is held back briefly rather than printed as it arrives.
    */
-  child.stderr.on('data', (chunk) => {
+  child.stderr.on('data', (/** @type {Buffer} */ chunk) => {
     let text = chunk.toString()
     const marker = text.match(MARKER)
 
@@ -86,7 +87,7 @@ if (tunnel) {
     process.stderr.write(text)
   })
 
-  child.stdout.on('data', (chunk) => {
+  child.stdout.on('data', (/** @type {Buffer} */ chunk) => {
     const text = chunk.toString()
 
     if (!done && /^- Network:/m.test(text)) {

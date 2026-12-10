@@ -1,9 +1,14 @@
 import type { Payload } from 'payload'
 
+import { isString } from 'lodash-es'
+
+import { FEATURE_CARD_COLORS } from '@/blocks/FeatureCardsBlock'
 import { SHADER_PRESET_META } from '@/components/HeroMedia/shaderPresetMeta'
+import { clearReferences } from '@/lib/references'
 import type { Random } from '@/lib/seed/lexical'
 import {
   chance,
+  codeBlock,
   createRandom,
   heading,
   link,
@@ -113,6 +118,7 @@ const CODE_SNIPPETS: {
 
 /** One `RichTextBlock` with 2-3 paragraphs and, sometimes, a heading/list/quote. */
 const richTextBlock = (random: Random) => {
+  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- dev-only fixtures: generic Lexical nodes and blocks
   const nodes: Record<string, unknown>[] = []
 
   if (chance(random, 0.5)) {
@@ -180,41 +186,133 @@ const codeContentBlock = (random: Random) => {
   }
 }
 
-/** One `LinkGroupBlock` with 2-3 custom-URL entries — no internal relationships, see plan Non-goals. */
-const linkGroupBlock = (random: Random) => ({
-  blockType: 'LinkGroupBlock',
-  links: pickSome(random, LINKS, 2 + Math.floor(random() * 2)).map((entry) => ({
+const customLinks = (random: Random) =>
+  pickSome(random, LINKS, 2 + Math.floor(random() * 2)).map((entry) => ({
     link: {
-      linkType: 'custom',
+      linkType: 'custom' as const,
       newTab: true,
       text: entry.label,
       url: entry.url,
       doc: null,
     },
-  })),
+  }))
+
+/** A rich-text `LinkGroupBlock` node: link groups are offered inside rich text, not as sections. */
+const linkGroupNode = (random: Random) => ({
+  type: 'block',
+  version: 2,
+  format: '',
+  fields: {
+    blockType: 'LinkGroupBlock',
+    blockName: '',
+    links: customLinks(random),
+  },
 })
 
-const pageBlocks = (seed: string): Page['content'] => {
+const highlightBoxContent = (random: Random) =>
+  root([paragraph(pick(random, QUOTES)), paragraph(pick(random, BODY_PARAGRAPHS))])
+
+/** A rich-text `HighlightBoxBlock` node. */
+const highlightBoxNode = (random: Random) => ({
+  type: 'block',
+  version: 2,
+  format: '',
+  fields: {
+    blockType: 'HighlightBoxBlock',
+    blockName: '',
+    content: highlightBoxContent(random),
+  },
+})
+
+const highlightBoxBlock = (random: Random) => ({
+  blockType: 'HighlightBoxBlock',
+  content: highlightBoxContent(random),
+})
+
+const FEATURE_CARD_SIZES = [
+  ['third', 'third', 'third'],
+  ['half', 'half'],
+  ['twoThirds', 'third'],
+] as const
+
+const featureCardsBlock = (random: Random) => ({
+  blockType: 'FeatureCardsBlock',
+  heading: pick(random, SECTION_HEADINGS),
+  cards: pick(random, FEATURE_CARD_SIZES).map((size) => {
+    const target = pick(random, LINKS)
+
+    return {
+      size,
+      color: pick(random, FEATURE_CARD_COLORS),
+      title: pick(random, TAKEAWAY_ITEMS),
+      text: pick(random, BODY_PARAGRAPHS),
+      link: {
+        linkType: 'custom' as const,
+        newTab: true,
+        text: target.label,
+        url: target.url,
+        doc: null,
+      },
+    }
+  }),
+})
+
+const trendingPostsBlock = (random: Random) => ({
+  blockType: 'TrendingBlogPostsBlock',
+  heading: {
+    en: 'Trending posts',
+    de: 'Beliebte Beiträge',
+  },
+  postCount: 2 + Math.floor(random() * 3),
+})
+
+/**
+ * Sections for a `sections` page: a `RichTextBlock` first, then 1-3 of the other blocks a
+ * `sections` page offers (`PAGE_BLOCK_SLUGS`, résumé blocks aside: they belong to the résumé page).
+ */
+const pageBlocks = (seed: string): Page['sections'] => {
   const random = createRandom(seed)
-  const builders = [twoColumnBlock, codeContentBlock, linkGroupBlock]
 
-  const blocks: Record<string, unknown>[] = [richTextBlock(random)]
+  const builders = [
+    twoColumnBlock,
+    codeContentBlock,
+    highlightBoxBlock,
+    featureCardsBlock,
+    trendingPostsBlock,
+  ]
 
-  const extraCount = 1 + Math.floor(random() * 3) // 1-3 more blocks, total 2-4
-  const chosen = pickSome(random, builders, Math.min(extraCount, builders.length))
+  const extraCount = 1 + Math.floor(random() * 3)
 
-  for (const build of chosen) {
-    blocks.push(build(random))
-  }
+  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- dev-only fixtures: generic Lexical nodes and blocks
+  const blocks: Record<string, unknown>[] = [
+    richTextBlock(random),
+    ...pickSome(random, builders, extraCount).map((build) => build(random)),
+  ]
 
-  // top up with a second RichTextBlock if fewer builders existed
-  // than the target extra count (keeps the 2-4 range even as the builder
-  // pool is small)
-  while (blocks.length < 1 + extraCount) {
-    blocks.push(richTextBlock(random))
-  }
+  // SAFETY: each builder above produces the shape of its block's generated type
+  // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- dev-only fixtures built from untyped literals (string blockType, generic Lexical nodes); no single block type overlaps the union
+  return blocks as unknown as Page['sections']
+}
 
-  return blocks as unknown as Page['content']
+/** The article body of a `richText` page, with the blocks its editor offers inline. */
+const pageRichText = (seed: string): Page['richText'] => {
+  const random = createRandom(seed)
+
+  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- dev-only fixtures: generic Lexical nodes and blocks
+  const nodes: Record<string, unknown>[] = [
+    paragraph(pick(random, BODY_PARAGRAPHS)),
+    heading(pick(random, SECTION_HEADINGS)),
+    paragraph(pick(random, BODY_PARAGRAPHS)),
+    highlightBoxNode(random),
+    heading(pick(random, SECTION_HEADINGS)),
+    list(pickSome(random, TAKEAWAY_ITEMS, 3), 'bullet'),
+    codeBlock(pick(random, CODE_SNIPPETS).code, pick(random, CODE_SNIPPETS).language),
+    paragraph(pick(random, BODY_PARAGRAPHS)),
+    linkGroupNode(random),
+  ]
+
+  // SAFETY: the node builders produce Lexical's serialized shape
+  return root(nodes) as Page['richText']
 }
 
 /**
@@ -254,9 +352,10 @@ const createSeedImage = async (payload: Payload, index: number): Promise<string>
 }
 
 /**
- * Creates `count` fixture Pages, each with a downloaded hero image, a title
- * from the shared title pool, and 2-4 varied content blocks (One-Column,
- * Two-Column, Code, Link Group), all tagged `generatorFlags: ['seeded-dummy']`.
+ * Creates `count` published fixture Pages, each with a hero image or shader and a title from
+ * the shared title pool, alternating the layouts: `sections` pages get a RichText block and 1-3
+ * other section blocks, `richText` pages an article body with inline blocks and sidebar links.
+ * All are tagged `generatorFlags: ['seeded-dummy']`.
  *
  * Idempotent by slug: a page whose slug already exists is skipped, not
  * duplicated, matching `scripts/seed-blog.ts`'s convention. Re-running with
@@ -299,8 +398,10 @@ export const seedPages = async (
 
     const random = createRandom(slug)
     const useShader = chance(random, 0.25)
+    // both layouts, alternating, so a small seed run already covers each
+    const layout: Page['layout'] = index % 2 === 0 ? 'richText' : 'sections'
 
-    let slides: Page['hero']['slides']
+    let slides: NonNullable<Page['hero']>['slides']
 
     if (useShader) {
       slides = [
@@ -344,13 +445,17 @@ export const seedPages = async (
         title: pageTitleFor(index),
         protected: false,
         slug,
-        layout: 'default',
+        layout,
         generatorFlags: ['seeded-dummy'],
+        _status: 'published',
         hero: {
           contentType: 'title',
           slides,
         },
-        content: pageBlocks(slug),
+        // only the field the layout renders is filled
+        sections: layout === 'sections' ? pageBlocks(slug) : undefined,
+        richText: layout === 'richText' ? pageRichText(slug) : undefined,
+        links: layout === 'richText' ? customLinks(random) : undefined,
       },
       draft: false,
     })
@@ -397,7 +502,7 @@ export const cleanPages = async (
     for (const slide of page.hero?.slides ?? []) {
       if (slide.media?.relationTo === 'images') {
         const { value } = slide.media
-        mediaIds.add(typeof value === 'string' ? value : String(value.id))
+        mediaIds.add(isString(value) ? value : String(value.id))
       }
     }
   }
@@ -418,6 +523,13 @@ export const cleanPages = async (
         skipRevalidate: true,
       },
       trash: true,
+    })
+    // the delete only queues the sync that drops these rows; the guard of the media and
+    // topics deleted next must not still count this document
+    await clearReferences({
+      payload,
+      sourceCollection: CollectionSlug.Pages,
+      sourceId: String(page.id),
     })
     deleted += 1
   }

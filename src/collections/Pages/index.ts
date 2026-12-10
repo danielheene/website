@@ -1,15 +1,16 @@
-import type { AccessArgs, CollectionConfig, FilterOptionsProps } from 'payload'
+import type { AccessArgs, CollectionConfig } from 'payload'
 
-import { startCase } from 'lodash-es'
-
-import { PAGE_BLOCK_SLUGS } from '@/blocks'
+import { PAGE_BLOCK_SLUGS, PAGE_RESUME_BLOCK_SLUGS } from '@/blocks'
+import { RESUME_PAGE_SLUG } from '@/collections/Pages/constants'
 import { revalidatePage } from '@/collections/Pages/hooks/revalidatePage'
+import { sanitizePageDataByLayout } from '@/collections/Pages/hooks/sanitizeDataByLayout'
 import {
   hideVersionsTabForSingleVersion,
   SINGLE_VERSION_DRAFTS,
 } from '@/collections/shared/singleVersionDrafts'
 import { GeneratorFlagsField } from '@/fields/GeneratorFlags'
 import { HeroSlidesField } from '@/fields/HeroSlides'
+import { LinkGroupField } from '@/fields/LinkGroup'
 import { MetaField } from '@/fields/Meta'
 import { ProtectedField } from '@/fields/Protected'
 import { RichTextField } from '@/fields/RichText'
@@ -19,13 +20,20 @@ import { TitleField } from '@/fields/Title'
 import { authenticated } from '@/lib/access/authenticated'
 import { authenticatedOrPublished } from '@/lib/access/authenticatedOrPublished'
 import { generatePreviewPath } from '@/lib/generatePreviewPath'
+import { enqueueGenerateMeta } from '@/lib/payloadHooks/enqueueGenerateMeta'
+import { routeIndexHooks } from '@/lib/payloadHooks/routeIndexHooks'
+import { seedActionsMenuItems } from '@/lib/seed/seedActionsMenuItems'
 import { AdminGroup } from '@/types/admin-panel'
 import { BlockSlug } from '@/types/blocks'
 import { CollectionSlug } from '@/types/collections'
 import type { Page } from '@/types/payload'
-import { PAGE_LAYOUT } from '@/types/select-options'
+import { PAGE_LAYOUT, PAGE_LAYOUT_LABEL } from '@/types/select-options'
 
-import { getFilteredBlocks } from './utils/getFilteredBlocks'
+const isRichTextLayout = (data: Partial<Page>) => data?.layout === PAGE_LAYOUT.RICH_TEXT
+
+const isSectionsLayout = (data: Partial<Page>) => data?.layout === PAGE_LAYOUT.SECTIONS
+
+const routeIndexHook = routeIndexHooks(CollectionSlug.Pages)
 
 export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
   slug: CollectionSlug.Pages,
@@ -63,22 +71,11 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
     },
     defaultColumns: ['title', 'slug', 'status', 'updatedAt'],
     livePreview: {
-      url: ({ data }) => generatePreviewPath(CollectionSlug.Pages, data.slug),
+      url: ({ data }) => generatePreviewPath(CollectionSlug.Pages, data.slug ?? ''),
     },
-    preview: (data: Partial<Page>) => generatePreviewPath(CollectionSlug.Pages, data.slug),
+    preview: (data: Partial<Page>) => generatePreviewPath(CollectionSlug.Pages, data.slug ?? ''),
     components: {
-      listMenuItems:
-        process.env.NODE_ENV !== 'production'
-          ? [
-              {
-                path: '@/components/AdminPanel/SeedActions#SeedActions',
-                clientProps: {
-                  collectionSlug: CollectionSlug.Pages,
-                  collectionLabel: 'Pages',
-                },
-              },
-            ]
-          : [],
+      listMenuItems: seedActionsMenuItems(CollectionSlug.Pages, 'Pages'),
       views: {
         edit: {
           versions: {
@@ -100,11 +97,10 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
     ProtectedField(),
 
     SlugField({
-      fieldToUse: 'title',
       overrides: {
         access: {
           update: ({ doc }) => {
-            return !doc?.protected
+            return !(doc?.protected && doc?.slug)
           },
         },
       },
@@ -118,10 +114,11 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
           return !doc?.protected
         },
       },
-      defaultValue: 'default',
+      defaultValue: PAGE_LAYOUT.RICH_TEXT,
+      required: true,
       interfaceName: 'PageLayout',
       options: Object.values(PAGE_LAYOUT).map((layout) => ({
-        label: startCase(layout),
+        label: PAGE_LAYOUT_LABEL[layout],
         value: layout,
       })),
       admin: {
@@ -174,6 +171,8 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
               name: 'content',
               editorVariant: 'post',
               modifyBlocks: (blocks) => [...blocks, BlockSlug.TwoColumnContent],
+              // custom hero content replaces the page title, so it may hold the page's h1
+              headingSizes: ['h1', 'h2', 'h3', 'h4'],
               overrides: {
                 admin: {
                   condition: (_, siblingData) => siblingData?.contentType === 'custom',
@@ -192,21 +191,55 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
         {
           label: 'Content',
           fields: [
+            // Named after the layout that shows it (`richText`, as `sections` is); same editor as
+            // BlogPosts' `content`, so both render through the shared article layout.
+            RichTextField({
+              name: 'richText',
+              editorVariant: 'post',
+              modifyBlocks: (blocks) => [
+                ...blocks,
+                BlockSlug.TwoColumnContent,
+                BlockSlug.LegalAttributions,
+                BlockSlug.LegalPublisherInformation,
+                BlockSlug.ResumeFeatureCards,
+              ],
+              overrides: {
+                label: false,
+                admin: {
+                  condition: (data) => isRichTextLayout(data),
+                },
+              },
+            }),
             {
-              name: 'content',
+              name: 'sections',
               type: 'blocks',
               label: false,
               blocks: [],
               blockReferences: PAGE_BLOCK_SLUGS,
               minRows: 1,
-              filterOptions: ({ data }: FilterOptionsProps<Page>) => getFilteredBlocks(data),
+              filterOptions: ({ data }) =>
+                PAGE_BLOCK_SLUGS.filter((blockSlug) => {
+                  if (PAGE_RESUME_BLOCK_SLUGS.includes(blockSlug))
+                    return data?.slug === RESUME_PAGE_SLUG
+
+                  return true
+                }),
               admin: {
+                condition: (data) => isSectionsLayout(data),
                 disableListColumn: true,
                 disableListFilter: true,
                 disableGroupBy: true,
+                disableBulkEdit: true,
               },
             },
           ],
+        },
+        {
+          label: 'Links',
+          admin: {
+            condition: (data) => isRichTextLayout(data),
+          },
+          fields: [LinkGroupField()],
         },
         {
           label: 'SEO',
@@ -218,7 +251,13 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
     GeneratorFlagsField(),
   ],
   hooks: {
-    afterChange: [revalidatePage],
+    beforeValidate: [sanitizePageDataByLayout],
+    afterChange: [
+      revalidatePage,
+      enqueueGenerateMeta(CollectionSlug.Pages),
+      routeIndexHook.afterChange,
+    ],
+    afterDelete: [routeIndexHook.afterDelete],
   },
   trash: true,
   versions: SINGLE_VERSION_DRAFTS,

@@ -1,17 +1,17 @@
-export const BilingualLanguage = {
+export const BilingualLanguageMap = {
   German: 'de',
   English: 'en',
 } as const
 
-export type BilingualLanguage = typeof BilingualLanguage
+export type BilingualLanguageMap = typeof BilingualLanguageMap
 
-export type BilingualLanguageKey = keyof BilingualLanguage
+export type BilingualLanguageMapKey = keyof BilingualLanguageMap & string
 
-export type BilingualLanguageValue = BilingualLanguage[BilingualLanguageKey]
+export type BilingualLanguageMapValue = BilingualLanguageMap[BilingualLanguageMapKey] & string
 
 export const BilingualLanguageLabel = {
-  [BilingualLanguage.English]: 'English',
-  [BilingualLanguage.German]: 'German',
+  [BilingualLanguageMap.English]: 'English',
+  [BilingualLanguageMap.German]: 'German',
 } as const
 
 export type BilingualLanguageLabel = typeof BilingualLanguageLabel
@@ -19,3 +19,6 @@ export type BilingualLanguageLabel = typeof BilingualLanguageLabel
 export type BilingualLanguageLabelKey = keyof BilingualLanguageLabel
 
 export type BilingualLanguageLabelValue = BilingualLanguageLabel[BilingualLanguageLabelKey]
+
+/** A content language (`'en' | 'de'`); the one definition every module imports. */
+export type BilingualLanguage = BilingualLanguageMapValue

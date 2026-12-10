@@ -2,6 +2,8 @@ import { EventEmitter } from 'node:events'
 
 import { createClient } from 'redis'
 
+import { isCachedRedisValue } from '@/lib/typeGuards'
+
 export type RedisListener = (message: string) => void
 
 const createRedisClient = () =>
@@ -59,9 +61,10 @@ export const get = async <T extends object | string>(key: string): Promise<T | n
   const redis = await getClient()
   const data = await redis.get(key)
 
-  if (!data || typeof data !== 'string') return null
+  if (!isCachedRedisValue(data)) return null
 
   try {
+    // SAFETY: set() stores the JSON of the T this key is read back as
     return JSON.parse(data) as T
   } catch (error) {
     console.error(`Failed to parse cached value for key: ${key}`, error)
@@ -82,9 +85,7 @@ export const set = async <T extends object | string>(
   const stringifiedValue = JSON.stringify(value)
 
   if (ttlSeconds) {
-    await redis.set(key, stringifiedValue, {
-      EX: ttlSeconds,
-    })
+    await redis.set(key, stringifiedValue, { expiration: { type: 'EX', value: ttlSeconds } })
   } else {
     await redis.set(key, stringifiedValue)
   }
@@ -135,6 +136,7 @@ const getSubscriberClient = async (): Promise<RedisClient> => {
 /**
  * Publishes a JSON-stringified message on a Redis Pub/Sub channel.
  */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- any JSON-serializable payload; subscribers parse it
 export const publish = async (channel: string, message: unknown): Promise<void> => {
   const redis = await getClient()
   await redis.publish(channel, JSON.stringify(message))

@@ -2,6 +2,7 @@ import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical
 
 import z from 'zod'
 
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { DocumentSectionType } from '@/pdf/types'
 
 /**
@@ -11,7 +12,7 @@ import { DocumentSectionType } from '@/pdf/types'
  * `SkillEntry`'s `lexicalToJSX(content)` has something real to render.
  */
 const serializedEditorStateSchema = z.custom<SerializedEditorState>(
-  (value) => typeof value === 'object' && value !== null && 'root' in value,
+  (value) => isNonNullObject(value) && 'root' in value,
 )
 
 export const documentHeaderSchema = z.strictObject({
@@ -21,7 +22,7 @@ export const documentHeaderSchema = z.strictObject({
     city: z.string(),
   }),
   telephone: z.object({
-    label: z.string(),
+    label: z.string().min(1),
     href: z.templateLiteral(['tel:', z.e164()]),
   }),
   email: z.object({
@@ -98,6 +99,7 @@ export const documentSectionSchema = z.union([
 ])
 
 export const documentSchema = z.strictObject({
+  isDraftMode: z.boolean(),
   locale: z.literal(['en', 'de']).default('en'),
   documentUrl: z.url(),
   document: z.strictObject({

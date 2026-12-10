@@ -62,11 +62,13 @@ export const FAVORITE_GROUPS = [
   {
     key: 'brand',
     label: 'Brands',
+    // SAFETY: the keys of BRAND_ICON are icon aliases
     aliases: Object.keys(BRAND_ICON) as IconAlias[],
   },
   {
     key: 'ui',
     label: 'Interface',
+    // SAFETY: the keys of UI_ICON are icon aliases
     aliases: Object.keys(UI_ICON) as IconAlias[],
   },
 ] as const satisfies readonly {
@@ -95,6 +97,7 @@ export const resolveIconName = (value: string): string =>
  * different icons.
  */
 const ALIAS_BY_ICON_NAME = new Map<string, IconAlias>(
+  // SAFETY: the keys of ICON_ALIASES are the icon aliases
   (Object.entries(ICON_ALIASES) as [IconAlias, string][]).map(([alias, iconName]) => [
     iconName,
     alias,

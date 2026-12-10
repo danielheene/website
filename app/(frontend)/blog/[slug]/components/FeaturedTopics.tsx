@@ -5,6 +5,7 @@ import { getPayload } from 'payload'
 
 import { cn } from 'tailwind-variants'
 
+import { FEATURED_TOPICS_TAG } from '@/lib/blog/featuredTopics'
 import { generateContentPath } from '@/lib/generateContentPath'
 import { CollectionSlug } from '@/types/collections'
 
@@ -15,7 +16,7 @@ interface FeaturedTopicsProps {
 const fetchFeaturedTopics = async () => {
   'use cache'
   cacheLife('max')
-  cacheTag('featuredTopics', CollectionSlug.BlogPosts)
+  cacheTag(FEATURED_TOPICS_TAG, CollectionSlug.BlogPosts)
 
   const payload = await getPayload({
     config,
@@ -52,7 +53,7 @@ const fetchFeaturedTopics = async () => {
     },
   })
 
-  return topics.filter((topic) => topic.relatedPosts?.totalDocs > 0)
+  return topics.filter((topic) => (topic.relatedPosts?.totalDocs ?? 0) > 0)
 }
 
 export const FeaturedTopics = async ({ currentSlug = '/' }: FeaturedTopicsProps) => {
@@ -75,13 +76,17 @@ export const FeaturedTopics = async ({ currentSlug = '/' }: FeaturedTopicsProps)
         <Link
           href={generateContentPath(CollectionSlug.BlogTopics, slug)}
           key={slug}
+          title={title}
           className={cn([
-            'font-mono text-lg font-medium',
+            // one line each: the title truncates, the post count stays visible
+            'flex min-w-0 font-mono text-lg font-medium',
             slug === currentSlug ? 'opacity-100' : 'opacity-50',
           ])}
         >
-          {title}
-          {relatedPosts?.totalDocs > 0 && <span className="ml-1">({relatedPosts.totalDocs})</span>}
+          <span className="truncate">{title}</span>
+          {!!relatedPosts?.totalDocs && (
+            <span className="ml-1 shrink-0">({relatedPosts.totalDocs})</span>
+          )}
         </Link>
       ))}
     </div>

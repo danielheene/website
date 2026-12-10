@@ -3,6 +3,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom'
 
+import { UmamiEvent } from '@/lib/umami/events'
 import { track } from '@/lib/umami/track'
 
 const audioContents = [
@@ -463,7 +464,7 @@ const printHintMessage = (): void => {
   )
 }
 
-export const Toasty = function Toasty(): React.JSX.Element {
+export const Toasty = function Toasty(): React.JSX.Element | null {
   const audioContextRef = React.useRef<AudioContext>(null)
   const keyEventBoundRef = React.useRef<boolean>(false)
   const [{ success, imageBlob, audioBuffer }, dispatch] = React.useReducer(reducer, initialState)
@@ -500,13 +501,14 @@ export const Toasty = function Toasty(): React.JSX.Element {
    */
   React.useEffect((): void => {
     if (success && !audioBuffer) {
-      audioContextRef.current = new AudioContext()
+      const audioContext = new AudioContext()
+      audioContextRef.current = audioContext
 
       const audioData = `data:audio/mpeg;base64,${audioContents.join('')}`
 
       fetch(audioData)
         .then((response) => response.arrayBuffer())
-        .then((arrayBuffer) => audioContextRef.current.decodeAudioData(arrayBuffer))
+        .then((arrayBuffer) => audioContext.decodeAudioData(arrayBuffer))
         .then((audioBuffer) => {
           dispatch({
             type: ActionType.SetAudioBuffer,
@@ -544,10 +546,12 @@ export const Toasty = function Toasty(): React.JSX.Element {
    *
    */
   React.useEffect(() => {
-    if (audioBuffer && imageBlob && success) {
-      track('toasty')
+    const audioContext = audioContextRef.current
 
-      const audioBufferNode = audioContextRef.current.createBufferSource()
+    if (audioContext && audioBuffer && imageBlob && success) {
+      track(UmamiEvent.Toasty)
+
+      const audioBufferNode = audioContext.createBufferSource()
 
       audioBufferNode.buffer = audioBuffer
       audioBufferNode.onended = () => {
@@ -556,7 +560,7 @@ export const Toasty = function Toasty(): React.JSX.Element {
         })
       }
 
-      audioBufferNode.connect(audioContextRef.current.destination)
+      audioBufferNode.connect(audioContext.destination)
       audioBufferNode.start(0)
     }
   }, [audioBuffer, imageBlob, success])
@@ -569,7 +573,7 @@ export const Toasty = function Toasty(): React.JSX.Element {
   return ReactDOM.createPortal(
     <React.Fragment>
       <div className="toasty" aria-hidden={true} tabIndex={-1}>
-        {/** oxlint-disable-next-line nextjs/no-img-element */}
+        {/* oxlint-disable-next-line nextjs/no-img-element -- a blob URL next/image cannot optimize */}
         <img src={URL.createObjectURL(imageBlob)} alt="toasty" />
       </div>
       <style jsx>

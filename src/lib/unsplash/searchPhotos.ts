@@ -1,5 +1,6 @@
 'use server'
 
+import { unsplashErrorMessage } from './errorMessage'
 import type { UnsplashApiSearchResponse, UnsplashSearchResponse } from './types'
 
 const UNSPLASH_API_BASE = 'https://api.unsplash.com'
@@ -36,16 +37,15 @@ export const searchPhotos = async ({
     },
   })
 
-  const body = await response.json()
+  const body: unknown = await response.json()
 
   if (!response.ok) {
-    const message = Array.isArray(body?.errors)
-      ? body.errors.join(', ')
-      : `Unsplash search failed (${response.status}).`
+    const message = unsplashErrorMessage(body) ?? `Unsplash search failed (${response.status}).`
 
     throw new Error(message)
   }
 
+  // SAFETY: a successful /search/photos response is the documented search result
   const data = body as UnsplashApiSearchResponse
 
   return {

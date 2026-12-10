@@ -1,6 +1,5 @@
 import { deepMerge, GroupField } from 'payload'
 
-import dedent from 'dedent'
 import { OmitDeep } from 'type-fest'
 
 type SectionGroupFieldOverrides = Partial<
@@ -33,30 +32,26 @@ export const SectionGroupField = ({
   description = '',
   overrides = {},
 }: SectionGroupFieldArgs): GroupField => {
-  return deepMerge<GroupField, Partial<GroupField>>(
+  const fieldConfig = deepMerge<GroupField, Partial<GroupField>>(
     {
       type: 'group',
       label,
-      // `name` must be omitted entirely (not merely `undefined`) when absent:
-      // Payload's `fieldAffectsData` checks `'name' in field`, so a present-but-undefined
-      // key still marks the group as data-affecting instead of presentational-only.
-      ...(name !== undefined
-        ? {
-            name,
-          }
-        : {}),
       fields,
       admin: {
         hideGutter,
-        description: dedent.withOptions({
-          alignValues: true,
-          escapeSpecialCharacters: true,
-        })(description),
+        description,
         components: {
-          Description: '@/fields/SectionGroup/components/DescriptionComponent',
+          Description: '@/components/AdminPanel/FieldDescriptionMultiline',
         },
       },
     },
     overrides,
   )
+
+  return name
+    ? {
+        ...fieldConfig,
+        name,
+      }
+    : fieldConfig
 }

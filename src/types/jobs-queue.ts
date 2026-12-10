@@ -7,9 +7,15 @@
 export const TaskSlug = {
   GenerateDocumentThumbnails: 'generateDocumentThumbnails',
   GenerateVideoThumbnails: 'generateVideoThumbnails',
-  CalculateSkillTagInterval: 'calculateSkillTagInterval',
-  CalculateSkillTagType: 'calculateSkillTagType',
+  GenerateAudioPeaks: 'generateAudioPeaks',
+  CalculateSkillTag: 'calculateSkillTag',
+  CalculateReadingTime: 'calculateReadingTime',
+  GenerateMeta: 'generateMeta',
+  ProcessImage: 'processImage',
+  SyncReferences: 'syncReferences',
+  RevalidateDocument: 'revalidateDocument',
   GenerateBlogPostExcerpt: 'generateBlogPostExcerpt',
+  GenerateBlogPostAudio: 'generateBlogPostAudio',
   GenerateLocalizedResumeDocument: 'generateLocalizedResumeDocument',
   GenerateResumeFilename: 'generateResumeFilename',
   BuildLocalizedResumeData: 'buildLocalizedResumeData',
@@ -21,6 +27,8 @@ export const TaskSlug = {
   AutoTranslateBilingualField: 'autoTranslateBilingualField',
   SeedCollection: 'seedCollection',
   SyncSkillSorting: 'syncSkillSorting',
+  BuildRouteIndex: 'buildRouteIndex',
+  Regenerate: 'regenerate',
 } as const
 
 export type TaskSlug = typeof TaskSlug

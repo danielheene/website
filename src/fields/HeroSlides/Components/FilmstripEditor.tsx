@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 import type { ArrayFieldClientProps } from 'payload'
 
 import useEmblaCarousel from 'embla-carousel-react'
@@ -57,26 +57,33 @@ export const FilmstripEditor = (props: ArrayFieldClientProps) => {
     dragFree: true,
   })
 
-  const [canScrollPrev, setCanScrollPrev] = useState(false)
-  const [canScrollNext, setCanScrollNext] = useState(false)
+  // the carousel is the source of truth for whether it can scroll
+  const subscribeToEmbla = useCallback(
+    (onChange: () => void) => {
+      if (!emblaApi) return () => {}
 
-  const onEmblaSelect = useCallback(() => {
-    if (!emblaApi) return
-    setCanScrollPrev(emblaApi.canScrollPrev())
-    setCanScrollNext(emblaApi.canScrollNext())
-  }, [emblaApi])
+      emblaApi.on('select', onChange)
+      emblaApi.on('reInit', onChange)
 
-  useEffect(() => {
-    if (!emblaApi) return
-    onEmblaSelect()
-    emblaApi.on('select', onEmblaSelect)
-    emblaApi.on('reInit', onEmblaSelect)
+      return () => {
+        emblaApi.off('select', onChange)
+        emblaApi.off('reInit', onChange)
+      }
+    },
+    [emblaApi],
+  )
 
-    return () => {
-      emblaApi.off('select', onEmblaSelect)
-      emblaApi.off('reInit', onEmblaSelect)
-    }
-  }, [emblaApi, onEmblaSelect])
+  const canScrollPrev = useSyncExternalStore(
+    subscribeToEmbla,
+    () => emblaApi?.canScrollPrev() ?? false,
+    () => false,
+  )
+
+  const canScrollNext = useSyncExternalStore(
+    subscribeToEmbla,
+    () => emblaApi?.canScrollNext() ?? false,
+    () => false,
+  )
 
   return (
     <div className="flex flex-col gap-3">

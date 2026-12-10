@@ -1,6 +1,7 @@
 import type { Payload, TaskHandler } from 'payload'
 
 import { extractErrorMessage } from '@/lib/extractErrorMessage'
+import { isProductionHost } from '@/lib/isProductionHost'
 import { publish } from '@/lib/RedisHandler'
 import { cleanPages, type SeedProgress, seedPages } from '@/lib/seed/pages'
 import { cleanPosts, seedPosts } from '@/lib/seed/posts'
@@ -96,6 +97,9 @@ const run: TaskHandler<TaskSlug['SeedCollection']> = async ({ input, job, req })
   }
 
   try {
+    // the action refuses already; a job queued another way must not seed production either
+    if (isProductionHost()) throw new Error('Seeding is disabled on the production site.')
+
     const routine = SEED_ROUTINES[input.collection]
 
     let counts: Record<string, number>
@@ -105,7 +109,7 @@ const run: TaskHandler<TaskSlug['SeedCollection']> = async ({ input, job, req })
     } else if (input.mode === 'clean') {
       counts = await routine.clean(payload, onProgress)
     } else {
-      throw new Error(`Unknown seed mode: "${input.mode}"`)
+      throw new Error(`Unknown seed mode: "${String(input.mode)}"`)
     }
 
     await publish(channel, {

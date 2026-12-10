@@ -71,7 +71,7 @@ export function NavFooter({ avatarSrc, email, name, enableOwnTracking, userId }:
   )
 
   const handleOutsideClick = useCallback((event: MouseEvent) => {
-    const target = event.target as Node | null
+    const target = event.target instanceof Node ? event.target : null
 
     if (!target) return
 
@@ -185,6 +185,8 @@ export function NavFooter({ avatarSrc, email, name, enableOwnTracking, userId }:
 
             <button
               type="button"
+              role="switch"
+              aria-checked={theme === 'dark'}
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
               className="nav-footer__item"
             >
@@ -206,18 +208,20 @@ export function NavFooter({ avatarSrc, email, name, enableOwnTracking, userId }:
                 }
               />
               <span>Dark Mode</span>
-              <Switch checked={theme === 'dark'} />
+              <Switch checked={theme === 'dark'} presentational />
             </button>
 
             <button
               type="button"
+              role="switch"
+              aria-checked={ownTrackingEnabled}
               onClick={toggleOwnTracking}
               disabled={ownTrackingIsSaving}
               className="nav-footer__item"
             >
               <Icon name="lucide:eye" />
               <span>Track My Visits</span>
-              <Switch checked={ownTrackingEnabled} />
+              <Switch checked={ownTrackingEnabled} presentational />
             </button>
 
             <hr className="nav-footer__separator" />

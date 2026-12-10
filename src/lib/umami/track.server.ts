@@ -1,12 +1,10 @@
-'use server'
-
 import { isTrackingSuppressed } from './isTrackingSuppressed.server'
 import { sendUmamiPayload } from './sendUmamiPayload'
-import type { UmamiSendPayload, UmamiSendPayloadPayload } from './Umami.types'
+import type { UmamiEventData, UmamiSendPayload, UmamiSendPayloadPayload } from './Umami.types'
 
 export interface TrackServerEventInput {
   name: string
-  data?: Record<string, unknown>
+  data?: UmamiEventData
   url?: string
   referrer?: string
   hostname?: string
@@ -35,26 +33,18 @@ export const trackServerEvent = async ({
   const payload: UmamiSendPayloadPayload = {
     website: process.env.NEXT_PUBLIC_UMAMI_SITE_ID ?? '',
     name,
-    ...(data
-      ? {
-          data,
-        }
-      : {}),
-    ...(url
-      ? {
-          url,
-        }
-      : {}),
-    ...(referrer
-      ? {
-          referrer,
-        }
-      : {}),
-    ...(hostname
-      ? {
-          hostname,
-        }
-      : {}),
+    ...(data && {
+      data,
+    }),
+    ...(url && {
+      url,
+    }),
+    ...(referrer && {
+      referrer,
+    }),
+    ...(hostname && {
+      hostname,
+    }),
   }
 
   const sendPayload: UmamiSendPayload = {

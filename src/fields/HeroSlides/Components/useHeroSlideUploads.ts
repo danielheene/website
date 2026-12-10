@@ -151,6 +151,7 @@ export const useHeroSlideUploads = (mutators: HeroSlideRowMutators) => {
         // `importPhoto` returns a flat shape (id/url/alt/blurDataURL), not a
         // full `MediaImage` doc — build just enough of one for
         // `resolveSlideThumbnail` to render this slide's preview.
+        // SAFETY: resolveSlideThumbnail reads only id, url, alt and blurDataURL
         return {
           id,
           url: url ?? undefined,

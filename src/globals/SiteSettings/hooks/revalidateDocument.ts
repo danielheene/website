@@ -1,9 +1,9 @@
-import { GlobalAfterChangeHook } from 'payload'
+import type { GlobalAfterChangeHook } from 'payload'
 
-import { revalidatePDFGeneratorSettings, revalidateSiteSettings } from '@/lib/fetchers'
+import { revalidateSiteSettings } from '@/lib/fetchers'
 
-export const revalidateDocument: GlobalAfterChangeHook = async ({ context }) => {
-  if (context.skipUpdateCachedData) return
-  await revalidatePDFGeneratorSettings()
-  await revalidateSiteSettings()
+export const revalidateDocument: GlobalAfterChangeHook = async ({ doc, context }) => {
+  if (!context.skipRevalidate) await revalidateSiteSettings()
+
+  return doc
 }

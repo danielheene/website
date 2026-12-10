@@ -1,130 +1,114 @@
 import { cacheLife, cacheTag } from 'next/cache'
 import config from '@payload-config'
 import { getPayload, type Payload } from 'payload'
-import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
 
-import { CollectionSlug, type MediaCollectionSlug } from '@/types/collections'
+import { isString } from 'lodash-es'
+
+import { resolveAttribution, type ResolvedAttribution } from '@/lib/attribution'
+import { generateContentPath } from '@/lib/generateContentPath'
+import { isNonNullObject } from '@/lib/isNonNullObject'
+import {
+  COLLECTION_PREFIX_MAP,
+  CollectionSlug,
+  type MediaCollectionSlug,
+} from '@/types/collections'
+import type { MediaImage } from '@/types/payload'
 
 const MEDIA_COLLECTIONS: MediaCollectionSlug[] = [
   CollectionSlug.MediaImages,
   CollectionSlug.MediaVideos,
   CollectionSlug.MediaAudios,
-  CollectionSlug.MediaDocuments,
+  CollectionSlug.MediaFiles,
 ]
 
 export interface MediaCreditUsage {
-  /** Slug of the collection (or global) the asset is used in. */
+  /** Slug of the collection the asset is used in. */
   collection: string
   /**
-   * Human-readable name of the collection (or global) the asset is used in,
-   * e.g. "Job" or "Blog Post" — a document's own title alone (e.g. "Resume")
-   * doesn't say what kind of content it is.
+   * Singular label of that collection, e.g. "Page" or "Blog Post": a title
+   * alone (e.g. "Resume") doesn't say what kind of content it is.
    */
   collectionLabel: string
-  /** Human-readable title of the referencing document. */
-  label: string
+  /** Title of the referencing document, when it has one. */
+  title: string | null
+  /** The document's public path, for collections rendered at their own URL. */
+  href: string | null
 }
 
 export interface MediaCredit {
   id: string
   collection: MediaCollectionSlug
   filename: string
-  credits: DefaultTypedEditorState
+  attribution: ResolvedAttribution
   /**
    * A small preview image for the asset, when one is available: the image's
    * own thumbnail size for `MediaImages`, or the related cover image for
-   * `MediaVideos`/`MediaDocuments`. `MediaAudios` has no thumbnail generation
+   * `MediaVideos`/`MediaFiles`. `MediaAudios` has no thumbnail generation
    * yet, so this is `null` there.
    */
   thumbnailUrl: string | null
-  /** Every place the asset is referenced, de-duplicated and sorted by label. */
+  /** Every published document using the asset, de-duplicated and sorted by title. */
   usages: MediaCreditUsage[]
 }
 
-/**
- * A lexical editor state is "empty" when it has no children, or only children
- * that carry no text. Payload stores an empty paragraph rather than `null` when
- * a rich text field is cleared, so `exists`/`!= null` checks are not enough.
- */
-const hasCreditsContent = (credits: unknown): credits is DefaultTypedEditorState => {
-  if (!credits || typeof credits !== 'object') return false
+type SourceLabel = Omit<MediaCreditUsage, 'collection'>
 
-  const root = (credits as DefaultTypedEditorState).root
-
-  if (!root || !Array.isArray(root.children) || root.children.length === 0) return false
-
-  const collectText = (node: unknown): string => {
-    if (!node || typeof node !== 'object') return ''
-
-    const record = node as {
-      text?: unknown
-      children?: unknown
-    }
-
-    let text = typeof record.text === 'string' ? record.text : ''
-
-    if (Array.isArray(record.children)) {
-      for (const child of record.children) text += collectText(child)
-    }
-
-    return text
-  }
-
-  return root.children.some((child) => collectText(child).trim() !== '')
-}
-
-interface SourceLabel {
-  /** Human-readable name of the collection/global itself, e.g. "Job", "Blog Post", "Site Settings". */
-  collectionLabel: string
-  /** Human-readable title of the referencing document. `null` for globals, which have no per-doc title. */
-  docLabel: string | null
-}
+// a global is public site-wide content but no place to point to
+const GLOBAL_SOURCE = 'global'
 
 /**
- * Resolves the display info of a referencing document: the collection's own
- * label (so "Job" or "Blog Post" is visible, not just the slug) plus the
- * document's title, honouring each collection's own `useAsTitle` rather than
- * assuming every collection uses `title` (resume jobs use `employer`, skills
- * use `name_label`, and so on). A doc's title alone can be ambiguous — e.g. a
- * `ResumeDocuments` entry titled "Resume" — so callers should show both.
+ * Resolves how a referencing document is listed: its collection's label, its
+ * title (each collection's own `useAsTitle`: resume jobs use `employer`,
+ * skills `name_label`) and, for collections with their own URL, its path.
+ * Globals resolve to GLOBAL_SOURCE: in use, but not listed. Documents the
+ * public can't see (unpublished drafts, deleted ones) resolve to null.
  */
 const resolveSourceLabel = async (
   payload: Payload,
   sourceCollection: string,
   sourceId: string,
   sourceType: string,
-): Promise<SourceLabel | null> => {
-  if (sourceType === 'global') {
-    const global = payload.config.globals.find(({ slug }) => slug === sourceCollection)
-
-    return {
-      collectionLabel: (global?.label as string) || sourceCollection,
-      docLabel: null,
-    }
-  }
+): Promise<SourceLabel | typeof GLOBAL_SOURCE | null> => {
+  if (sourceType === 'global') return GLOBAL_SOURCE
 
   const collection = payload.config.collections.find(({ slug }) => slug === sourceCollection)
 
   if (!collection) return null
 
-  const collectionLabel = (collection.labels?.singular as string) || sourceCollection
+  const singularLabel = collection.labels?.singular
+  const collectionLabel = (isString(singularLabel) && singularLabel) || sourceCollection
   const titleField = collection.admin?.useAsTitle || 'id'
+  const hasDrafts = Boolean(collection.versions?.drafts)
+  const hasPath = sourceCollection in COLLECTION_PREFIX_MAP
 
   try {
     const doc = await payload.findByID({
+      // SAFETY: the references index only stores registered collection slugs
       collection: sourceCollection as Parameters<typeof payload.findByID>[0]['collection'],
       id: sourceId,
       depth: 0,
+      // SAFETY: the title field comes from this collection's own config
       select: {
         [titleField]: true,
+        ...(hasDrafts && { _status: true }),
+        ...(hasPath && { slug: true }),
       } as never,
     })
 
-    const title = (doc as Record<string, unknown>)?.[titleField]
+    // SAFETY: only the selected fields are read, each type-checked below.
+    // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- the select names a per-collection title field; each value is type-checked below
+    const fields = doc as Record<string, unknown>
+
+    // the main document holds the last published state; a never-published one is a draft
+    if (hasDrafts && fields._status !== 'published') return null
+
+    const title = fields[titleField]
+    const slug = fields.slug
 
     return {
       collectionLabel,
-      docLabel: typeof title === 'string' && title.trim() !== '' ? title : null,
+      title: isString(title) && title.trim() !== '' ? title : null,
+      href: hasPath && isString(slug) ? generateContentPath(sourceCollection, slug) : null,
     }
   } catch {
     // The source document may have been deleted before its reference rows were
@@ -133,48 +117,40 @@ const resolveSourceLabel = async (
   }
 }
 
+/** The fields of a media doc a preview image is read from; each collection has a subset. */
+type ThumbnailSource = {
+  url?: string | null
+  sizes?: {
+    thumbnail?: {
+      url?: string | null
+    }
+  }
+  thumbnails?:
+    | {
+        value: string | Pick<MediaImage, 'url' | 'sizes'>
+      }[]
+    | null
+}
+
 /**
  * Resolves a small preview image URL for a media doc: the doc's own
  * `thumbnail` image size for `MediaImages`, or the first related cover image
- * (populated at depth 1) for `MediaVideos`/`MediaDocuments`. Falls back to the
+ * (populated at depth 1) for `MediaVideos`/`MediaFiles`. Falls back to the
  * full-size `url` when no dedicated thumbnail exists, and to `null` for
  * collections without any image representation (`MediaAudios`).
  */
 const resolveThumbnailUrl = (
   collection: MediaCollectionSlug,
-  doc: Record<string, unknown>,
+  doc: ThumbnailSource,
 ): string | null => {
   if (collection === CollectionSlug.MediaImages) {
-    const sizes = doc.sizes as
-      | {
-          thumbnail?: {
-            url?: string | null
-          }
-        }
-      | undefined
-
-    return sizes?.thumbnail?.url || (doc.url as string | null) || null
+    return doc.sizes?.thumbnail?.url || doc.url || null
   }
 
-  if (collection === CollectionSlug.MediaVideos || collection === CollectionSlug.MediaDocuments) {
-    const thumbnails = doc.thumbnails as
-      | {
-          value?:
-            | {
-                url?: string | null
-                sizes?: {
-                  thumbnail?: {
-                    url?: string | null
-                  }
-                }
-              }
-            | string
-        }[]
-      | undefined
+  if (collection === CollectionSlug.MediaVideos || collection === CollectionSlug.MediaFiles) {
+    const cover = doc.thumbnails?.find((thumbnail) => isNonNullObject(thumbnail.value))?.value
 
-    const cover = thumbnails?.find((thumbnail) => typeof thumbnail.value === 'object')?.value
-
-    if (cover && typeof cover === 'object') {
+    if (isNonNullObject(cover)) {
       return cover.sizes?.thumbnail?.url || cover.url || null
     }
 
@@ -185,8 +161,8 @@ const resolveThumbnailUrl = (
 }
 
 /**
- * Collects every media asset that carries a credit line *and* is actually
- * referenced somewhere on the site, together with the documents referencing it.
+ * Collects every media asset that carries an attribution *and* is used
+ * somewhere the public can see, together with the documents using it.
  *
  * Reads the `document-references` bookkeeping table so unused assets are not
  * attributed, then batch-fetches the referenced media per collection — one
@@ -198,6 +174,9 @@ export const collectMediaCredits = async (): Promise<MediaCredit[]> => {
   cacheTag(CollectionSlug.DocumentReferences)
 
   for (const collection of MEDIA_COLLECTIONS) cacheTag(collection)
+
+  // the usage list shows these documents' titles and only their published ones
+  cacheTag(CollectionSlug.Pages, CollectionSlug.BlogPosts, CollectionSlug.BlogTopics)
 
   // Created inside the cache scope: a `Payload` instance is not serializable,
   // so it cannot be passed across a `'use cache'` boundary as an argument.
@@ -230,6 +209,7 @@ export const collectMediaCredits = async (): Promise<MediaCredit[]> => {
   const idsByCollection = new Map<MediaCollectionSlug, Set<string>>()
 
   for (const reference of references) {
+    // SAFETY: the next line skips any collection outside MEDIA_COLLECTIONS
     const collection = reference.targetCollection as MediaCollectionSlug
 
     if (!MEDIA_COLLECTIONS.includes(collection)) continue
@@ -241,7 +221,7 @@ export const collectMediaCredits = async (): Promise<MediaCredit[]> => {
 
   // Resolve each distinct source document once, not once per reference row.
   const sourceKey = (collection: string, id: string) => `${collection}:${id}`
-  const sourceLabels = new Map<string, SourceLabel | null>()
+  const sourceLabels = new Map<string, SourceLabel | typeof GLOBAL_SOURCE | null>()
 
   await Promise.all(
     [
@@ -268,7 +248,7 @@ export const collectMediaCredits = async (): Promise<MediaCredit[]> => {
   await Promise.all(
     [...idsByCollection.entries()].map(async ([collection, ids]) => {
       const needsThumbnailRelation =
-        collection === CollectionSlug.MediaVideos || collection === CollectionSlug.MediaDocuments
+        collection === CollectionSlug.MediaVideos || collection === CollectionSlug.MediaFiles
 
       const { docs } = await payload.find({
         collection,
@@ -279,14 +259,12 @@ export const collectMediaCredits = async (): Promise<MediaCredit[]> => {
         },
         select: {
           filename: true,
-          credits: true,
+          attribution: true,
           url: true,
           sizes: true,
-          ...(needsThumbnailRelation
-            ? {
-                thumbnails: true,
-              }
-            : {}),
+          ...(needsThumbnailRelation && {
+            thumbnails: true,
+          }),
         },
         depth: needsThumbnailRelation ? 1 : 0,
         limit: 0,
@@ -294,9 +272,12 @@ export const collectMediaCredits = async (): Promise<MediaCredit[]> => {
       })
 
       for (const doc of docs) {
-        if (!hasCreditsContent(doc.credits)) continue
+        const attribution = resolveAttribution(doc.attribution)
+
+        if (!attribution) continue
 
         const usages = new Map<string, MediaCreditUsage>()
+        let isPublic = false
 
         for (const reference of references) {
           if (reference.targetCollection !== collection) continue
@@ -307,27 +288,28 @@ export const collectMediaCredits = async (): Promise<MediaCredit[]> => {
 
           if (!source) continue
 
-          // Globals have no per-doc title; collection docs show both their
-          // type and title since the title alone can be ambiguous (e.g. a
-          // Resume Document entry titled "Resume").
-          const label = source.docLabel
-            ? `${source.collectionLabel}: ${source.docLabel}`
-            : source.collectionLabel
+          isPublic = true
 
-          usages.set(`${reference.sourceCollection}:${label}`, {
+          if (source === GLOBAL_SOURCE) continue
+
+          usages.set(`${reference.sourceCollection}:${reference.sourceId}`, {
             collection: reference.sourceCollection,
-            collectionLabel: source.collectionLabel,
-            label,
+            ...source,
           })
         }
+
+        // credited only where the public can see it in use
+        if (!isPublic) continue
 
         credits.push({
           id: String(doc.id),
           collection,
           filename: doc.filename ?? '',
-          credits: doc.credits as DefaultTypedEditorState,
+          attribution,
           thumbnailUrl: resolveThumbnailUrl(collection, doc),
-          usages: [...usages.values()].sort((a, b) => a.label.localeCompare(b.label)),
+          usages: [...usages.values()].sort((a, b) =>
+            (a.title ?? a.collectionLabel).localeCompare(b.title ?? b.collectionLabel),
+          ),
         })
       }
     }),

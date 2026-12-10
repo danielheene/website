@@ -8,16 +8,20 @@ import { DraftModeIndicator } from '@/components/DraftModeIndicator'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
 import { AllProviders } from '@/components/Providers'
-import { SkipToMainContent } from '@/components/SkipToMainContent'
 import { Toasty } from '@/components/Toasty'
+import { UmamiLinkTracking } from '@/components/UmamiLinkTracking'
 import { UmamiSuppressionFlag } from '@/components/UmamiSuppressionFlag'
 import PPFramaText from '@/fonts/pp-frama-text/next'
 import PPFrama from '@/fonts/pp-frama/next'
 import PPSupplyMono from '@/fonts/pp-supply-mono/next'
 import PPSupplySans from '@/fonts/pp-supply-sans/next'
-import { BLOG_FEED_PATH } from '@/lib/blog/feed'
+import { BLOG_FEED_ALTERNATES } from '@/lib/blog/feed'
 import { fetchGlobalUserSettingsCached, fetchSiteSettingsCached } from '@/lib/fetchers'
 import { generatePersonSchema, generateWebSiteSchema, JsonLd } from '@/lib/jsonLd'
+import { ogImageMetadata } from '@/lib/og/ogImageMetadata'
+import { CollectionSlug } from '@/types/collections'
+
+export const instant = false
 
 export default async function RootLayout({
   children,
@@ -29,8 +33,7 @@ export default async function RootLayout({
     fetchSiteSettingsCached(),
   ])
 
-  const personSchema = generatePersonSchema(globalUserSettings)
-  const webSiteSchema = generateWebSiteSchema(SiteSettings)
+  const siteUrl = process.env.SERVER_URL
 
   return (
     <html
@@ -46,7 +49,12 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <JsonLd data={[personSchema, webSiteSchema]} />
+        <JsonLd
+          nodes={[
+            generatePersonSchema(globalUserSettings, siteUrl),
+            generateWebSiteSchema(SiteSettings, siteUrl),
+          ]}
+        />
       </head>
       <body>
         {/*
@@ -64,37 +72,41 @@ export default async function RootLayout({
           <DraftModeIndicator />
         </Suspense>
         <AllProviders>
-          <SkipToMainContent targetId="main-content" />
           <Header />
           <ViewTransition name="page-content" update="page-transition" default="none">
-            <div id="main-content">{children}</div>
+            {/* one element for the name: React gives it to every top-level child, and a page has several */}
+            <div>{children}</div>
           </ViewTransition>
           <Footer />
         </AllProviders>
         <Toasty />
+        <UmamiLinkTracking />
       </body>
     </html>
   )
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const serverUrl = process.env.SERVER_URL
   const SiteSettings = await fetchSiteSettingsCached()
 
   return {
-    metadataBase: serverUrl ? new URL(serverUrl) : undefined,
+    metadataBase: new URL(process.env.SERVER_URL),
     title: SiteSettings.general?.siteName,
-
-    // feed autodiscovery (`<link rel="alternate" type="application/rss+xml">`)
-    alternates: {
-      types: {
-        'application/rss+xml': [
+    // the home card, for routes that set no Open Graph image of their own
+    openGraph: {
+      images: [
+        ogImageMetadata(
           {
-            url: BLOG_FEED_PATH,
-            title: 'Blog',
+            collection: CollectionSlug.Pages,
+            slug: 'home',
           },
-        ],
-      },
+          SiteSettings.general?.siteName ?? '',
+        ),
+      ],
+    },
+
+    alternates: {
+      types: BLOG_FEED_ALTERNATES,
     },
 
     icons: [
@@ -143,4 +155,15 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   colorScheme: 'light dark',
+  // the page background in each scheme (`--background`), so the browser bar blends into the page
+  themeColor: [
+    {
+      media: '(prefers-color-scheme: light)',
+      color: '#ffffff',
+    },
+    {
+      media: '(prefers-color-scheme: dark)',
+      color: '#0a0a0a',
+    },
+  ],
 }

@@ -1,7 +1,11 @@
+import { isString } from 'lodash-es'
+
 import { SHADER_PRESET_MAP, type ShaderPresetKey } from '@/components/HeroMedia/shaderPresets'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 
 type PopulatedMediaValue = {
-  url?: string
+  url?: string | null
+  blurDataURL?: string | null
   // Matches `MediaVideo['thumbnails']`'s real shape: a polymorphic upload
   // relation, populated or not.
   thumbnails?:
@@ -9,7 +13,8 @@ type PopulatedMediaValue = {
         value?:
           | string
           | {
-              url?: string
+              url?: string | null
+              blurDataURL?: string | null
             }
       }[]
     | null
@@ -48,10 +53,14 @@ export type ResolvedSlideThumbnail =
   | {
       kind: 'image-url'
       url: string
+      blurDataURL?: string
     }
   | {
       kind: 'video-url'
       url: string
+      /** The poster frame and its blur placeholder, once thumbnails exist. */
+      posterUrl?: string
+      blurDataURL?: string
     }
   | {
       kind: 'empty'
@@ -59,9 +68,10 @@ export type ResolvedSlideThumbnail =
 
 /**
  * Resolves what a slide row's thumbnail should actually show: the shader
- * preset key (for a live `ShaderPreviewCanvas`), an image URL (the uploaded
- * image itself, or a video's poster frame), or nothing yet (a fresh/pending
- * row with no media set). Shared by `RowLabel`, `SlideThumb`, and
+ * preset key (for `ShaderThumbnail`'s preview image), an image URL with its
+ * blur placeholder, a video URL with its poster frame (or just the poster when
+ * the video URL is unknown), or nothing yet (a fresh/pending row with no media
+ * set). Shared by `RowLabel`, `SlideThumb`, and
  * `SingleSlideEditor` so every preview resolves the same way.
  *
  * `thumbnailCache` (the `id → {url}`/`{thumbnails}` map from
@@ -90,32 +100,37 @@ export const resolveSlideThumbnail = (
 
   const rawValue = data?.media?.value
 
-  const populated: PopulatedMediaValue | undefined =
-    typeof rawValue === 'object'
-      ? rawValue
-      : typeof rawValue === 'string'
-        ? thumbnailCache?.[rawValue]
-        : undefined
+  const populated: PopulatedMediaValue | undefined = isNonNullObject(rawValue)
+    ? rawValue
+    : isString(rawValue)
+      ? thumbnailCache?.[rawValue]
+      : undefined
 
   const rawUrl = slideType !== 'shader' ? populated?.url : undefined
 
   if (slideType === 'video') {
-    const posterThumbnail = populated?.thumbnails?.find(
-      (thumbnail) => typeof thumbnail?.value === 'object',
+    const posterThumbnail = populated?.thumbnails?.find((thumbnail) =>
+      isNonNullObject(thumbnail?.value),
     )?.value
 
-    const posterUrl = typeof posterThumbnail === 'object' ? posterThumbnail?.url : undefined
+    const posterUrl = isNonNullObject(posterThumbnail) ? posterThumbnail?.url : undefined
 
-    if (posterUrl)
-      return {
-        kind: 'image-url',
-        url: posterUrl,
-      }
+    const posterBlur =
+      (isNonNullObject(posterThumbnail) ? posterThumbnail?.blurDataURL : undefined) ?? undefined
 
     if (rawUrl)
       return {
         kind: 'video-url',
         url: rawUrl,
+        posterUrl: posterUrl ?? undefined,
+        blurDataURL: posterBlur,
+      }
+
+    if (posterUrl)
+      return {
+        kind: 'image-url',
+        url: posterUrl,
+        blurDataURL: posterBlur,
       }
 
     return {
@@ -127,6 +142,7 @@ export const resolveSlideThumbnail = (
     return {
       kind: 'image-url',
       url: rawUrl,
+      blurDataURL: populated?.blurDataURL ?? undefined,
     }
 
   return {

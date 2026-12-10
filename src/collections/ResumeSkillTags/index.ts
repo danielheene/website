@@ -1,4 +1,4 @@
-import { CollectionConfig } from 'payload'
+import { CollectionConfig, Field } from 'payload'
 
 import {
   hideVersionsTabForSingleVersion,
@@ -12,8 +12,11 @@ import { TitleField } from '@/fields/Title'
 import { authenticated } from '@/lib/access/authenticated'
 import { authenticatedOrPublished } from '@/lib/access/authenticatedOrPublished'
 import { generateResumeDocumentHook } from '@/lib/payloadHooks/collection'
+import { revalidateResumeDataHooks } from '@/lib/payloadHooks/revalidateResumeData'
 import { AdminGroup } from '@/types/admin-panel'
 import { CollectionSlug } from '@/types/collections'
+
+const TIMESTAMP_FIELDS = ['createdAt', 'updatedAt', 'deletedAt'] as const
 
 export const ResumeSkillTags: CollectionConfig<CollectionSlug['ResumeSkillTags']> = {
   slug: CollectionSlug.ResumeSkillTags,
@@ -32,19 +35,27 @@ export const ResumeSkillTags: CollectionConfig<CollectionSlug['ResumeSkillTags']
     readVersions: authenticated,
   },
   hooks: {
+    afterChange: [revalidateResumeDataHooks.afterChange],
+    afterDelete: [revalidateResumeDataHooks.afterDelete],
     afterOperation: [generateResumeDocumentHook],
   },
-  orderable: true,
+  defaultSort: '_order',
   admin: {
     useAsTitle: 'title',
+    groupBy: true,
     group: AdminGroup.Resume,
     pagination: {
       defaultLimit: 50,
       limits: [50, 100],
     },
-    defaultColumns: ['title', 'slug', 'type', 'interval'],
+    defaultColumns: ['title', 'slug', 'interval', 'status'],
     disableCopyToLocale: true,
     components: {
+      beforeListTable: [
+        '@/fields/SkillType/components/GroupByHeaderBadges#GroupByHeaderBadges',
+        '@/fields/SkillType/components/ForceGroupBySkillType#ForceGroupBySkillType',
+        '@/collections/ResumeSkills/components/AdjustListViewColumnWIdths',
+      ],
       views: {
         edit: {
           versions: {
@@ -63,15 +74,19 @@ export const ResumeSkillTags: CollectionConfig<CollectionSlug['ResumeSkillTags']
         IconField({
           overrides: {
             admin: {
-              width: '10%',
+              disableListColumn: true,
+              disableListFilter: true,
+              disableGroupBy: true,
+              disableBulkEdit: true,
             },
           },
         }),
         TitleField({
+          // tool names are often short: Git, PHP, Go
+          minLength: 1,
           overrides: {
             label: 'Title',
             admin: {
-              width: '90%',
               components: {
                 Cell: '@/collections/ResumeSkillTags/components/TitleCell#TitleCell',
               },
@@ -81,9 +96,7 @@ export const ResumeSkillTags: CollectionConfig<CollectionSlug['ResumeSkillTags']
       ],
     },
 
-    SlugField({
-      fieldToUse: 'title',
-    }),
+    SlugField(),
 
     SkillTypeField({
       overrides: {
@@ -91,6 +104,9 @@ export const ResumeSkillTags: CollectionConfig<CollectionSlug['ResumeSkillTags']
           position: 'sidebar',
           description:
             'Resolved from the skills using this tag. Set by hand only for tags no skill uses.',
+          disableListFilter: true,
+          disableBulkEdit: true,
+          disableListColumn: true,
         },
       },
     }),
@@ -98,7 +114,7 @@ export const ResumeSkillTags: CollectionConfig<CollectionSlug['ResumeSkillTags']
     {
       type: 'number',
       name: 'interval',
-      label: 'Employment (months)',
+      label: 'Employment',
       defaultValue: 0,
       hooks: {
         // tags created before this default, or never counted yet, read as 0 rather than empty
@@ -139,7 +155,27 @@ export const ResumeSkillTags: CollectionConfig<CollectionSlug['ResumeSkillTags']
       },
     },
 
-    GeneratorFlagsField(),
+    GeneratorFlagsField({
+      disableGroupBy: true,
+      disableBulkEdit: true,
+      disableListColumn: true,
+      disableListFilter: true,
+    }),
+
+    /* ------------ ID + Timestamps (declared only to drop their list columns) ------------ */
+    ...TIMESTAMP_FIELDS.map((name): Field => ({
+      name,
+      type: 'date',
+      index: true,
+      admin: {
+        hidden: true,
+        disableBulkEdit: true,
+        disableListColumn: true,
+        disableListFilter: true,
+        disableGroupBy: true,
+      },
+    })),
   ],
+  trash: true,
   versions: SINGLE_VERSION_DRAFTS,
 }

@@ -1,3 +1,4 @@
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { codeBlockKey, type HighlightedCodeMap } from '@/lib/shiki/codeBlockKey'
 import { BlockSlug } from '@/types/blocks'
 
@@ -15,6 +16,7 @@ type LexicalNode = {
 
 /** Depth-first walk collecting every code block's `(code, language)` pair. */
 const collectCodeNodes = (
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- walks Lexical JSON of any shape
   node: unknown,
   found: Map<
     string,
@@ -24,8 +26,9 @@ const collectCodeNodes = (
     }
   >,
 ): void => {
-  if (!node || typeof node !== 'object') return
+  if (!isNonNullObject(node)) return
 
+  // SAFETY: checked to be an object above; LexicalNode reads every field as optional
   const { type, fields, children } = node as LexicalNode
 
   if (type === 'block' && fields?.blockType === BlockSlug.Code && fields.code) {
@@ -52,6 +55,7 @@ const collectCodeNodes = (
  * Blocks are highlighted concurrently; each call is individually cached, so
  * repeated snippets cost nothing after the first build.
  */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- walks Lexical JSON of any shape
 export const highlightRichText = async (data: unknown): Promise<HighlightedCodeMap> => {
   const found = new Map<
     string,
@@ -62,6 +66,7 @@ export const highlightRichText = async (data: unknown): Promise<HighlightedCodeM
   >()
 
   collectCodeNodes(
+    // SAFETY: rich-text data is a Lexical editor state; root is read as optional
     (
       data as {
         root?: unknown

@@ -8,9 +8,28 @@
 
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "GeneratorFlag".
+ */
+export type GeneratorFlag =
+  | 'resume-asset'
+  | 'thumbnail'
+  | 'document'
+  | 'audio-thumbnail'
+  | 'narration'
+  | 'video-thumbnail'
+  | 'document-thumbnail'
+  | 'unsplash-import'
+  | 'seeded-dummy';
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LinkType".
+ */
+export type LinkType = 'internal' | 'custom';
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "PageLayout".
  */
-export type PageLayout = ('default' | 'home' | 'resume' | 'legal') | null;
+export type PageLayout = 'richText' | 'sections';
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LinkGroupData".
@@ -23,22 +42,11 @@ export type LinkGroupData =
   | null;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "SkillType".
- */
-export type SkillType =
-  | 'programmingLanguages'
-  | 'frameworksAndLibraries'
-  | 'toolingAndPlatforms'
-  | 'testingAndQuality'
-  | 'architectureAndPatterns'
-  | 'methodologiesAndWorkingPractices';
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "NavEntries".
  */
 export type NavEntries =
   | {
-      linkType: 'internal' | 'custom';
+      linkType: LinkType;
       newTab?: boolean | null;
       iconOnly?: boolean | null;
       doc?:
@@ -61,6 +69,17 @@ export type NavEntries =
       id?: string | null;
     }[]
   | null;
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SkillType".
+ */
+export type SkillType =
+  | 'programmingLanguages'
+  | 'frameworksAndLibraries'
+  | 'toolingAndPlatforms'
+  | 'testingAndQuality'
+  | 'architectureAndPatterns'
+  | 'methodologiesAndWorkingPractices';
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LanguageCode".
@@ -105,6 +124,11 @@ export type LanguageProficiency = ('a1' | 'a2' | 'b1' | 'b2' | 'c1' | 'c2' | 'na
  * via the `definition` "supportedTimezones".
  */
 export type SupportedTimezones = 'Europe/Berlin';
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "GeneratorFlags".
+ */
+export type GeneratorFlags = GeneratorFlag[];
 
 export interface Config {
   auth: {
@@ -117,14 +141,15 @@ export interface Config {
     LinkGroupBlock: LinkGroupBlock;
     RichTextBlock: RichTextBlock;
     TwoColumnContentBlock: TwoColumnContentBlock;
-    LegalPublisherBlock: LegalPublisherBlock;
-    LegalAuthorshipsBlock: LegalAuthorshipsBlock;
+    LegalPublisherInformationBlock: LegalPublisherInformationBlock;
+    LegalAttributionsBlock: LegalAttributionsBlock;
     ResumeAboutMeBlock: ResumeAboutMeBlock;
     ResumeContactBlock: ResumeContactBlock;
     ResumeCustomersBlock: ResumeCustomersBlock;
     ResumeDownloadsBlock: ResumeDownloadsBlock;
     ResumeExperienceBlock: ResumeExperienceBlock;
     ResumeProjectsBlock: ResumeProjectsBlock;
+    ResumeFeatureCardsBlock: ResumeFeatureCardsBlock;
     TrendingBlogPostsBlock: TrendingBlogPostsBlock;
   };
   collections: {
@@ -132,9 +157,10 @@ export interface Config {
     topics: Topic;
     pages: Page;
     users: User;
+    'nav-menus': NavMenu;
     images: MediaImage;
     videos: MediaVideo;
-    documents: MediaDocument;
+    files: MediaFile;
     audios: MediaAudio;
     'resume-customers': ResumeCustomerData;
     'resume-documents': ResumeDocumentData;
@@ -144,8 +170,6 @@ export interface Config {
     'resume-skill-tags': ResumeSkillTagData;
     'document-references': DocumentReference;
     redirects: Redirect;
-    exports: Export;
-    'payload-imports': PayloadImport;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -165,9 +189,10 @@ export interface Config {
     topics: TopicsSelect<false> | TopicsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'nav-menus': NavMenusSelect<false> | NavMenusSelect<true>;
     images: ImagesSelect<false> | ImagesSelect<true>;
     videos: VideosSelect<false> | VideosSelect<true>;
-    documents: DocumentsSelect<false> | DocumentsSelect<true>;
+    files: FilesSelect<false> | FilesSelect<true>;
     audios: AudiosSelect<false> | AudiosSelect<true>;
     'resume-customers': ResumeCustomersSelect<false> | ResumeCustomersSelect<true>;
     'resume-documents': ResumeDocumentsSelect<false> | ResumeDocumentsSelect<true>;
@@ -177,8 +202,6 @@ export interface Config {
     'resume-skill-tags': ResumeSkillTagsSelect<false> | ResumeSkillTagsSelect<true>;
     'document-references': DocumentReferencesSelect<false> | DocumentReferencesSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
-    exports: ExportsSelect<false> | ExportsSelect<true>;
-    'payload-imports': PayloadImportsSelect<false> | PayloadImportsSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -212,9 +235,15 @@ export interface Config {
     tasks: {
       generateDocumentThumbnails: TaskGenerateDocumentThumbnails;
       generateVideoThumbnails: TaskGenerateVideoThumbnails;
-      calculateSkillTagInterval: TaskCalculateSkillTagInterval;
-      calculateSkillTagType: TaskCalculateSkillTagType;
+      generateAudioPeaks: TaskGenerateAudioPeaks;
+      calculateSkillTag: TaskCalculateSkillTag;
+      calculateReadingTime: TaskCalculateReadingTime;
+      generateMeta: TaskGenerateMeta;
+      processImage: TaskProcessImage;
+      syncReferences: TaskSyncReferences;
+      revalidateDocument: TaskRevalidateDocument;
       generateBlogPostExcerpt: TaskGenerateBlogPostExcerpt;
+      generateBlogPostAudio: TaskGenerateBlogPostAudio;
       generateLocalizedResumeDocument: TaskGenerateLocalizedResumeDocument;
       generateResumeFilename: TaskGenerateResumeFilename;
       buildLocalizedResumeData: TaskBuildLocalizedResumeData;
@@ -226,8 +255,8 @@ export interface Config {
       heartbeatPing: TaskHeartbeatPing;
       seedCollection: TaskSeedCollection;
       syncSkillSorting: TaskSyncSkillSorting;
-      createCollectionExport: TaskCreateCollectionExport;
-      createCollectionImport: TaskCreateCollectionImport;
+      buildRouteIndex: TaskBuildRouteIndex;
+      regenerate: TaskRegenerate;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -312,12 +341,7 @@ export interface FeatureCardsBlock {
         size: 'third' | 'half' | 'twoThirds' | 'full';
         color:
           | 'primary'
-          | 'secondary'
-          | 'slate'
           | 'gray'
-          | 'zinc'
-          | 'neutral'
-          | 'stone'
           | 'red'
           | 'orange'
           | 'amber'
@@ -364,32 +388,53 @@ export interface MediaImage {
   id: string;
   checksum?: string | null;
   alt?: string | null;
-  credits?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
+  /**
+   * Shown on the legal page wherever this file is used on the site.
+   */
+  attribution?: {
+    authorName?: string | null;
+    authorURL?: string | null;
+    studioName?: string | null;
+    studioURL?: string | null;
+    license?:
+      | (
+          | 'all-rights-reserved'
+          | 'own-work'
+          | 'unsplash'
+          | 'pexels'
+          | 'pixabay'
+          | 'public-domain'
+          | 'cc0-1.0'
+          | 'cc-by-4.0'
+          | 'cc-by-sa-4.0'
+          | 'cc-by-nd-4.0'
+          | 'cc-by-nc-4.0'
+          | 'cc-by-nc-sa-4.0'
+          | 'cc-by-nc-nd-4.0'
+          | 'mit'
+          | 'ofl-1.1'
+          | 'royalty-free'
+          | 'other'
+        )
+      | null;
+    notes?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
         version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
   blurDataURL?: string | null;
-  generatorFlags?: (
-    | 'resume-asset'
-    | 'thumbnail'
-    | 'document'
-    | 'audio-thumbnail'
-    | 'video-thumbnail'
-    | 'document-thumbnail'
-    | 'unsplash-import'
-    | 'seeded-dummy'
-  )[];
+  generatorFlags?: GeneratorFlag[];
   prefix?: string | null;
   _objectKey?: string | null;
   updatedAt: string;
@@ -419,7 +464,7 @@ export interface MediaImage {
  * via the `definition` "LinkFieldData".
  */
 export interface LinkFieldData {
-  linkType: 'internal' | 'custom';
+  linkType: LinkType;
   newTab?: boolean | null;
   iconOnly?: boolean | null;
   doc?:
@@ -449,7 +494,7 @@ export interface Page {
   title: string;
   protected: boolean;
   slug: string;
-  layout?: PageLayout;
+  layout: PageLayout;
   hero?: {
     slides?:
       | {
@@ -498,55 +543,7 @@ export interface Page {
       [k: string]: unknown;
     } | null;
   };
-  content?:
-    | (
-        | CodeBlock
-        | FeatureCardsBlock
-        | HighlightBoxBlock
-        | LinkGroupBlock
-        | RichTextBlock
-        | LegalPublisherBlock
-        | LegalAuthorshipsBlock
-        | ResumeAboutMeBlock
-        | ResumeContactBlock
-        | ResumeCustomersBlock
-        | ResumeDownloadsBlock
-        | ResumeExperienceBlock
-        | ResumeProjectsBlock
-        | TrendingBlogPostsBlock
-      )[]
-    | null;
-  /**
-   * This field group contains meta information for SEO purposes.
-   * It includes fields for title, description, and SERP optimization.
-   */
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-  };
-  generatorFlags?: (
-    | 'resume-asset'
-    | 'thumbnail'
-    | 'document'
-    | 'audio-thumbnail'
-    | 'video-thumbnail'
-    | 'document-thumbnail'
-    | 'unsplash-import'
-    | 'seeded-dummy'
-  )[];
-  updatedAt: string;
-  createdAt: string;
-  deletedAt?: string | null;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "videos".
- */
-export interface MediaVideo {
-  id: string;
-  checksum?: string | null;
-  credits?: {
+  richText?: {
     root: {
       type: string;
       children: {
@@ -561,22 +558,175 @@ export interface MediaVideo {
     };
     [k: string]: unknown;
   } | null;
+  sections?:
+    | (
+        | CodeBlock
+        | FeatureCardsBlock
+        | HighlightBoxBlock
+        | RichTextBlock
+        | ResumeFeatureCardsBlock
+        | TrendingBlogPostsBlock
+        | ResumeAboutMeBlock
+        | ResumeContactBlock
+        | ResumeCustomersBlock
+        | ResumeDownloadsBlock
+        | ResumeExperienceBlock
+        | ResumeProjectsBlock
+      )[]
+    | null;
+  links?: LinkGroupData;
+  /**
+   *
+   *       This field group contains meta information for SEO purposes.
+   *       It includes fields for title, description, and SERP optimization.
+   *
+   */
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+  };
+  generatorFlags?: GeneratorFlag[];
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "videos".
+ */
+export interface MediaVideo {
+  id: string;
+  checksum?: string | null;
+  /**
+   * Shown on the legal page wherever this file is used on the site.
+   */
+  attribution?: {
+    authorName?: string | null;
+    authorURL?: string | null;
+    studioName?: string | null;
+    studioURL?: string | null;
+    license?:
+      | (
+          | 'all-rights-reserved'
+          | 'own-work'
+          | 'unsplash'
+          | 'pexels'
+          | 'pixabay'
+          | 'public-domain'
+          | 'cc0-1.0'
+          | 'cc-by-4.0'
+          | 'cc-by-sa-4.0'
+          | 'cc-by-nd-4.0'
+          | 'cc-by-nc-4.0'
+          | 'cc-by-nc-sa-4.0'
+          | 'cc-by-nc-nd-4.0'
+          | 'mit'
+          | 'ofl-1.1'
+          | 'royalty-free'
+          | 'other'
+        )
+      | null;
+    notes?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
+  /**
+   * A WebVTT file, shown as the video’s captions.
+   */
+  captions?: (string | null) | MediaFile;
   thumbnails?:
     | {
         relationTo: 'images';
         value: string | MediaImage;
       }[]
     | null;
-  generatorFlags?: (
-    | 'resume-asset'
-    | 'thumbnail'
-    | 'document'
-    | 'audio-thumbnail'
-    | 'video-thumbnail'
-    | 'document-thumbnail'
-    | 'unsplash-import'
-    | 'seeded-dummy'
-  )[];
+  generatorFlags?: GeneratorFlag[];
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "files".
+ */
+export interface MediaFile {
+  id: string;
+  checksum?: string | null;
+  /**
+   * Shown on the legal page wherever this file is used on the site.
+   */
+  attribution?: {
+    authorName?: string | null;
+    authorURL?: string | null;
+    studioName?: string | null;
+    studioURL?: string | null;
+    license?:
+      | (
+          | 'all-rights-reserved'
+          | 'own-work'
+          | 'unsplash'
+          | 'pexels'
+          | 'pixabay'
+          | 'public-domain'
+          | 'cc0-1.0'
+          | 'cc-by-4.0'
+          | 'cc-by-sa-4.0'
+          | 'cc-by-nd-4.0'
+          | 'cc-by-nc-4.0'
+          | 'cc-by-nc-sa-4.0'
+          | 'cc-by-nc-nd-4.0'
+          | 'mit'
+          | 'ofl-1.1'
+          | 'royalty-free'
+          | 'other'
+        )
+      | null;
+    notes?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
+  thumbnails?:
+    | {
+        relationTo: 'images';
+        value: string | MediaImage;
+      }[]
+    | null;
+  generatorFlags?: GeneratorFlag[];
   prefix?: string | null;
   _objectKey?: string | null;
   updatedAt: string;
@@ -617,16 +767,6 @@ export interface HighlightBoxBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LinkGroupBlock".
- */
-export interface LinkGroupBlock {
-  links?: LinkGroupData;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'LinkGroupBlock';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "RichTextBlock".
  */
 export interface RichTextBlock {
@@ -651,21 +791,32 @@ export interface RichTextBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LegalPublisherBlock".
+ * via the `definition` "ResumeFeatureCardsBlock".
  */
-export interface LegalPublisherBlock {
+export interface ResumeFeatureCardsBlock {
   id?: string | null;
   blockName?: string | null;
-  blockType: 'LegalPublisherBlock';
+  blockType: 'ResumeFeatureCardsBlock';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LegalAuthorshipsBlock".
+ * via the `definition` "TrendingBlogPostsBlock".
  */
-export interface LegalAuthorshipsBlock {
+export interface TrendingBlogPostsBlock {
+  /**
+   * Optional heading shown above the trending blog posts.
+   */
+  heading?: {
+    en?: string | null;
+    de?: string | null;
+  };
+  /**
+   * How many trending blog posts to display in this block.
+   */
+  postCount?: number | null;
   id?: string | null;
   blockName?: string | null;
-  blockType: 'LegalAuthorshipsBlock';
+  blockType: 'TrendingBlogPostsBlock';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -841,26 +992,6 @@ export interface ResumeProjectsBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TrendingBlogPostsBlock".
- */
-export interface TrendingBlogPostsBlock {
-  /**
-   * Optional heading shown above the trending blog posts.
-   */
-  heading?: {
-    en?: string | null;
-    de?: string | null;
-  };
-  /**
-   * How many trending blog posts to display in this block.
-   */
-  postCount?: number | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'TrendingBlogPostsBlock';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts".
  */
 export interface BlogPostData {
@@ -907,6 +1038,13 @@ export interface BlogPostData {
   };
   readingTime?: number | null;
   wordCount?: number | null;
+  /**
+   * Read aloud by OpenAI text-to-speech whenever a published post’s title or text changes.
+   */
+  audio?: {
+    file?: (string | null) | MediaAudio;
+    sourceHash?: string | null;
+  };
   content?: {
     root: {
       type: string;
@@ -942,23 +1080,16 @@ export interface BlogPostData {
   } | null;
   links?: LinkGroupData;
   /**
-   * This field group contains meta information for SEO purposes.
-   * It includes fields for title, description, and SERP optimization.
+   *
+   *       This field group contains meta information for SEO purposes.
+   *       It includes fields for title, description, and SERP optimization.
+   *
    */
   meta?: {
     title?: string | null;
     description?: string | null;
   };
-  generatorFlags?: (
-    | 'resume-asset'
-    | 'thumbnail'
-    | 'document'
-    | 'audio-thumbnail'
-    | 'video-thumbnail'
-    | 'document-thumbnail'
-    | 'unsplash-import'
-    | 'seeded-dummy'
-  )[];
+  generatorFlags?: GeneratorFlag[];
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -1027,27 +1158,98 @@ export interface Topic {
     totalDocs?: number;
   };
   /**
-   * This field group contains meta information for SEO purposes.
-   * It includes fields for title, description, and SERP optimization.
+   *
+   *       This field group contains meta information for SEO purposes.
+   *       It includes fields for title, description, and SERP optimization.
+   *
    */
   meta?: {
     title?: string | null;
     description?: string | null;
   };
-  generatorFlags?: (
-    | 'resume-asset'
-    | 'thumbnail'
-    | 'document'
-    | 'audio-thumbnail'
-    | 'video-thumbnail'
-    | 'document-thumbnail'
-    | 'unsplash-import'
-    | 'seeded-dummy'
-  )[];
+  generatorFlags?: GeneratorFlag[];
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audios".
+ */
+export interface MediaAudio {
+  id: string;
+  checksum?: string | null;
+  peaks?: number[];
+  /**
+   * Shown on the legal page wherever this file is used on the site.
+   */
+  attribution?: {
+    authorName?: string | null;
+    authorURL?: string | null;
+    studioName?: string | null;
+    studioURL?: string | null;
+    license?:
+      | (
+          | 'all-rights-reserved'
+          | 'own-work'
+          | 'unsplash'
+          | 'pexels'
+          | 'pixabay'
+          | 'public-domain'
+          | 'cc0-1.0'
+          | 'cc-by-4.0'
+          | 'cc-by-sa-4.0'
+          | 'cc-by-nd-4.0'
+          | 'cc-by-nc-4.0'
+          | 'cc-by-nc-sa-4.0'
+          | 'cc-by-nc-nd-4.0'
+          | 'mit'
+          | 'ofl-1.1'
+          | 'royalty-free'
+          | 'other'
+        )
+      | null;
+    notes?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
+  generatorFlags?: GeneratorFlag[];
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LinkGroupBlock".
+ */
+export interface LinkGroupBlock {
+  links?: LinkGroupData;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'LinkGroupBlock';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1092,6 +1294,24 @@ export interface TwoColumnContentBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LegalPublisherInformationBlock".
+ */
+export interface LegalPublisherInformationBlock {
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'LegalPublisherInformationBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LegalAttributionsBlock".
+ */
+export interface LegalAttributionsBlock {
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'LegalAttributionsBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
@@ -1127,101 +1347,25 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "documents".
+ * via the `definition` "nav-menus".
  */
-export interface MediaDocument {
+export interface NavMenu {
   id: string;
-  checksum?: string | null;
-  credits?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  thumbnails?:
-    | {
-        relationTo: 'images';
-        value: string | MediaImage;
-      }[]
-    | null;
-  generatorFlags?: (
-    | 'resume-asset'
-    | 'thumbnail'
-    | 'document'
-    | 'audio-thumbnail'
-    | 'video-thumbnail'
-    | 'document-thumbnail'
-    | 'unsplash-import'
-    | 'seeded-dummy'
-  )[];
-  prefix?: string | null;
-  _objectKey?: string | null;
+  protected: boolean;
+  slug: string;
+  /**
+   * This field servers as description for the admin panel and won't be visible in the frontend.
+   */
+  description?: string | null;
+  /**
+   * This value will either get rendered as heading or aria label
+   */
+  title: string;
+  entries?: NavEntries;
   updatedAt: string;
   createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "audios".
- */
-export interface MediaAudio {
-  id: string;
-  checksum?: string | null;
-  credits?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  generatorFlags?: (
-    | 'resume-asset'
-    | 'thumbnail'
-    | 'document'
-    | 'audio-thumbnail'
-    | 'video-thumbnail'
-    | 'document-thumbnail'
-    | 'unsplash-import'
-    | 'seeded-dummy'
-  )[];
-  prefix?: string | null;
-  _objectKey?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1233,16 +1377,7 @@ export interface ResumeCustomerData {
   title: string;
   slug: string;
   svg?: string | null;
-  generatorFlags?: (
-    | 'resume-asset'
-    | 'thumbnail'
-    | 'document'
-    | 'audio-thumbnail'
-    | 'video-thumbnail'
-    | 'document-thumbnail'
-    | 'unsplash-import'
-    | 'seeded-dummy'
-  )[];
+  generatorFlags?: GeneratorFlag[];
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -1260,12 +1395,12 @@ export interface ResumeDocumentData {
   checksum_en?: string | null;
   checksum_de?: string | null;
   document_en?: {
-    relationTo: 'documents';
-    value: string | MediaDocument;
+    relationTo: 'files';
+    value: string | MediaFile;
   } | null;
   document_de?: {
-    relationTo: 'documents';
-    value: string | MediaDocument;
+    relationTo: 'files';
+    value: string | MediaFile;
   } | null;
   thumbnails_en?:
     | {
@@ -1297,16 +1432,7 @@ export interface ResumeDocumentData {
     | number
     | boolean
     | null;
-  generatorFlags?: (
-    | 'resume-asset'
-    | 'thumbnail'
-    | 'document'
-    | 'audio-thumbnail'
-    | 'video-thumbnail'
-    | 'document-thumbnail'
-    | 'unsplash-import'
-    | 'seeded-dummy'
-  )[];
+  generatorFlags?: GeneratorFlag[];
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1364,9 +1490,15 @@ export interface PayloadJob {
           | 'inline'
           | 'generateDocumentThumbnails'
           | 'generateVideoThumbnails'
-          | 'calculateSkillTagInterval'
-          | 'calculateSkillTagType'
+          | 'generateAudioPeaks'
+          | 'calculateSkillTag'
+          | 'calculateReadingTime'
+          | 'generateMeta'
+          | 'processImage'
+          | 'syncReferences'
+          | 'revalidateDocument'
           | 'generateBlogPostExcerpt'
+          | 'generateBlogPostAudio'
           | 'generateLocalizedResumeDocument'
           | 'generateResumeFilename'
           | 'buildLocalizedResumeData'
@@ -1378,8 +1510,8 @@ export interface PayloadJob {
           | 'heartbeatPing'
           | 'seedCollection'
           | 'syncSkillSorting'
-          | 'createCollectionExport'
-          | 'createCollectionImport'
+          | 'buildRouteIndex'
+          | 'regenerate'
           | 'schedulePublish';
         taskID: string;
         input?:
@@ -1419,9 +1551,15 @@ export interface PayloadJob {
         | 'inline'
         | 'generateDocumentThumbnails'
         | 'generateVideoThumbnails'
-        | 'calculateSkillTagInterval'
-        | 'calculateSkillTagType'
+        | 'generateAudioPeaks'
+        | 'calculateSkillTag'
+        | 'calculateReadingTime'
+        | 'generateMeta'
+        | 'processImage'
+        | 'syncReferences'
+        | 'revalidateDocument'
         | 'generateBlogPostExcerpt'
+        | 'generateBlogPostAudio'
         | 'generateLocalizedResumeDocument'
         | 'generateResumeFilename'
         | 'buildLocalizedResumeData'
@@ -1433,8 +1571,8 @@ export interface PayloadJob {
         | 'heartbeatPing'
         | 'seedCollection'
         | 'syncSkillSorting'
-        | 'createCollectionExport'
-        | 'createCollectionImport'
+        | 'buildRouteIndex'
+        | 'regenerate'
         | 'schedulePublish'
       )
     | null;
@@ -1511,16 +1649,7 @@ export interface ResumeJobData {
         value: string | ResumeSkillTagData;
       }[]
     | null;
-  generatorFlags?: (
-    | 'resume-asset'
-    | 'thumbnail'
-    | 'document'
-    | 'audio-thumbnail'
-    | 'video-thumbnail'
-    | 'document-thumbnail'
-    | 'unsplash-import'
-    | 'seeded-dummy'
-  )[];
+  generatorFlags?: GeneratorFlag[];
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -1532,7 +1661,6 @@ export interface ResumeJobData {
  */
 export interface ResumeSkillTagData {
   id: string;
-  _order?: string | null;
   icon?: string | null;
   title: string;
   slug: string;
@@ -1548,18 +1676,10 @@ export interface ResumeSkillTagData {
     hasNextPage?: boolean;
     totalDocs?: number;
   };
-  generatorFlags?: (
-    | 'resume-asset'
-    | 'thumbnail'
-    | 'document'
-    | 'audio-thumbnail'
-    | 'video-thumbnail'
-    | 'document-thumbnail'
-    | 'unsplash-import'
-    | 'seeded-dummy'
-  )[];
-  updatedAt: string;
+  generatorFlags?: GeneratorFlag[];
   createdAt: string;
+  updatedAt: string;
+  deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
 }
 /**
@@ -1608,16 +1728,7 @@ export interface ResumeSkillData {
         value: string | ResumeSkillTagData;
       }[]
     | null;
-  generatorFlags?: (
-    | 'resume-asset'
-    | 'thumbnail'
-    | 'document'
-    | 'audio-thumbnail'
-    | 'video-thumbnail'
-    | 'document-thumbnail'
-    | 'unsplash-import'
-    | 'seeded-dummy'
-  )[];
+  generatorFlags?: GeneratorFlag[];
   createdAt: string;
   updatedAt: string;
   deletedAt?: string | null;
@@ -1656,16 +1767,7 @@ export interface ResumeProjectData {
         value: string | MediaImage;
       }[]
     | null;
-  generatorFlags?: (
-    | 'resume-asset'
-    | 'thumbnail'
-    | 'document'
-    | 'audio-thumbnail'
-    | 'video-thumbnail'
-    | 'document-thumbnail'
-    | 'unsplash-import'
-    | 'seeded-dummy'
-  )[];
+  generatorFlags?: GeneratorFlag[];
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -1750,82 +1852,6 @@ export interface Redirect {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "exports".
- */
-export interface Export {
-  id: string;
-  name?: string | null;
-  format: 'csv' | 'json';
-  limit?: number | null;
-  page?: number | null;
-  sort?: string | null;
-  sortOrder?: ('asc' | 'desc') | null;
-  drafts?: ('yes' | 'no') | null;
-  selectionToUse?: ('currentSelection' | 'currentFilters' | 'all') | null;
-  fields?: string[] | null;
-  collectionSlug: string;
-  where?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-imports".
- */
-export interface PayloadImport {
-  id: string;
-  collectionSlug: string;
-  importMode?: ('create' | 'update' | 'upsert') | null;
-  matchField?: string | null;
-  status?: ('pending' | 'completed' | 'partial' | 'failed') | null;
-  summary?: {
-    imported?: number | null;
-    updated?: number | null;
-    total?: number | null;
-    issues?: number | null;
-    issueDetails?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-  };
-  prefix?: string | null;
-  _objectKey?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
@@ -1848,6 +1874,10 @@ export interface PayloadLockedDocument {
         value: string | User;
       } | null)
     | ({
+        relationTo: 'nav-menus';
+        value: string | NavMenu;
+      } | null)
+    | ({
         relationTo: 'images';
         value: string | MediaImage;
       } | null)
@@ -1856,8 +1886,8 @@ export interface PayloadLockedDocument {
         value: string | MediaVideo;
       } | null)
     | ({
-        relationTo: 'documents';
-        value: string | MediaDocument;
+        relationTo: 'files';
+        value: string | MediaFile;
       } | null)
     | ({
         relationTo: 'audios';
@@ -1951,6 +1981,12 @@ export interface PostsSelect<T extends boolean = true> {
       };
   readingTime?: T;
   wordCount?: T;
+  audio?:
+    | T
+    | {
+        file?: T;
+        sourceHash?: T;
+      };
   content?: T;
   excerpt?: T;
   links?: T | LinkGroupDataSelect<T>;
@@ -2046,7 +2082,9 @@ export interface PagesSelect<T extends boolean = true> {
         contentType?: T;
         content?: T;
       };
-  content?: T | {};
+  richText?: T;
+  sections?: T | {};
+  links?: T | LinkGroupDataSelect<T>;
   meta?:
     | T
     | {
@@ -2087,12 +2125,51 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "nav-menus_select".
+ */
+export interface NavMenusSelect<T extends boolean = true> {
+  protected?: T;
+  slug?: T;
+  description?: T;
+  title?: T;
+  entries?: T | NavEntriesSelect<T>;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "NavEntries_select".
+ */
+export interface NavEntriesSelect<T extends boolean = true> {
+  linkType?: T;
+  newTab?: T;
+  iconOnly?: T;
+  doc?: T;
+  url?: T;
+  iconBefore?: T;
+  text?: T;
+  iconAfter?: T;
+  id?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "images_select".
  */
 export interface ImagesSelect<T extends boolean = true> {
   checksum?: T;
   alt?: T;
-  credits?: T;
+  attribution?:
+    | T
+    | {
+        authorName?: T;
+        authorURL?: T;
+        studioName?: T;
+        studioURL?: T;
+        license?: T;
+        notes?: T;
+      };
   blurDataURL?: T;
   generatorFlags?: T;
   prefix?: T;
@@ -2129,7 +2206,17 @@ export interface ImagesSelect<T extends boolean = true> {
  */
 export interface VideosSelect<T extends boolean = true> {
   checksum?: T;
-  credits?: T;
+  attribution?:
+    | T
+    | {
+        authorName?: T;
+        authorURL?: T;
+        studioName?: T;
+        studioURL?: T;
+        license?: T;
+        notes?: T;
+      };
+  captions?: T;
   thumbnails?: T;
   generatorFlags?: T;
   prefix?: T;
@@ -2148,11 +2235,20 @@ export interface VideosSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "documents_select".
+ * via the `definition` "files_select".
  */
-export interface DocumentsSelect<T extends boolean = true> {
+export interface FilesSelect<T extends boolean = true> {
   checksum?: T;
-  credits?: T;
+  attribution?:
+    | T
+    | {
+        authorName?: T;
+        authorURL?: T;
+        studioName?: T;
+        studioURL?: T;
+        license?: T;
+        notes?: T;
+      };
   thumbnails?: T;
   generatorFlags?: T;
   prefix?: T;
@@ -2175,7 +2271,17 @@ export interface DocumentsSelect<T extends boolean = true> {
  */
 export interface AudiosSelect<T extends boolean = true> {
   checksum?: T;
-  credits?: T;
+  peaks?: T;
+  attribution?:
+    | T
+    | {
+        authorName?: T;
+        authorURL?: T;
+        studioName?: T;
+        studioURL?: T;
+        license?: T;
+        notes?: T;
+      };
   generatorFlags?: T;
   prefix?: T;
   _objectKey?: T;
@@ -2293,7 +2399,6 @@ export interface ResumeSkillsSelect<T extends boolean = true> {
  * via the `definition` "resume-skill-tags_select".
  */
 export interface ResumeSkillTagsSelect<T extends boolean = true> {
-  _order?: T;
   icon?: T;
   title?: T;
   slug?: T;
@@ -2302,8 +2407,9 @@ export interface ResumeSkillTagsSelect<T extends boolean = true> {
   relatedJobs?: T;
   relatedSkills?: T;
   generatorFlags?: T;
-  updatedAt?: T;
   createdAt?: T;
+  updatedAt?: T;
+  deletedAt?: T;
   _status?: T;
 }
 /**
@@ -2334,66 +2440,6 @@ export interface RedirectsSelect<T extends boolean = true> {
   origin?: T;
   updatedAt?: T;
   createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "exports_select".
- */
-export interface ExportsSelect<T extends boolean = true> {
-  name?: T;
-  format?: T;
-  limit?: T;
-  page?: T;
-  sort?: T;
-  sortOrder?: T;
-  drafts?: T;
-  selectionToUse?: T;
-  fields?: T;
-  collectionSlug?: T;
-  where?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-imports_select".
- */
-export interface PayloadImportsSelect<T extends boolean = true> {
-  collectionSlug?: T;
-  importMode?: T;
-  matchField?: T;
-  status?: T;
-  summary?:
-    | T
-    | {
-        imported?: T;
-        updated?: T;
-        total?: T;
-        issues?: T;
-        issueDetails?: T;
-      };
-  prefix?: T;
-  _objectKey?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2469,7 +2515,6 @@ export interface SiteSettings {
   id: string;
   general: GeneralSettings;
   header?: HeaderSettings;
-  footer?: FooterSettings;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2502,7 +2547,7 @@ export interface GeneralSettings {
    * This description is used for generating website metadata.  This description is also used as fallback if no document description is available.
    */
   description?: string | null;
-  defaultOpengraphImage?:
+  fallbackOgBackground?:
     | {
         slideType?: ('image' | 'video' | 'shader') | null;
         /**
@@ -2574,48 +2619,28 @@ export interface HeaderSettings {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FooterSettings".
- */
-export interface FooterSettings {
-  column1?: {
-    isActive?: boolean | null;
-    title?: string | null;
-    entries?: NavEntries;
-  };
-  column2?: {
-    isActive?: boolean | null;
-    title?: string | null;
-    entries?: NavEntries;
-  };
-  column3?: {
-    isActive?: boolean | null;
-    title?: string | null;
-    entries?: NavEntries;
-  };
-  legalPages?: {
-    entries?: NavEntries;
-  };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "settings-pdf-builder".
  */
 export interface PDFGeneratorSettings {
   id: string;
   /**
-   * The document name template for the documents collection.
-   * The document contains all meta data, file references and the data which was used to generate the PDFs.
+   *
+   *             The document name template for the documents collection.
+   *             The document contains all meta data, file references and the data which was used to generate the PDFs.
+   *
    */
   documentTitleTemplate: string;
   /**
-   * The filename template for the generated PDF which must satisfy both locales and result in two different filenames.
-   * To get an full overview of all available variables or filter functions use the info icon.
+   *
+   *             The filename template for the generated PDF which must satisfy both locales and result in two different filenames.
+   *             To get an full overview of all available variables or filter functions use the info icon.
+   *
    */
   filenameTemplate: string;
   generateThrottle?: number | null;
   timeoutBetweenJobs?: number | null;
   maximumRetries: number;
-  skillSorting?: SkillSorting;
+  skillSorting: SkillSorting;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2654,8 +2679,10 @@ export interface SkillEntrySortable {
 export interface GlobalUserSettings {
   id: string;
   /**
-   * Upload your profile picture here.
-   * You can choose between a regular and a duotone version.
+   *
+   *                 Upload your profile picture here.
+   *                 You can choose between a regular and a duotone version.
+   *
    */
   portrait?: {
     regular?: {
@@ -2687,11 +2714,13 @@ export interface GlobalUserSettings {
   taxID?: string | null;
   vatID?: string | null;
   duns?: string | null;
-  telephone?: string | null;
+  phoneNumber?: PhoneNumberData;
   email?: string | null;
   /**
-   * This section describes your address information.
-   * Those informations are also used on the legal-notice page.
+   *
+   *                 This section describes your address information.
+   *                 Those informations are also used on the legal-notice page.
+   *
    */
   address?: {
     en?: AddressData;
@@ -2712,8 +2741,10 @@ export interface GlobalUserSettings {
       }[]
     | null;
   /**
-   * This section describes the organization you work for.
-   * It can be used to generate structured data about your employment.
+   *
+   *                  This section describes the organization you work for.
+   *                  It can be used to generate structured data about your employment.
+   *
    */
   worksFor?: {
     name?: string | null;
@@ -2725,6 +2756,15 @@ export interface GlobalUserSettings {
   };
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PhoneNumberData".
+ */
+export interface PhoneNumberData {
+  value?: string | null;
+  formatted?: string | null;
+  uri?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2770,7 +2810,6 @@ export interface PayloadJobsStat {
 export interface SettingsSiteSelect<T extends boolean = true> {
   general?: T | GeneralSettingsSelect<T>;
   header?: T | HeaderSettingsSelect<T>;
-  footer?: T | FooterSettingsSelect<T>;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -2786,7 +2825,7 @@ export interface GeneralSettingsSelect<T extends boolean = true> {
   siteURL?: T;
   titleTemplate?: T;
   description?: T;
-  defaultOpengraphImage?:
+  fallbackOgBackground?:
     | T
     | {
         slideType?: T;
@@ -2809,53 +2848,6 @@ export interface GeneralSettingsSelect<T extends boolean = true> {
  */
 export interface HeaderSettingsSelect<T extends boolean = true> {
   mainNavigation?:
-    | T
-    | {
-        entries?: T | NavEntriesSelect<T>;
-      };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "NavEntries_select".
- */
-export interface NavEntriesSelect<T extends boolean = true> {
-  linkType?: T;
-  newTab?: T;
-  iconOnly?: T;
-  doc?: T;
-  url?: T;
-  iconBefore?: T;
-  text?: T;
-  iconAfter?: T;
-  id?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FooterSettings_select".
- */
-export interface FooterSettingsSelect<T extends boolean = true> {
-  column1?:
-    | T
-    | {
-        isActive?: T;
-        title?: T;
-        entries?: T | NavEntriesSelect<T>;
-      };
-  column2?:
-    | T
-    | {
-        isActive?: T;
-        title?: T;
-        entries?: T | NavEntriesSelect<T>;
-      };
-  column3?:
-    | T
-    | {
-        isActive?: T;
-        title?: T;
-        entries?: T | NavEntriesSelect<T>;
-      };
-  legalPages?:
     | T
     | {
         entries?: T | NavEntriesSelect<T>;
@@ -2907,7 +2899,7 @@ export interface SettingsGlobalUserSelect<T extends boolean = true> {
   taxID?: T;
   vatID?: T;
   duns?: T;
-  telephone?: T;
+  phoneNumber?: T | PhoneNumberDataSelect<T>;
   email?: T;
   address?:
     | T
@@ -2938,6 +2930,15 @@ export interface SettingsGlobalUserSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PhoneNumberData_select".
+ */
+export interface PhoneNumberDataSelect<T extends boolean = true> {
+  value?: T;
+  formatted?: T;
+  uri?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3010,7 +3011,9 @@ export interface CollectionsWidget {
  */
 export interface TaskGenerateDocumentThumbnails {
   input: {
-    documentId: string;
+    collection: string;
+    id: string;
+    ref?: string | null;
     maxThumbnails?: number | null;
   };
   output: {
@@ -3023,8 +3026,9 @@ export interface TaskGenerateDocumentThumbnails {
  */
 export interface TaskGenerateVideoThumbnails {
   input: {
-    videoId: string;
-    timestampInSeconds?: number | null;
+    collection: string;
+    id: string;
+    ref?: string | null;
   };
   output: {
     thumbnailIDs?: string[] | null;
@@ -3032,26 +3036,104 @@ export interface TaskGenerateVideoThumbnails {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TaskCalculateSkillTagInterval".
+ * via the `definition` "TaskGenerateAudioPeaks".
  */
-export interface TaskCalculateSkillTagInterval {
+export interface TaskGenerateAudioPeaks {
   input: {
-    skillTagId: string;
+    collection: string;
+    id: string;
+    ref?: string | null;
   };
   output: {
-    interval?: number | null;
+    updated?: boolean | null;
   };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TaskCalculateSkillTagType".
+ * via the `definition` "TaskCalculateSkillTag".
  */
-export interface TaskCalculateSkillTagType {
+export interface TaskCalculateSkillTag {
   input: {
-    skillTagId: string;
+    collection: string;
+    id: string;
+    ref?: string | null;
+    steps?: ('interval' | 'type')[] | null;
   };
   output: {
+    interval?: number | null;
     type?: string | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskCalculateReadingTime".
+ */
+export interface TaskCalculateReadingTime {
+  input: {
+    collection: string;
+    id: string;
+    ref?: string | null;
+  };
+  output: {
+    updated?: boolean | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskGenerateMeta".
+ */
+export interface TaskGenerateMeta {
+  input: {
+    collection: string;
+    id: string;
+    ref?: string | null;
+    steps?: ('title' | 'description')[] | null;
+  };
+  output: {
+    updated?: boolean | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskProcessImage".
+ */
+export interface TaskProcessImage {
+  input: {
+    collection: string;
+    id: string;
+    ref?: string | null;
+    steps?: ('sizes' | 'blur' | 'alt')[] | null;
+  };
+  output: {
+    updated?: boolean | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSyncReferences".
+ */
+export interface TaskSyncReferences {
+  input: {
+    collection: string;
+    id: string;
+    ref?: string | null;
+  };
+  output: {
+    references?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskRevalidateDocument".
+ */
+export interface TaskRevalidateDocument {
+  input: {
+    collection: string;
+    id: string;
+    ref?: string | null;
+  };
+  output: {
+    updated?: boolean | null;
   };
 }
 /**
@@ -3060,7 +3142,23 @@ export interface TaskCalculateSkillTagType {
  */
 export interface TaskGenerateBlogPostExcerpt {
   input: {
-    postId: string;
+    collection: string;
+    id: string;
+    ref?: string | null;
+  };
+  output: {
+    generated?: boolean | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskGenerateBlogPostAudio".
+ */
+export interface TaskGenerateBlogPostAudio {
+  input: {
+    collection: string;
+    id: string;
+    ref?: string | null;
   };
   output: {
     generated?: boolean | null;
@@ -3266,71 +3364,39 @@ export interface TaskSyncSkillSorting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TaskCreateCollectionExport".
+ * via the `definition` "TaskBuildRouteIndex".
  */
-export interface TaskCreateCollectionExport {
-  input: {
-    id: string;
-    name: string;
-    batchSize?: number | null;
-    collectionSlug:
-      | 'posts'
-      | 'topics'
-      | 'pages'
-      | 'users'
-      | 'images'
-      | 'videos'
-      | 'documents'
-      | 'audios'
-      | 'resume-customers'
-      | 'resume-documents'
-      | 'resume-jobs'
-      | 'resume-projects'
-      | 'resume-skills'
-      | 'resume-skill-tags'
-      | 'document-references'
-      | 'redirects'
-      | 'exports'
-      | 'payload-imports';
-    drafts?: ('yes' | 'no') | null;
-    exportCollection: string;
-    fields?: string[] | null;
-    format: 'csv' | 'json';
-    limit?: number | null;
-    locale?: string | null;
-    maxLimit?: number | null;
-    page?: number | null;
-    sort?: string | null;
-    userCollection?: string | null;
-    userID?: string | null;
-    where?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
+export interface TaskBuildRouteIndex {
+  input?: unknown;
+  output: {
+    paths?: number | null;
   };
-  output?: unknown;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TaskCreateCollectionImport".
+ * via the `definition` "TaskRegenerate".
  */
-export interface TaskCreateCollectionImport {
+export interface TaskRegenerate {
   input: {
-    importId: string;
-    importCollection: string;
-    userID?: string | null;
-    userCollection?: string | null;
-    batchSize?: number | null;
-    debug?: boolean | null;
-    defaultVersionStatus?: ('draft' | 'published') | null;
-    maxLimit?: number | null;
+    task:
+      | 'generateMeta'
+      | 'generateBlogPostExcerpt'
+      | 'calculateReadingTime'
+      | 'generateBlogPostAudio'
+      | 'processImage'
+      | 'generateVideoThumbnails'
+      | 'generateAudioPeaks'
+      | 'generateDocumentThumbnails'
+      | 'calculateSkillTag'
+      | 'syncReferences'
+      | 'revalidateDocument';
+    collection: string;
+    steps?: string[] | null;
+    ids?: string[] | null;
   };
-  output?: unknown;
+  output: {
+    queued?: number | null;
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3352,6 +3418,10 @@ export interface TaskSchedulePublish {
       | ({
           relationTo: 'pages';
           value: string | Page;
+        } | null)
+      | ({
+          relationTo: 'nav-menus';
+          value: string | NavMenu;
         } | null)
       | ({
           relationTo: 'resume-customers';

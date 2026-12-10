@@ -36,7 +36,7 @@ export const Image = memo(function ResumeProjectsSectionImage({
             : undefined
         }
         className={cn([
-          'relative rounded-sm border-4 border-primary bg-card',
+          'relative rounded-lg border-4 border-primary bg-card',
           'transition-all duration-300 ease-in-out',
           'w-full overflow-hidden md:h-full md:max-h-none md:w-auto',
           showImage ? 'max-h-[1000px]' : 'max-h-40',

@@ -1,4 +1,4 @@
-import type { BilingualLanguage } from '@/lib/i18n/shared'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
 
 import { translate } from './translate'
 

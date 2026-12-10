@@ -8,7 +8,9 @@ import type {
 } from 'payload'
 import { GroupField } from '@payloadcms/ui'
 
-import { type BilingualLanguage, eventName, generateFieldId } from './_shared'
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
+
+import { eventName, generateFieldId } from './_shared'
 
 export const FieldComponent: GroupFieldClientComponent = (props) => {
   const {
@@ -32,11 +34,13 @@ export const FieldComponent: GroupFieldClientComponent = (props) => {
   useEffect(() => {
     if (rootRef.current) return
     rootRef.current = document.getElementById(fieldId)
-    rootRef.current.addEventListener(eventName, (event: CustomEvent) => {
-      setCurrentLocale(event.detail.locale)
+    rootRef.current?.addEventListener(eventName, (event) => {
+      // SAFETY: only syncBilingualAddress dispatches this event, always as a CustomEvent
+      setCurrentLocale((event as CustomEvent<{ locale: BilingualLanguage }>).detail.locale)
     })
   }, [fieldId])
 
+  // SAFETY: the copy keeps the group field's shape; only each nested field's admin.hidden changes
   const modifiedField = {
     ...field,
     fields: field.fields.map((field) => ({

@@ -1,5 +1,7 @@
 import type { AccessArgs, CollectionConfig } from 'payload'
 
+import { isString } from 'lodash-es'
+
 import {
   hideVersionsTabForSingleVersion,
   SINGLE_VERSION_DRAFTS,
@@ -14,11 +16,17 @@ import { ToggleField } from '@/fields/Toggle'
 import { authenticated } from '@/lib/access/authenticated'
 import { authenticatedOrPublished } from '@/lib/access/authenticatedOrPublished'
 import { generatePreviewPath } from '@/lib/generatePreviewPath'
+import { enqueueGenerateMeta } from '@/lib/payloadHooks/enqueueGenerateMeta'
+import { routeIndexHooks } from '@/lib/payloadHooks/routeIndexHooks'
+import { seedActionsMenuItems } from '@/lib/seed/seedActionsMenuItems'
 import { AdminGroup } from '@/types/admin-panel'
 import { RESERVED_TOPIC_SLUGS } from '@/types/blog'
 import { CollectionData, CollectionSlug } from '@/types/collections'
+import { Topic } from '@/types/payload'
 
 import { revalidateBlogTopic } from './hooks/revalidateBlogTopic'
+
+const routeIndexHook = routeIndexHooks(CollectionSlug.BlogTopics)
 
 export const BlogTopics: CollectionConfig<CollectionSlug['BlogTopics']> = {
   slug: CollectionSlug.BlogTopics,
@@ -35,31 +43,19 @@ export const BlogTopics: CollectionConfig<CollectionSlug['BlogTopics']> = {
   admin: {
     useAsTitle: 'title',
     group: AdminGroup.Blog,
-    groupBy: true,
     pagination: {
       defaultLimit: 25,
       limits: [25, 50, 100],
     },
     livePreview: {
-      url: ({ data }) => generatePreviewPath(CollectionSlug.BlogTopics, data.slug),
+      url: ({ data }) => generatePreviewPath(CollectionSlug.BlogTopics, data.slug ?? ''),
     },
     preview: (data: Partial<CollectionData<CollectionSlug['BlogTopics']>>) =>
-      generatePreviewPath(CollectionSlug.BlogTopics, data.slug),
+      generatePreviewPath(CollectionSlug.BlogTopics, data.slug ?? ''),
     listSearchableFields: ['title', 'slug'],
-    defaultColumns: ['title', 'slug', 'highlighted'],
+    defaultColumns: ['title', 'slug', 'featured'],
     components: {
-      listMenuItems:
-        process.env.NODE_ENV !== 'production'
-          ? [
-              {
-                path: '@/components/AdminPanel/SeedActions#SeedActions',
-                clientProps: {
-                  collectionSlug: CollectionSlug.BlogTopics,
-                  collectionLabel: 'Topics',
-                },
-              },
-            ]
-          : [],
+      listMenuItems: seedActionsMenuItems(CollectionSlug.BlogTopics, 'Topics'),
       views: {
         edit: {
           versions: {
@@ -73,36 +69,47 @@ export const BlogTopics: CollectionConfig<CollectionSlug['BlogTopics']> = {
   },
   access: {
     create: authenticated,
-    delete: async ({
-      req: { user, payload },
-      id,
-    }: AccessArgs<CollectionData<CollectionSlug['BlogTopics']>>) => {
+    delete: async ({ req: { user, payload }, id, collectionConfig }: AccessArgs<Topic>) => {
       if (!user) return false
-      let references = 0
+
+      const slug = collectionConfig?.slug ?? CollectionSlug.BlogTopics
 
       try {
-        const { totalDocs } = await payload.find({
-          collection: CollectionSlug.BlogPosts,
+        const { totalDocs } = await payload.count({
+          collection: CollectionSlug.DocumentReferences,
           where: {
-            topics: {
-              contains: id,
-            },
+            and: [
+              {
+                targetCollection: {
+                  equals: slug,
+                },
+              },
+              {
+                targetId: {
+                  equals: id,
+                },
+              },
+            ],
           },
-          pagination: false,
         })
 
-        references += totalDocs
-      } catch (_) {
-        /* no references found */
-      }
+        return totalDocs === 0
+      } catch (error) {
+        payload.logger.error(error)
 
-      return references === 0
+        return false
+      }
     },
     read: authenticatedOrPublished,
     update: authenticated,
   },
   hooks: {
-    afterChange: [revalidateBlogTopic],
+    afterChange: [
+      revalidateBlogTopic,
+      enqueueGenerateMeta(CollectionSlug.BlogTopics),
+      routeIndexHook.afterChange,
+    ],
+    afterDelete: [routeIndexHook.afterDelete],
   },
   fields: [
     /* -------------- Main  Content -------------- */
@@ -111,6 +118,8 @@ export const BlogTopics: CollectionConfig<CollectionSlug['BlogTopics']> = {
       fields: [
         TitleField({
           listViewThumbnailPath: 'hero.slides.0.media.value',
+          // topic names are often short: AI
+          minLength: 1,
         }),
         ToggleField({
           name: 'featured',
@@ -122,12 +131,11 @@ export const BlogTopics: CollectionConfig<CollectionSlug['BlogTopics']> = {
 
     /* -------------- Sidebar Content -------------- */
     SlugField({
-      fieldToUse: 'title',
       overrides: {
         validate: (value: string | null | undefined) => {
           // this segment belongs to /blog/post/<slug>; a topic using it
           // would be unreachable
-          if (typeof value === 'string' && RESERVED_TOPIC_SLUGS.includes(value)) {
+          if (isString(value) && RESERVED_TOPIC_SLUGS.includes(value)) {
             return `"${value}" is reserved by the blog routes — choose another slug.`
           }
 

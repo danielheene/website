@@ -9,9 +9,16 @@ import { generateSlug } from '@/lib/generateSlug'
 
 type FieldComponentProps = {
   fieldToUse: string
+  protectedField?: string
 } & TextFieldClientProps
 
-const FieldComponent: React.FC<FieldComponentProps> = ({ fieldToUse, path, field }) => {
+const FieldComponent: React.FC<FieldComponentProps> = ({
+  fieldToUse,
+  protectedField,
+  path,
+  field,
+  readOnly,
+}) => {
   const { getDataByPath } = useForm()
 
   const generateValue = async () => {
@@ -20,6 +27,8 @@ const FieldComponent: React.FC<FieldComponentProps> = ({ fieldToUse, path, field
     if (data) return generateSlug(data)
   }
 
+  const isProtected = protectedField ? getDataByPath<boolean>(protectedField) : false
+
   return (
     <TextFieldWithLockAndGenerate
       hasLock={true}
@@ -27,6 +36,7 @@ const FieldComponent: React.FC<FieldComponentProps> = ({ fieldToUse, path, field
       generateFunction={generateValue}
       field={field}
       path={path}
+      readOnly={readOnly || isProtected}
     />
   )
 }

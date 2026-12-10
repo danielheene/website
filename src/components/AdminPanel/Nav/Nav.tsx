@@ -1,4 +1,3 @@
-import type { FC } from 'react'
 import { Suspense } from 'react'
 import type { ServerProps } from 'payload'
 
@@ -10,7 +9,7 @@ import { NavFooterSkeleton } from './NavFooter/NavFooterSkeleton'
 
 import './Nav.styles.css'
 
-export const Nav: FC<ServerProps> = (props) => {
+export const Nav = async (props: ServerProps) => {
   const { payload, permissions, user } = props
 
   if (!payload?.config || !permissions) return null

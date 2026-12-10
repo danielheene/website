@@ -4,19 +4,22 @@ import { useEffect, useState } from 'react'
 import type { ValueWithRelation } from 'payload'
 import { useField, useRowLabel } from '@payloadcms/ui'
 
+import { isString } from 'lodash-es'
+
 import { Icon } from '@/components/Icon'
 import type { LinkFieldDataLean } from '@/fields/Link/lib/resolveLinkTarget'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 
 type LinkEntryRowData = {
   link?: LinkFieldDataLean
   id?: string | null
 }
 
-const COLLECTION_LABELS: Record<string, string> = {
+const COLLECTION_LABELS = {
   pages: 'Page',
   posts: 'Post',
   topics: 'Topic',
-}
+} satisfies Record<string, string>
 
 /**
  * Collapsed-row label for a `LinkField()` array entry.
@@ -36,40 +39,43 @@ export const LinkRowLabel = () => {
     path: `${path}.link.doc`,
   })
 
-  const [fetchedTitle, setFetchedTitle] = useState<string | null>(null)
-
   const relationTo = docValue?.relationTo ?? null
   const docId = docValue?.value ?? null
+  const docKey = relationTo && docId ? `${relationTo}/${String(docId)}` : null
+
+  // the title fetched for a document, keyed so a changed link never shows the old one
+  const [fetched, setFetched] = useState<{ key: string; title: string | null }>()
+  const fetchedTitle = docKey && fetched?.key === docKey ? fetched.title : null
 
   useEffect(() => {
-    if (!relationTo || !docId) {
-      setFetchedTitle(null)
-
-      return
-    }
+    if (!relationTo || !docId || !docKey) return
 
     // If the doc is already populated in form state (object), no fetch needed —
     // the hint logic below reads it directly from `data.link.doc.value`.
     const link = data?.link
 
-    if (typeof link?.doc?.value === 'object' && link.doc.value != null) return
+    if (isNonNullObject(link?.doc?.value) && link.doc.value != null) return
 
     let cancelled = false
     fetch(`/api/${relationTo}/${docId}?depth=0&select[title]=true`, {
       credentials: 'include',
     })
       .then((res) => (res.ok ? res.json() : null))
-      .then((doc) => {
-        if (!cancelled) setFetchedTitle(doc?.title ?? null)
+      // oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses the REST response body
+      .then((doc: unknown) => {
+        const title =
+          isNonNullObject(doc) && 'title' in doc && isString(doc.title) ? doc.title : null
+
+        if (!cancelled) setFetched({ key: docKey, title })
       })
       .catch(() => {
-        if (!cancelled) setFetchedTitle(null)
+        if (!cancelled) setFetched({ key: docKey, title: null })
       })
 
     return () => {
       cancelled = true
     }
-  }, [relationTo, docId, data?.link])
+  }, [relationTo, docId, docKey, data?.link])
 
   const link = data?.link
   const number = (rowNumber ?? 0) + 1
@@ -87,21 +93,21 @@ export const LinkRowLabel = () => {
     const { relationTo: rel, value } = link.doc
     const collectionLabel = COLLECTION_LABELS[rel ?? ''] ?? rel ?? ''
 
-    const docTitle =
-      typeof value === 'object' && value != null
-        ? ((
-            value as {
-              title?: string
-              slug?: string
-            }
-          ).title ??
-          (
-            value as {
-              slug?: string
-            }
-          ).slug ??
-          null)
-        : (fetchedTitle ?? (typeof value === 'string' ? value : null))
+    // SAFETY: a populated link document; title and the configured title field are read as optional
+    const docTitle = isNonNullObject(value)
+      ? ((
+          value as {
+            title?: string
+            slug?: string
+          }
+        ).title ??
+        (
+          value as {
+            slug?: string
+          }
+        ).slug ??
+        null)
+      : (fetchedTitle ?? (isString(value) ? value : null))
 
     if (collectionLabel || docTitle) {
       hint = docTitle ? `[${collectionLabel}: ${docTitle}]` : `[${collectionLabel}]`

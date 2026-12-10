@@ -1,5 +1,7 @@
 import type { CollectionConfig, Config, Plugin } from 'payload'
 
+import { isString } from 'lodash-es'
+
 import { Redirects } from '@/collections/Redirects'
 import { normalizeRedirectPath } from '@/collections/Redirects/hooks/normalizeFromPath'
 import { generateContentPath } from '@/lib/generateContentPath'
@@ -33,12 +35,12 @@ const withSlugChangeRedirect = (collection: CollectionConfig): CollectionConfig 
 
         if (operation !== 'update') return doc
 
-        const previousSlug = previousDoc?.slug
-        const nextSlug = doc?.slug
+        const previousSlug: unknown = previousDoc?.slug
+        const nextSlug: unknown = doc?.slug
 
         if (
-          typeof previousSlug !== 'string' ||
-          typeof nextSlug !== 'string' ||
+          !isString(previousSlug) ||
+          !isString(nextSlug) ||
           !previousSlug ||
           previousSlug === nextSlug
         ) {
@@ -66,12 +68,13 @@ const withSlugChangeRedirect = (collection: CollectionConfig): CollectionConfig 
 
         // the relationTo union is generated per-collection; the slug is
         // validated by `tracked` above, so the cast is safe here
+        // SAFETY: tracked validated the slug above, and relationTo accepts every tracked collection
         const data = {
           from,
           type: 'reference',
           toDocument: {
             relationTo: collection.slug,
-            value: doc.id,
+            value: String(doc.id),
           },
           statusCode: '301',
           enabled: true,

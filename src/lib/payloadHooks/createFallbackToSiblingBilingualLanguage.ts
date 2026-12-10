@@ -1,11 +1,13 @@
 import type { FieldHook } from 'payload'
 
-export const createFallbackToSiblingBilingualLanguage = (locale: 'en' | 'de'): FieldHook => {
+import { isString } from 'lodash-es'
+
+import type { BilingualLanguage } from '@/types/bilingualLanguage'
+
+export const createFallbackToSiblingBilingualLanguage = (locale: BilingualLanguage): FieldHook => {
   return async ({ siblingData, value }) => {
     const siblingHasValue =
-      locale in siblingData &&
-      typeof siblingData[locale] === 'string' &&
-      siblingData[locale].trim() !== ''
+      locale in siblingData && isString(siblingData[locale]) && siblingData[locale].trim() !== ''
 
     const valueIsMissing = !value || value.trim() === ''
 

@@ -1,29 +1,42 @@
-import type { DefaultServerCellComponentProps, TextFieldClient } from 'payload'
+import type { Data, DefaultServerCellComponentProps, TextFieldClient } from 'payload'
 
-import { upperFirst } from 'lodash-es'
+import { isEmpty, isString, upperFirst } from 'lodash-es'
 
-import TitleCellClient from './TitleCell.client'
+import { LinkedTitleCell } from '@/components/AdminPanel/LinkedTitleCell'
 
-type TitleCellProps = DefaultServerCellComponentProps<TextFieldClient, string>
+type TitleCellProps = DefaultServerCellComponentProps<TextFieldClient, string> & {
+  viewType?: string
+}
 
-export const TitleCell = ({ rowData, cellData, field, collectionSlug }: TitleCellProps) => {
-  let titleValue: string
+export const TitleCell = ({
+  rowData,
+  cellData,
+  field,
+  collectionSlug,
+  link,
+  linkURL,
+  viewType,
+}: TitleCellProps) => {
+  let title: string
 
-  if (cellData && typeof cellData === 'string' && cellData.length > 0) {
-    titleValue = cellData
-  } else if ('name' in field && typeof field.name === 'string' && field.name.length > 0) {
-    titleValue = `<No ${upperFirst(field.name)}>`
+  if (isString(cellData) && !isEmpty(cellData)) {
+    title = cellData
+  } else if ('name' in field && isString(field.name) && !isEmpty(field.name)) {
+    title = `<No ${upperFirst(field.name)}>`
   } else {
-    titleValue = `<No Value>`
+    title = '<No Value>'
   }
 
   return (
-    <TitleCellClient
-      icon={typeof rowData.icon === 'string' ? rowData.icon : undefined}
-      titleValue={titleValue}
-      doc={JSON.parse(JSON.stringify(rowData))}
-      docID={rowData.id}
+    <LinkedTitleCell
+      title={title}
+      icon={isString(rowData?.icon) ? rowData.icon : undefined}
+      // SAFETY: plain JSON of the row, which crosses the server/client boundary and reaches `onSelect`
+      rowData={JSON.parse(JSON.stringify(rowData)) as Data}
       collectionSlug={collectionSlug}
+      link={link}
+      linkURL={linkURL}
+      viewType={viewType}
     />
   )
 }
