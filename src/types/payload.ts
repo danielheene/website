@@ -257,6 +257,7 @@ export interface Config {
       syncSkillSorting: TaskSyncSkillSorting;
       buildRouteIndex: TaskBuildRouteIndex;
       regenerate: TaskRegenerate;
+      rebuildReferenceIndex: TaskRebuildReferenceIndex;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -1512,6 +1513,7 @@ export interface PayloadJob {
           | 'syncSkillSorting'
           | 'buildRouteIndex'
           | 'regenerate'
+          | 'rebuildReferenceIndex'
           | 'schedulePublish';
         taskID: string;
         input?:
@@ -1573,6 +1575,7 @@ export interface PayloadJob {
         | 'syncSkillSorting'
         | 'buildRouteIndex'
         | 'regenerate'
+        | 'rebuildReferenceIndex'
         | 'schedulePublish'
       )
     | null;
@@ -3396,6 +3399,17 @@ export interface TaskRegenerate {
   };
   output: {
     queued?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskRebuildReferenceIndex".
+ */
+export interface TaskRebuildReferenceIndex {
+  input?: unknown;
+  output: {
+    documents?: number | null;
+    references?: number | null;
   };
 }
 /**

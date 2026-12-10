@@ -112,6 +112,23 @@ export const enqueueCollectionTasksAction = async (
   return { jobIds }
 }
 
+/** Queues `rebuildReferenceIndex` (the Document References list menu). */
+export const enqueueRebuildReferenceIndexAction = async (): Promise<{
+  jobId: string
+}> => {
+  await requireSession()
+
+  const payload = await getPayload({ config })
+
+  const job = await payload.jobs.queue({
+    task: TaskSlug.RebuildReferenceIndex,
+    queue: QueueSlug.Default,
+    input: {},
+  })
+
+  return { jobId: String(job.id) }
+}
+
 /** Queues `syncSkillSorting` (the Skills list menu and the PDF Generator global). */
 export const enqueueSyncSkillSortingAction = async (): Promise<{
   jobId: string

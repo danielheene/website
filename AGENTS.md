@@ -267,7 +267,8 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   outbound, feed and file links are tracked by one delegated listener (`UmamiLinkTracking`), so
   links need no handlers of their own; give a link `download` when it sends its own event.
 - **Plugins** (`src/plugins/`): `redirects` and `references` are local Payload plugins that add the
-  `Redirects` and `References` collections; `bun run refs:backfill` rebuilds the reference index.
+  `Redirects` and `References` collections; the Document References list menu (the
+  `rebuildReferenceIndex` task) or `bun run refs:rebuild` rebuilds the reference index.
   `documentTasks` adds the document-task entries to each applicable collection's ⋯ menus.
 - **Document tasks** (`src/lib/documentTasks/`): every field derived from a document after a save
   (meta title/description, excerpt, reading time, audio version, image sizes/blur/alt, video and

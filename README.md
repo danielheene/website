@@ -159,7 +159,7 @@ bun run dev:email        # React Email preview server (http://localhost:3005)
 | `bun run packages:lint` | Runs Syncpack to check dependency version consistency across packages. |
 | `bun run packages:update` | Updates dependency versions using Syncpack. |
 | `bun run prepare` | Installs Lefthook Git hooks. |
-| `bun run refs:backfill` | Rebuilds content reference index table. |
+| `bun run refs:rebuild` | Rebuilds the reference index (also in the Document References list menu). |
 | `bun run regenerate` | Queues a document task for every document of a collection: `bun run regenerate <task> <collection> [step ...]` (e.g. `generateMeta pages description`). |
 | `bun run release` | Runs semantic-release to calculate version, tag, and publish changelog. |
 | `bun run release:dry-run` | Runs semantic-release in dry-run mode. |
