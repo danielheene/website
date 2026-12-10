@@ -254,8 +254,10 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   `instrumentation.ts` (server, with `defaultIntegrations: false`: their `require()` patching
   crashes Turbopack builds on boot), `instrumentation-client.ts` (browser and admin) and
   `payload.config.ts` (job worker, outside Next). Errors arrive through `onRequestError`,
-  `app/global-error.tsx`, `ErrorBoundary` (tagged with its `name`) and `@payloadcms/plugin-sentry`
-  (hooks, access, jobs). Don't use `withSentryConfig`; source maps are uploaded by a `sentry-cli`
+  `app/global-error.tsx`, `ErrorBoundary` (tagged with its `name`), `@payloadcms/plugin-sentry`
+  (errors of API requests, through `afterError`) and the logger hook `reportJobErrors`: the job
+  runner catches task and workflow errors and only logs them, so that hook reports each failed
+  attempt (tagged `source: payload-jobs`). Don't use `withSentryConfig`; source maps are uploaded by a `sentry-cli`
   step in `build-and-deploy.yml` against the assembled `out/web`, which then deletes the client maps.
 - **Media attribution**: every media collection carries the `attribution` group
   (`AttributionField`, `src/fields/Attribution/`: author, studio/platform, license, notes).
