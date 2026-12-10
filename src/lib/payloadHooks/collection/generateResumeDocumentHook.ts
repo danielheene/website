@@ -1,6 +1,6 @@
 import type { CollectionAfterOperationHook, CollectionSlug } from 'payload'
 
-import { enqueueGenerateResumeDocument } from '@/lib/actions/enqueueGenerateResumeDocument'
+import { enqueueGenerateResumeDocument } from '@/lib/enqueueGenerateResumeDocument'
 
 // generic so one hook fits each résumé collection's slug-typed hook list
 export const generateResumeDocumentHook = async <TSlug extends CollectionSlug>({

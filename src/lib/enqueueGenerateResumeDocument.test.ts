@@ -116,6 +116,7 @@ describe('enqueueGenerateResumeDocument', () => {
 
     expect(result).toEqual({
       jobId: 'job-1',
+      waitUntil: expect.any(String),
     })
   })
 
@@ -271,6 +272,7 @@ describe('enqueueGenerateResumeDocument', () => {
         }),
       ).resolves.toEqual({
         jobId: 'job-1',
+        waitUntil: expect.any(String),
       })
 
       expect(afterMock).not.toHaveBeenCalled()

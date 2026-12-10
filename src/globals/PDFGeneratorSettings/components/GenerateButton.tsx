@@ -1,95 +1,76 @@
 'use client'
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Button, toast } from '@payloadcms/ui'
+import { Button, PopupList, toast, useModal } from '@payloadcms/ui'
 
 import { useServerSentEvents } from '@/components/hooks/use-server-sent-events'
-import { enqueueGenerateResumeDocument } from '@/lib/actions/enqueueGenerateResumeDocument'
+import { enqueueGenerateResumeDocumentNowAction } from '@/lib/actions/enqueueGenerateResumeDocument'
 import { extractErrorMessage } from '@/lib/extractErrorMessage'
 import type { ResumeGenerateProgress } from '@/lib/sse/channels'
 import { resumeGenerateChannel } from '@/lib/sse/channels'
 
-/**
- * How long to wait for a terminal SSE message before assuming the job
- * already finished. The job is triggered via `after()` and can complete
- * (publishing its terminal message) before the client has opened its SSE
- * subscription — Redis pub/sub has no replay, so that message would
- * otherwise be lost and the toast would stay stuck on "Queued…" forever.
- * Same rationale/value as `SeedActions`.
- */
-const TERMINAL_MESSAGE_TIMEOUT_MS = 5000
+import { ENQUEUE_GENERATE_MODAL_SLUG, EnqueueGenerateModal } from './EnqueueGenerateModal'
 
+/**
+ * Generate (and Generate Now in its menu) queues a résumé generation that starts right away and
+ * follows its progress over SSE; Enqueue Generate opens a dialog that schedules one with its own
+ * timing and retries. The worker picks a job up on its next poll, after the subscription is open,
+ * so no message is missed. A failed attempt doesn't end the subscription: Payload retries the job
+ * while attempts remain, and those attempts publish to the same channel.
+ */
 const GenerateButton = () => {
   const router = useRouter()
+  const { openModal } = useModal()
   const [jobId, setJobId] = useState<string | null>(null)
-
-  const fallbackTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  const clearFallbackTimeout = useCallback(() => {
-    if (fallbackTimeoutRef.current) {
-      clearTimeout(fallbackTimeoutRef.current)
-      fallbackTimeoutRef.current = null
-    }
-  }, [])
 
   const handleClick = useCallback(async () => {
     try {
-      const { jobId: newJobId } = await enqueueGenerateResumeDocument({
-        forceNow: true,
-      })
+      const { jobId: newJobId } = await enqueueGenerateResumeDocumentNowAction()
 
       setJobId(newJobId)
       toast.loading('Generating resume', {
         id: newJobId,
-        description: 'Queued…',
+        description: `Job ${newJobId} is waiting for the worker…`,
       })
-
-      clearFallbackTimeout()
-      fallbackTimeoutRef.current = setTimeout(() => {
-        fallbackTimeoutRef.current = null
-        toast.success('Done.', {
-          id: newJobId,
-        })
-        setJobId(null)
-        router.refresh()
-      }, TERMINAL_MESSAGE_TIMEOUT_MS)
     } catch (error) {
       toast.error(extractErrorMessage(error))
     }
-  }, [clearFallbackTimeout, router])
+  }, [])
 
+  // an update keeps every option it doesn't set (sonner merges it into the toast), so each one
+  // sets its own description
   const handleProgress = useCallback(
     (data: ResumeGenerateProgress) => {
       if (!jobId) return
 
       switch (data.status) {
         case 'progress':
-          toast.loading(data.step, {
+          toast.loading('Generating resume', {
             id: jobId,
+            description: data.step,
           })
 
           return
         case 'success':
-          clearFallbackTimeout()
-          toast.success('Resume generated.', {
+          toast.success('Resume generated', {
             id: jobId,
+            description: `Job ${jobId} finished.`,
           })
           setJobId(null)
           router.refresh()
 
           return
         case 'error':
-          clearFallbackTimeout()
-          toast.error(data.message, {
+          toast.error('Resume generation attempt failed, retrying while attempts remain', {
             id: jobId,
+            description: data.message,
           })
-          setJobId(null)
 
           return
       }
     },
-    [clearFallbackTimeout, jobId, router],
+    [jobId, router],
   )
 
   useServerSentEvents<ResumeGenerateProgress>({
@@ -99,9 +80,36 @@ const GenerateButton = () => {
   })
 
   return (
-    <Button type="button" onClick={() => void handleClick()}>
-      Generate
-    </Button>
+    <>
+      <Button
+        type="button"
+        onClick={() => void handleClick()}
+        enableSubMenu
+        SubMenuPopupContent={({ close }) => (
+          <PopupList.ButtonGroup>
+            <PopupList.Button
+              onClick={() => {
+                close()
+                void handleClick()
+              }}
+            >
+              Generate Now
+            </PopupList.Button>
+            <PopupList.Button
+              onClick={() => {
+                close()
+                openModal(ENQUEUE_GENERATE_MODAL_SLUG)
+              }}
+            >
+              Enqueue Generate…
+            </PopupList.Button>
+          </PopupList.ButtonGroup>
+        )}
+      >
+        Generate
+      </Button>
+      <EnqueueGenerateModal />
+    </>
   )
 }
 
