@@ -1,4 +1,8 @@
-import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
+import type {
+  SerializedEditorState,
+  SerializedParagraphNode,
+  SerializedTextNode,
+} from '@payloadcms/richtext-lexical/lexical'
 
 /**
  * `IS_BOLD`, `lexical`'s TextNode format bitmask (see lexical/LexicalConstants).
@@ -9,7 +13,7 @@ import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical
  */
 const IS_BOLD = 1
 
-const textRun = (text: string, format = 0) => ({
+const textRun = (text: string, format = 0): SerializedTextNode => ({
   type: 'text',
   version: 1,
   detail: 0,
@@ -35,7 +39,7 @@ const textRun = (text: string, format = 0) => ({
 export const buildContentCaptionValue = (
   content: string,
   caption?: string,
-): SerializedEditorState => {
+): SerializedEditorState<SerializedParagraphNode> => {
   const children = [textRun(content, IS_BOLD)]
 
   if (caption?.trim()) {
@@ -62,5 +66,5 @@ export const buildContentCaptionValue = (
         },
       ],
     },
-  } as unknown as SerializedEditorState
+  }
 }

@@ -4,16 +4,15 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { chunk } from 'lodash-es'
 
-export const useArrayPagination = <T>(
-  data: T[],
-  size: number = 10,
-): {
+export type ArrayPagination<T> = {
   content: T[]
   hasPrevPage: boolean
   hasNextPage: boolean
   setNextPage: () => void
   setPrevPage: () => void
-} => {
+}
+
+export const useArrayPagination = <T>(data: T[], size: number = 10): ArrayPagination<T> => {
   const prevData = useRef(data)
   const [offset, setOffset] = useState(0)
 

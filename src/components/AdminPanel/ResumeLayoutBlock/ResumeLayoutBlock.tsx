@@ -9,7 +9,7 @@ import { cn } from 'tailwind-variants'
 export interface ResumeLayoutBlockProps extends GroupFieldClientProps {
   imageSrc: string
   editHref: string
-  backgroundColor: 'primary' | 'default'
+  backgroundColor?: 'primary' | 'default'
 }
 
 export const ResumeLayoutBlock = memo(
@@ -47,17 +47,17 @@ export const ResumeLayoutBlock = memo(
               <RenderFields
                 className="w-full text-foreground"
                 fields={field.fields}
-                parentIndexPath={indexPath}
-                parentPath={path}
-                parentSchemaPath={schemaPath}
-                permissions={permissions}
+                parentIndexPath={indexPath ?? ''}
+                parentPath={path ?? ''}
+                parentSchemaPath={schemaPath ?? ''}
+                permissions={permissions ?? {}}
                 forceRender={forceRender}
                 readOnly={readOnly}
               />
             </div>
           ) : (
             <Fragment>
-              {/** oxlint-disable-next-line nextjs/no-img-element -- used for payload blocks */}
+              {/* oxlint-disable-next-line nextjs/no-img-element -- used for payload blocks */}
               <img
                 className={cn([
                   'absolute size-full object-contain opacity-0',

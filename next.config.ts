@@ -298,8 +298,8 @@ async function initializeTunnel() {
   }
 
   if (tunnelVarsAvailable) {
-    process.env.SERVER_HOST = process.env.CLOUDFLARE_TUNNEL_HOST
-    process.env.SERVER_URL = process.env.CLOUDFLARE_TUNNEL_URL
+    process.env.SERVER_HOST = process.env.CLOUDFLARE_TUNNEL_HOST ?? ''
+    process.env.SERVER_URL = process.env.CLOUDFLARE_TUNNEL_URL ?? ''
 
     if (!server && !!process.env.CLOUDFLARE_TUNNEL_TOKEN) {
       server = await createTunnel(process.env.CLOUDFLARE_TUNNEL_TOKEN)

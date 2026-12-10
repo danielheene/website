@@ -45,7 +45,8 @@ export const fetchServiceStatus = async (): Promise<OverallStatus | null> => {
       return null
     }
 
-    const { heartbeatList }: HeartbeatResponse = await response.json()
+    // SAFETY: Uptime Kuma's status-page heartbeat response
+    const { heartbeatList } = (await response.json()) as HeartbeatResponse
 
     const latestHeartbeats = Object.values(heartbeatList).map(
       (heartbeats) => heartbeats[heartbeats.length - 1],

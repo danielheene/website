@@ -33,10 +33,12 @@ type BilingualRichTextFieldProps = {
 const requireEitherLanguage =
   (otherFieldName: 'en' | 'de'): RichTextFieldValidation =>
   (value, { siblingData }) => {
+    // SAFETY: the bilingual group holds one rich-text value per language
     const otherValue = (siblingData as Record<string, SerializedEditorState | undefined>)[
       otherFieldName
     ]
 
+    // SAFETY: this validator is only attached to the en and de rich-text fields
     if (!isEmptyValue(value as SerializedEditorState | undefined) || !isEmptyValue(otherValue)) {
       return true
     }
@@ -81,11 +83,9 @@ export const BilingualRichTextField = ({
     otherFieldName: 'en' | 'de',
   ): RichTextFieldOverrides => ({
     label: language,
-    ...(required
-      ? {
-          validate: requireEitherLanguage(otherFieldName),
-        }
-      : {}),
+    ...(required && {
+      validate: requireEitherLanguage(otherFieldName),
+    }),
   })
 
   const enField = RichTextField({

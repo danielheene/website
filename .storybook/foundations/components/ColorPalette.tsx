@@ -66,7 +66,7 @@ const resolve = (value: string): string => {
 const SWATCH_FRAME = cn([
   'flex w-full overflow-hidden rounded-md border border-border bg-white bg-clip-padding',
   // a checkerboard behind the swatches shows through translucent colors
-  'bg-[repeating-linear-gradient(-45deg,#ccc,#ccc_1px,#fff_1px,#fff_16px)]',
+  'bg-[repeating-linear-gradient(-45deg,var(--color-gray-300),var(--color-gray-300)_1px,var(--color-white)_1px,var(--color-white)_16px)]',
 ])
 
 type SwatchProps = {

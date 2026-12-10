@@ -1,3 +1,5 @@
+/* oxlint-disable anti-slop/no-module-mocking -- next/headers and next/navigation only exist inside a Next request */
+
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const mockDraftMode = vi.fn()

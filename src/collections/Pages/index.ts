@@ -1,4 +1,4 @@
-import type { AccessArgs, CollectionConfig, FilterOptionsProps } from 'payload'
+import type { AccessArgs, CollectionConfig } from 'payload'
 
 import { PAGE_BLOCK_SLUGS, PAGE_RESUME_BLOCK_SLUGS } from '@/blocks'
 import { RESUME_PAGE_SLUG } from '@/collections/Pages/constants'
@@ -22,6 +22,7 @@ import { authenticatedOrPublished } from '@/lib/access/authenticatedOrPublished'
 import { generatePreviewPath } from '@/lib/generatePreviewPath'
 import { enqueueGenerateMeta } from '@/lib/payloadHooks/enqueueGenerateMeta'
 import { routeIndexHooks } from '@/lib/payloadHooks/routeIndexHooks'
+import { seedActionsMenuItems } from '@/lib/seed/seedActionsMenuItems'
 import { AdminGroup } from '@/types/admin-panel'
 import { BlockSlug } from '@/types/blocks'
 import { CollectionSlug } from '@/types/collections'
@@ -70,22 +71,11 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
     },
     defaultColumns: ['title', 'slug', 'status', 'updatedAt'],
     livePreview: {
-      url: ({ data }) => generatePreviewPath(CollectionSlug.Pages, data.slug),
+      url: ({ data }) => generatePreviewPath(CollectionSlug.Pages, data.slug ?? ''),
     },
-    preview: (data: Partial<Page>) => generatePreviewPath(CollectionSlug.Pages, data.slug),
+    preview: (data: Partial<Page>) => generatePreviewPath(CollectionSlug.Pages, data.slug ?? ''),
     components: {
-      listMenuItems:
-        process.env.NODE_ENV !== 'production'
-          ? [
-              {
-                path: '@/components/AdminPanel/SeedActions#SeedActions',
-                clientProps: {
-                  collectionSlug: CollectionSlug.Pages,
-                  collectionLabel: 'Pages',
-                },
-              },
-            ]
-          : [],
+      listMenuItems: seedActionsMenuItems(CollectionSlug.Pages, 'Pages'),
       views: {
         edit: {
           versions: {
@@ -227,7 +217,7 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
               blocks: [],
               blockReferences: PAGE_BLOCK_SLUGS,
               minRows: 1,
-              filterOptions: ({ data }: FilterOptionsProps<Page>) =>
+              filterOptions: ({ data }) =>
                 PAGE_BLOCK_SLUGS.filter((blockSlug) => {
                   if (PAGE_RESUME_BLOCK_SLUGS.includes(blockSlug))
                     return data?.slug === RESUME_PAGE_SLUG

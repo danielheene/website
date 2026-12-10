@@ -56,9 +56,16 @@ deployment server Dokploy supplies the environment directly.
 Always run `bun run generate` after adding/renaming a collection, global, field, or block — many
 files import generated types from `src/types/payload.ts` and `@/types/collections`.
 
-`bun run lint` fails only on errors; it prints pre-existing warnings (see "Known Issues" below).
-Don't let those block your task, but do not introduce new lint errors or warnings, and prefer
-fixing warnings in files you already touch.
+`bun run lint` reports no warnings: every enabled rule, including the vendored `anti-slop/*`
+rules (`tools/oxlint/anti-slop/`) and `tailwindcss/*`, is an error. Fix a finding rather than
+disabling it; where a disable is right, write `// oxlint-disable-next-line <rule> -- <reason>`
+with a real reason. A type assertion (`as`) needs a `// SAFETY: <invariant>` comment above its
+statement (`anti-slop/require-safety-comment-for-type-assertion`); prefer narrowing or
+`satisfies`, which need none. Untyped input (`response.json()`, lodash `get`, WebGL calls,
+Payload hook data) is narrowed where it enters, or `typescript/no-unsafe-assignment` fails.
+The type-aware rules need Next's gitignored `next-env.d.ts` and `.next/types`: on a fresh clone
+run `bun run generate:next-types` before linting, or image imports and route props resolve to
+error types and fail that rule.
 
 `syncpack.config.mjs` pins each package family (Payload, Storybook, Vitest, Playwright, React) to
 one version with `pinVersion`; to upgrade a family, change its pin and run `bun run packages:fix`
@@ -90,8 +97,13 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   5. relative imports
   6. style imports
   Run `bun run lint:fix` (or your editor's Oxc integration) instead of manually sorting imports.
-- `tsconfig.json` has `"strict": false` — do not rely on the compiler to catch null/undefined
-  bugs; be explicit and defensive, especially in Payload hooks and access-control functions.
+- `tsconfig.json` has `"strict": true`. Payload's generated types mark most fields
+  `| null | undefined`: handle the empty case (a default, an early return, a thrown error in a
+  job handler) rather than casting it away.
+- Oxlint runs type-aware (`options.typeAware`, via `oxlint-tsgolint`), so rules such as
+  `typescript/no-floating-promises` and `typescript/restrict-template-expressions` are errors:
+  mark a fire-and-forget promise with `void`, and pass errors through `extractErrorMessage()`
+  before putting them in a string.
 - `import type` vs. value imports is **not** enforced (`typescript/consistent-type-imports` is off) — either style is
   accepted, but prefer `import type` for type-only imports for clarity when touching a file.
 
@@ -267,10 +279,11 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   still waiting under that key. The list view's menu and `bun run regenerate` go through the
   `regenerate` task, which queues one job per document. A new derived field becomes a step or a
   task in `DOCUMENT_TASK_DEFINITIONS`.
-- **Migrations**: `src/migrations/` starts with a baseline that creates the protected pages with the
-  content they need to render (résumé block captions, the legal notice's data blocks) and their
-  navigation menus. Content a fresh database needs goes into that baseline; add a new migration
-  only to reshape data that already exists.
+- **Migrations**: `src/migrations/` builds a fresh database in one migration per scope: pages
+  (the protected pages with the content they need to render), navigation menus, settings globals,
+  skill tags, skills, jobs, projects, customers and blog topics. Their data lives in
+  `src/migrations/fixtures/`; skills and jobs find their skill tags by slug. Content a fresh
+  database needs goes into these; add a new migration only to reshape data that already exists.
 - **Large screens**: beyond 1920px the root font size grows with the viewport
   (`src/styles/frontend.css`), so rem-based layout scales up on large and smart screens. Size
   layout in rem (Tailwind's scale), not px, or it won't follow.
@@ -353,10 +366,6 @@ only when `PAYLOAD_JOBS_ENABLE_APP_WORKERS=true` (default `false`).
 
 ## Known Issues / Tech Debt (baseline, not blocking, but don't add more)
 
-- `bun run lint` passes but reports pre-existing warnings, mostly `no-explicit-any`, `no-unused-vars`,
-  `no-img-element`, the React Compiler rules (`set-state-in-effect`, `purity`, `refs`), and the
-  backlog of the `tailwindcss/*` and vendored `anti-slop/*` rules (`tools/oxlint/anti-slop/`), which
-  `oxlint.config.ts` keeps at `warn` until they are cleaned up.
 - A leftover debug `console.log` (`src/components/VideoMedia/VideoMedia.tsx`) and commented-out dead
   code (e.g. `src/collections/ResumeSkills/index.ts`,
   `src/components/ResumeRenderer/sections/Hero/Hero.tsx`) exist and should be cleaned up

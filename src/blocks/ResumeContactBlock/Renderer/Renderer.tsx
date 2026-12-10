@@ -16,7 +16,7 @@ export const ResumeContactBlockRenderer = async ({
     <ResumeContactBlockClientRenderer
       anchorId={anchorId}
       blockType={blockType}
-      title={title}
+      title={title ?? ''}
       caption={caption}
       email={email}
       phoneNumber={phoneNumber}

@@ -19,6 +19,7 @@ import prettyMilliseconds from 'pretty-ms'
 import timestring from 'timestring'
 
 class DurationError extends Error {
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- reports whatever invalid value was passed
   constructor(value: unknown) {
     super()
     this.name = 'DurationError'

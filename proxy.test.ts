@@ -7,7 +7,9 @@ import proxy from './proxy'
 const KNOWN_PATHS = ['/', '/blog', '/any-path', '/old-path', '/same-path', '/blog/post/hello-world']
 
 const { fetchRedirect, hasRoute } = vi.hoisted(() => ({
-  fetchRedirect: vi.fn(async () => null),
+  fetchRedirect: vi.fn(
+    async (): Promise<{ destination: string; statusCode: number } | null> => null,
+  ),
   hasRoute: vi.fn(async (_path: string): Promise<boolean> => true),
 }))
 
@@ -16,6 +18,7 @@ vi.mock('@/lib/routeIndex/routeIndexStore', () => ({
   hasRoute,
 }))
 
+// oxlint-disable-next-line anti-slop/no-module-mocking -- the proxy is Next's entry point and takes no injected dependencies
 vi.mock('@/lib/redirects/redirectCache', () => ({
   fetchRedirect,
 }))

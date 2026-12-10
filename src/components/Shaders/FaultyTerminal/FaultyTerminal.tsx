@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, type CSSProperties, type HTMLAttributes } from 'react'
 
+import { isBoolean, isNumber } from 'lodash-es'
+
 type Vec2 = [number, number]
 
 export type FaultyTerminalGlyphs = 'blocks' | 'dots' | 'characters'
@@ -76,9 +78,14 @@ type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLoc
 
 const INTRO_SECONDS = 2
 const MAX_CLICKS = 4
-const CLICK_SECONDS: Record<string, number> = { glitch: 0.7, degauss: 1.6 }
-const GLYPHS: Record<string, number> = { blocks: 0, dots: 1, characters: 2 }
-const CLICKS: Record<string, number> = { none: 0, glitch: 1, degauss: 2 }
+
+const CLICK_SECONDS = { none: 1, glitch: 0.7, degauss: 1.6 } satisfies Record<
+  FaultyTerminalClickEffect,
+  number
+>
+
+const GLYPHS = { blocks: 0, dots: 1, characters: 2 } satisfies Record<string, number>
+const CLICKS = { none: 0, glitch: 1, degauss: 2 } satisfies Record<string, number>
 
 const FONT = [
   ['.###.', '#..##', '#.#.#', '##..#', '.###.'],
@@ -552,7 +559,8 @@ const link = (gl: WebGL2RenderingContext, fragmentSource: string): Program | nul
   }
 
   const uniforms: Record<string, WebGLUniformLocation | null> = {}
-  const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS)
+  // SAFETY: WebGL specifies ACTIVE_UNIFORMS as a GLint
+  const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS) as number
 
   for (let i = 0; i < count; i++) {
     const info = gl.getActiveUniform(program, i)
@@ -631,7 +639,7 @@ export function FaultyTerminal({
     flickerAmount,
     noiseAmp,
     chromaticAberration,
-    dither: typeof dither === 'boolean' ? (dither ? 1 : 0) : dither,
+    dither: isBoolean(dither) ? (dither ? 1 : 0) : dither,
     curvature,
     tint,
     mouseReact,
@@ -645,7 +653,7 @@ export function FaultyTerminal({
     mouseGlow: clamp(mouseGlow, 0, 1),
     vignette: clamp(vignette, 0, 1),
     clickEffect: CLICKS[clickEffect] ?? 0,
-    clickSeconds: CLICK_SECONDS[clickEffect] ?? 1,
+    clickSeconds: CLICK_SECONDS[clickEffect],
     variation,
     lightMode,
     dpr,
@@ -711,7 +719,7 @@ export function FaultyTerminal({
     const mouse = { x: 0.5, y: 0.5 }
     const clicks = new Float32Array(MAX_CLICKS * 4)
     const seedOffset = settingsRef.current.variation
-    const initialOffset = typeof seedOffset === 'number' ? seedOffset * 10 : Math.random() * 100
+    const initialOffset = isNumber(seedOffset) ? seedOffset * 10 : Math.random() * 100
 
     const state = {
       clickIndex: 0,

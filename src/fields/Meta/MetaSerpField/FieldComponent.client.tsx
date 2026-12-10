@@ -63,7 +63,7 @@ export const FieldComponentClient = ({
           '--serp-description-font-size': `14px`,
           '--serp-description-line-height': `22px`,
           '--serp-description-color': `light-dark(#4d5156, #9e9e9e)`,
-        } as CSSProperties
+        } satisfies CSSProperties
       }
     >
       <div className={cn(['w-fit', 'group/serp'])}>
@@ -85,7 +85,7 @@ export const FieldComponentClient = ({
                 'overflow-hidden',
               ])}
             >
-              {/** oxlint-disable-next-line nextjs/no-img-element -- favicon needs natural image loading */}
+              {/* oxlint-disable-next-line nextjs/no-img-element -- favicon needs natural image loading */}
               <img className="block aspect-square size-full" src={faviconUrl} alt="" />
             </div>
           )}

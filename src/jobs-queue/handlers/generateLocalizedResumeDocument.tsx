@@ -60,7 +60,7 @@ const run: TaskHandler<TaskSlug['GenerateLocalizedResumeDocument']> = async ({
     output: {
       resumeFileId,
       resumeFileChecksum,
-      resumeThumbnailIds,
+      resumeThumbnailIds: resumeThumbnailIds ?? [],
       resumeDocumentData,
     },
   }

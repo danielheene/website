@@ -28,6 +28,10 @@ const fail = (message) => {
 // Tests and stories are never executed in an image.
 const NOT_SHIPPED = /\.(test|spec|stories)\.(ts|tsx|mdx)$/
 
+/**
+ * @param {string} from
+ * @param {string} [to]
+ */
 const copy = (from, to = from) => {
   const source = path.join(root, from)
 

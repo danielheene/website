@@ -1,8 +1,9 @@
 import { CollectionAfterChangeHook } from 'payload'
 
-import { difference, get, union } from 'lodash-es'
+import { difference, union } from 'lodash-es'
 
 import { isUnpublishedDraftSave } from '@/collections/shared/isUnpublishedDraftSave'
+import { skillTagIds } from '@/collections/shared/skillTagIds'
 import { enqueueDocumentTaskById } from '@/lib/documentTasks/enqueueDocumentTask'
 import { CollectionSlug } from '@/types/collections'
 import { TaskSlug } from '@/types/jobs-queue'
@@ -62,8 +63,8 @@ export const enqueueCalculateSkillTagInterval: CollectionAfterChangeHook<ResumeJ
   const jobDatesChanged =
     previousDoc?.startDate !== doc.startDate || previousDoc?.endDate !== doc.endDate
 
-  const prevTags = get(previousDoc, 'skillTags', []).map(({ value }) => value as string)
-  const nextTags = get(doc, 'skillTags', []).map(({ value }) => value as string)
+  const prevTags = skillTagIds(previousDoc)
+  const nextTags = skillTagIds(doc)
 
   /**
    * When job dates have changed, includes all tags from both states (union of previous and next tags).

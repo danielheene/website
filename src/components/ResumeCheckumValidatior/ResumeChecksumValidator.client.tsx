@@ -58,7 +58,7 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
   const [dragActive, setDragActive] = useState(false)
   const [inputLabel, setInputLabel] = useState<string | null>(null)
 
-  const handleDragging = useCallback((event: DragEvent<HTMLLabelElement>) => {
+  const handleDragging = useCallback((event: DragEvent<HTMLDivElement>) => {
     event.preventDefault()
     setHoverActive(true)
 
@@ -73,7 +73,7 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
     return setDragActive(false)
   }, [])
 
-  const handleDraggingEnd = useCallback((event: DragEvent<HTMLLabelElement>) => {
+  const handleDraggingEnd = useCallback((event: DragEvent<HTMLDivElement>) => {
     event.preventDefault()
     setDragActive(false)
     setHoverActive(false)
@@ -94,14 +94,7 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
         result: null,
       })
 
-      let hash: string
-
-      if (input.type === 'FILE') {
-        const bytes = await input.value.bytes()
-        hash = await sha256(bytes)
-      } else if (input.type === 'HASH') {
-        hash = input.value
-      }
+      const hash = input.type === 'FILE' ? await sha256(await input.value.bytes()) : input.value
 
       const result = await searchChecksum(hash)
 
@@ -119,7 +112,7 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
   )
 
   const handleDrop = useCallback(
-    (event: DragEvent<HTMLLabelElement>) => {
+    (event: DragEvent<HTMLDivElement>) => {
       event.preventDefault()
       event.stopPropagation()
 
@@ -139,7 +132,7 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
 
   const handleChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
-      const [file] = Array.from(event.target.files)
+      const [file] = Array.from(event.target.files ?? [])
 
       if (file) {
         void validateInput({
@@ -155,8 +148,10 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
 
   const handlePaste = useCallback(
     (event: ClipboardEvent) => {
-      if (event.clipboardData.items && event.clipboardData.items.length > 0) {
-        const [item] = Array.from(event.clipboardData.items)
+      const { clipboardData } = event
+
+      if (clipboardData?.items && clipboardData.items.length > 0) {
+        const [item] = Array.from(clipboardData.items)
 
         if (item.kind === 'file' && item.type === 'application/pdf') {
           const file = item.getAsFile()
@@ -170,7 +165,7 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
         }
 
         if (item.kind === 'string' && item.type === 'text/plain') {
-          const [data] = event.clipboardData.getData('text/plain').match(/^[a-fA-F0-9]{64}$/) ?? []
+          const [data] = clipboardData.getData('text/plain').match(/^[a-fA-F0-9]{64}$/) ?? []
 
           if (data) {
             void validateInput({
@@ -194,7 +189,19 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
 
   return (
     <div className="grid grid-cols-1 gap-32 md:grid-cols-2">
-      <div className="">
+      {/* the drop zone; the label opens the file input for keyboard and click users */}
+      <div
+        onPointerEnter={() => setHoverActive(true)}
+        onPointerOver={() => setHoverActive(true)}
+        onPointerLeave={() => setHoverActive(false)}
+        onPointerOut={() => setHoverActive(false)}
+        onDragStart={handleDragging}
+        onDragEnter={handleDragging}
+        onDragOver={handleDragging}
+        onDragEnd={handleDraggingEnd}
+        onDragLeave={handleDraggingEnd}
+        onDrop={handleDrop}
+      >
         <label
           htmlFor={id}
           className={cn([
@@ -215,16 +222,6 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
             'group relative flex flex-col items-center justify-center gap-3 text-center',
             'aspect-4-3 cursor-pointer rounded-md border-2 border-solid transition-colors',
           ])}
-          onPointerEnter={() => setHoverActive(true)}
-          onPointerOver={() => setHoverActive(true)}
-          onPointerLeave={() => setHoverActive(false)}
-          onPointerOut={() => setHoverActive(false)}
-          onDragStart={handleDragging}
-          onDragEnter={handleDragging}
-          onDragOver={handleDragging}
-          onDragEnd={handleDraggingEnd}
-          onDragLeave={handleDraggingEnd}
-          onDrop={handleDrop}
         >
           <Icon
             name={

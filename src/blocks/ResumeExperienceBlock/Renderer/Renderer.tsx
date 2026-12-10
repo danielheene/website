@@ -23,7 +23,7 @@ export const ResumeExperienceBlockRenderer = async ({
     <Suspense>
       <ResumeExperienceBlockClientRenderer
         anchorId={anchorId}
-        title={title}
+        title={title ?? ''}
         jobs={jobs}
         skillTags={skillTags}
         blockType={blockType}

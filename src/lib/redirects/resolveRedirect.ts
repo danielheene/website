@@ -1,8 +1,11 @@
 import type { Payload } from 'payload'
 
+import { isString } from 'lodash-es'
+
 import { normalizeRedirectPath } from '@/collections/Redirects/hooks/normalizeFromPath'
 import { generateContentPath } from '@/lib/generateContentPath'
 import { CollectionSlug } from '@/types/collections'
+import type { Redirect } from '@/types/payload'
 
 /** Maximum hops followed before a chain is abandoned. */
 const MAX_HOPS = 5
@@ -15,28 +18,19 @@ export interface ResolvedRedirect {
 }
 
 /** Resolves a redirect row to its destination, or null when it has none. */
-const destinationFor = (redirect: Record<string, unknown>): string | null => {
-  if (redirect.type === 'custom') {
-    return typeof redirect.toPath === 'string' && redirect.toPath ? redirect.toPath : null
-  }
+const destinationFor = (
+  redirect: Pick<Redirect, 'type' | 'toPath' | 'toDocument'>,
+): string | null => {
+  if (redirect.type === 'custom') return redirect.toPath || null
 
-  const target = redirect.toDocument as
-    | {
-        relationTo?: string
-        value?: unknown
-      }
-    | undefined
+  const target = redirect.toDocument
 
-  if (!target?.relationTo || !target.value) return null
+  if (!target) return null
 
   // resolving through the document keeps the target correct after a rename
-  const document = target.value as
-    | {
-        slug?: string
-      }
-    | string
+  const document = target.value
 
-  if (typeof document === 'string' || !document?.slug) return null
+  if (isString(document) || !document.slug) return null
 
   return generateContentPath(target.relationTo, document.slug)
 }
@@ -87,7 +81,7 @@ export const resolveRedirect = async ({
 
     if (!redirect) break
 
-    const destination = destinationFor(redirect as unknown as Record<string, unknown>)
+    const destination = destinationFor(redirect)
 
     if (!destination) break
 

@@ -23,7 +23,7 @@ export const fetchResumeSkillTags = async (locale: BilingualLanguage = 'en', dra
     config,
   })
 
-  const { docs = [] } = await payload.find({
+  const { docs } = await payload.find({
     collection: CollectionSlug.ResumeSkillTags,
     draft,
     pagination: false,

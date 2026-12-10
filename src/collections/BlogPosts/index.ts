@@ -16,6 +16,7 @@ import { authenticatedOrPublished } from '@/lib/access/authenticatedOrPublished'
 import { generatePreviewPath } from '@/lib/generatePreviewPath'
 import { enqueueGenerateMeta } from '@/lib/payloadHooks/enqueueGenerateMeta'
 import { routeIndexHooks } from '@/lib/payloadHooks/routeIndexHooks'
+import { seedActionsMenuItems } from '@/lib/seed/seedActionsMenuItems'
 import { AdminGroup } from '@/types/admin-panel'
 import { CollectionSlug } from '@/types/collections'
 import { BlogPostData } from '@/types/payload'
@@ -57,23 +58,12 @@ export const BlogPosts: CollectionConfig<CollectionSlug['BlogPosts']> = {
     defaultColumns: ['title', 'slug', 'updatedAt', 'status'],
     disableCopyToLocale: true,
     livePreview: {
-      url: ({ data }) => generatePreviewPath(CollectionSlug.BlogPosts, data.slug),
+      url: ({ data }) => generatePreviewPath(CollectionSlug.BlogPosts, data.slug ?? ''),
     },
     preview: (data: Partial<BlogPostData>) =>
-      generatePreviewPath(CollectionSlug.BlogPosts, data.slug),
+      generatePreviewPath(CollectionSlug.BlogPosts, data.slug ?? ''),
     components: {
-      listMenuItems:
-        process.env.NODE_ENV !== 'production'
-          ? [
-              {
-                path: '@/components/AdminPanel/SeedActions#SeedActions',
-                clientProps: {
-                  collectionSlug: CollectionSlug.BlogPosts,
-                  collectionLabel: 'Posts',
-                },
-              },
-            ]
-          : [],
+      listMenuItems: seedActionsMenuItems(CollectionSlug.BlogPosts, 'Posts'),
       views: {
         edit: {
           versions: {

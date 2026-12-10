@@ -1,3 +1,4 @@
+import { isString } from 'lodash-es'
 /**
  * Shared Lexical rich-text node builders and deterministic-random helpers
  * for seed/fixture content generation.
@@ -31,6 +32,7 @@ export const text = (value: string, format: TextFormat = 0) => ({
   text: value,
 })
 
+// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- dev-only fixtures: generic Lexical nodes
 export type InlineNode = ReturnType<typeof text> | Record<string, unknown>
 
 export const paragraph = (
@@ -44,7 +46,7 @@ export const paragraph = (
   indent: 0,
   textFormat: 0,
   textStyle: '',
-  children: typeof children === 'string' ? [text(children)] : children,
+  children: isString(children) ? [text(children)] : children,
 })
 
 export const heading = (value: string, tag: 'h2' | 'h3' | 'h4' = 'h2') => ({
@@ -113,7 +115,7 @@ export const list = (
     indent: 0,
     value: index + 1,
     checked: listType === 'check' ? index % 2 === 0 : undefined,
-    children: typeof item === 'string' ? [text(item)] : item,
+    children: isString(item) ? [text(item)] : item,
   })),
 })
 
@@ -154,6 +156,7 @@ export const codeBlock = (
  * `direction`/`format` that every node builder above would otherwise have
  * to restate.
  */
+// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- dev-only fixtures: generic Lexical nodes
 export const root = (children: Record<string, unknown>[]) => ({
   root: {
     type: 'root',

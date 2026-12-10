@@ -1,6 +1,7 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { CollectionSlug, CollectionSlugValue, RegisteredCollectionSlug } from '@/types/collections'
 
 // oxlint-disable-next-line typescript/no-explicit-any -- matching any callable signature
@@ -40,6 +41,7 @@ const isRelation = (
     typeof data === 'object' &&
     'relationTo' in data &&
     typeof data.relationTo === 'string' &&
+    // SAFETY: widened only to call includes; the guard narrows the result
     Object.values(CollectionSlug).includes(data.relationTo as CollectionSlugValue) &&
     'value' in data &&
     (typeof data.value === 'string' || typeof data.value === 'object')
@@ -67,6 +69,7 @@ export const resolveRelations = async <T>(data: T): Promise<ResolvedRelations<T>
    * so circular references (e.g. a post relating back to itself) cannot cause
    * infinite fetching.
    */
+  // oxlint-disable-next-line anti-slop/no-unknown-returns, anti-slop/no-unknown-parameters -- walks any document value; resolveRelations types the result
   const walk = async (node: unknown, seen: ReadonlySet<string>): Promise<unknown> => {
     if (Array.isArray(node)) {
       return Promise.all(node.map((item) => walk(item, seen)))
@@ -83,7 +86,7 @@ export const resolveRelations = async <T>(data: T): Promise<ResolvedRelations<T>
        * Already-populated relation: keep the wrapper, resolve deeper relations
        * inside the referenced document.
        */
-      if (typeof node.value === 'object') {
+      if (isNonNullObject(node.value)) {
         return {
           ...node,
           relationTo: node.relationTo,
@@ -95,7 +98,7 @@ export const resolveRelations = async <T>(data: T): Promise<ResolvedRelations<T>
        * Unresolved reference (string id): stop on a cycle, otherwise fetch the
        * document and continue walking it. A stale reference resolves to null.
        */
-      const reference = `${node.relationTo}:${node.value}`
+      const reference = `${node.relationTo}:${String(node.value)}`
 
       if (seen.has(reference))
         return {
@@ -108,15 +111,18 @@ export const resolveRelations = async <T>(data: T): Promise<ResolvedRelations<T>
        * Join fields are reverse lookups (a skill tag's jobs and skills), which
        * point back at the documents being walked. Populating them made the
        * walk fan out combinatorially until prerendering /resume timed out,
-       * and nothing reads them through this helper. Payload types `joins` as
-       * `never` for a slug union, hence the cast.
+       * and nothing reads them through this helper.
+       *
+       * SAFETY: node.relationTo is a registered collection and node.value its
+       * ID; Payload types `joins` as `never` for a slug union, hence the cast.
        */
       const value = await payload
+        // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- no single slug to narrow to
         .findByID({
           collection: node.relationTo,
           id: node.value as string | number,
           joins: false,
-        } as Parameters<typeof payload.findByID>[0])
+        } as unknown as Parameters<typeof payload.findByID>[0])
         .catch(() => null)
 
       return {
@@ -126,7 +132,7 @@ export const resolveRelations = async <T>(data: T): Promise<ResolvedRelations<T>
       }
     }
 
-    if (node && typeof node === 'object') {
+    if (isNonNullObject(node)) {
       const entries = await Promise.all(
         Object.entries(node).map(async ([key, value]) => [key, await walk(value, seen)] as const),
       )
@@ -137,5 +143,6 @@ export const resolveRelations = async <T>(data: T): Promise<ResolvedRelations<T>
     return node
   }
 
+  // SAFETY: walk replaces each relation with its document, as ResolvedRelations describes
   return (await walk(data, new Set<string>())) as ResolvedRelations<T>
 }

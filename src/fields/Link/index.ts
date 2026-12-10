@@ -1,5 +1,14 @@
 // src/fields/Link/index.ts
-import { deepMerge, type Field, FieldHookArgs, type GroupField } from 'payload'
+import {
+  deepMerge,
+  type Field,
+  FieldHookArgs,
+  type GroupField,
+  type RelationshipField,
+  type RelationshipValue,
+  type TextField,
+  type Validate,
+} from 'payload'
 
 import { cn } from 'tailwind-variants'
 
@@ -81,6 +90,26 @@ const linkTypeRow = ({ withIcons }: { withIcons: boolean }): Field => ({
   ],
 })
 
+type LinkSiblingData = Parameters<typeof resolveLinkTypeMode>[0]
+
+const validateLinkDoc: Validate<RelationshipValue, unknown, LinkSiblingData, RelationshipField> = (
+  value,
+  { siblingData },
+) => (resolveLinkTypeMode(siblingData) !== 'internal' || value ? true : 'Select a document.')
+
+const validateLinkURL: Validate<string, unknown, LinkSiblingData, TextField> = (
+  value,
+  { siblingData },
+) => {
+  if (resolveLinkTypeMode(siblingData) !== 'custom') return true
+
+  if (!value) return 'Enter a custom URL.'
+
+  return isValidCustomURL(value)
+    ? true
+    : 'Enter an absolute http(s) URL, a mailto:/tel: link, a path starting with “/”, or a “#” anchor.'
+}
+
 /** Row 2: `doc` (relationship dropdown) or `url` (text input) — only one is ever visible, switched by `linkType`. */
 const linkTargetRow: Field = {
   type: 'row',
@@ -101,14 +130,7 @@ const linkTargetRow: Field = {
       label: 'Document',
       maxDepth: 1,
       relationTo: [CollectionSlug.Pages, CollectionSlug.BlogPosts, CollectionSlug.BlogTopics],
-      validate: (
-        value: unknown,
-        {
-          siblingData,
-        }: {
-          siblingData: Record<string, unknown>
-        },
-      ) => (resolveLinkTypeMode(siblingData) !== 'internal' || value ? true : 'Select a document.'),
+      validate: validateLinkDoc,
     },
     {
       name: 'url',
@@ -123,22 +145,7 @@ const linkTargetRow: Field = {
         ],
       },
       label: 'Custom URL',
-      validate: (
-        value: unknown,
-        {
-          siblingData,
-        }: {
-          siblingData: Record<string, unknown>
-        },
-      ) => {
-        if (resolveLinkTypeMode(siblingData) !== 'custom') return true
-
-        if (!value) return 'Enter a custom URL.'
-
-        return isValidCustomURL(value)
-          ? true
-          : 'Enter an absolute http(s) URL, a mailto:/tel: link, a path starting with “/”, or a “#” anchor.'
-      },
+      validate: validateLinkURL,
     },
   ],
 }
@@ -224,6 +231,8 @@ export const LinkField = ({ overrides = {} }: LinkFieldConfig = {}): GroupField 
             },
             LinkFieldData
           >) => {
+            if (!value) return value
+
             if (value.linkType === 'internal') delete value.url
 
             if (value.linkType === 'custom') delete value.doc

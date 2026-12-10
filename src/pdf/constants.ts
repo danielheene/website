@@ -72,7 +72,7 @@ export const textStyles = {
       lineHeight: 1.5,
       letterSpacing: -0.3,
       textDecoration: 'none',
-    } as Styles[string]
+    } satisfies Styles[string]
   },
   get headline() {
     return {
@@ -80,7 +80,7 @@ export const textStyles = {
       fontFamily: PPSupplySans,
       fontSize: 18,
       fontWeight: 500,
-    } as Styles[string]
+    } satisfies Styles[string]
   },
   get introduction() {
     return {
@@ -95,7 +95,7 @@ export const textStyles = {
       color: colors.textJobInterval,
       fontFamily: PPSupplyMono,
       fontSize: 10,
-    } as Styles[string]
+    } satisfies Styles[string]
   },
   get jobTitle() {
     return {
@@ -104,14 +104,14 @@ export const textStyles = {
       fontSize: 15,
       fontWeight: 500,
       letterSpacing: 0.3,
-    } as Styles[string]
+    } satisfies Styles[string]
   },
   get bulletPoint() {
     return {
       ...this.__body,
 
       lineHeight: 1.25,
-    } as Styles[string]
+    } satisfies Styles[string]
   },
   get footerNote() {
     return {
@@ -119,7 +119,7 @@ export const textStyles = {
       fontFamily: PPSupplySans,
       fontSize: 8,
       fontWeight: 400,
-    } as Styles[string]
+    } satisfies Styles[string]
   },
   get footerPagination() {
     return {
@@ -127,7 +127,7 @@ export const textStyles = {
       fontFamily: PPSupplyMono,
       fontSize: 8,
       fontWeight: 500,
-    } as Styles[string]
+    } satisfies Styles[string]
   },
   get draftText() {
     return {
@@ -136,7 +136,7 @@ export const textStyles = {
       fontWeight: '700',
       textTransform: 'uppercase',
       color: 'rgb(255, 0, 0, 0.1)',
-    } as Styles[string]
+    } satisfies Styles[string]
   },
 }
 

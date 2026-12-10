@@ -6,7 +6,7 @@ export const buildDocumentHeader = async (locale: BilingualLanguage): Promise<Do
   const { portrait, address, phoneNumber, email, url, sameAs } =
     await fetchGlobalUserSettings(locale)
 
-  const github = sameAs?.find(({ url }) => url.includes('github'))
+  const githubUrl = sameAs?.find(({ url }) => url?.includes('github'))?.url
 
   const portraitUrl = portrait?.regular?.value?.url
 
@@ -21,6 +21,12 @@ export const buildDocumentHeader = async (locale: BilingualLanguage): Promise<Do
   if (!phoneNumberURI || !phoneNumber.formatted) {
     throw new Error(
       'GlobalUserSettings.phoneNumber is missing or invalid — set a valid phone number in the admin panel before generating a resume document.',
+    )
+  }
+
+  if (!address || !email || !url || !githubUrl) {
+    throw new Error(
+      'GlobalUserSettings is missing an address, email, website or GitHub profile — set them in the admin panel before generating a resume document.',
     )
   }
 
@@ -40,12 +46,12 @@ export const buildDocumentHeader = async (locale: BilingualLanguage): Promise<Do
       href: `mailto:${email}`,
     },
     website: {
-      label: url?.replace(/^https?:\/\//, ''),
+      label: url.replace(/^https?:\/\//, ''),
       href: url,
     },
     github: {
-      label: github?.url.replace(/^https?:\/\//, ''),
-      href: github?.url,
+      label: githubUrl.replace(/^https?:\/\//, ''),
+      href: githubUrl,
     },
   }
 }

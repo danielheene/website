@@ -5,8 +5,8 @@ import type { MediaAudio, MediaFile, MediaImage, MediaVideo } from '@/types/payl
 
 export const isMediaObject = (
   media: unknown,
-): media is MediaImage | MediaVideo | MediaFile | MediaAudio =>
-  media && typeof media === 'object' && 'mimeType' in media && typeof media.mimeType === 'string'
+): media is (MediaImage | MediaVideo | MediaFile | MediaAudio) & { mimeType: string } =>
+  !!media && typeof media === 'object' && 'mimeType' in media && typeof media.mimeType === 'string'
 
 export const isMediaImage = (media: unknown): media is MediaImage =>
   isMediaObject(media) && media.mimeType.startsWith('image/')
@@ -59,6 +59,7 @@ export const isRenderableImageRelation = (
   typeof object === 'object' &&
   'value' in object &&
   isRenderableImage(
+    // SAFETY: the `in` check above guarantees the value key
     (
       object as {
         value: unknown
@@ -72,7 +73,7 @@ export const isMediaImageReference = (
   referenceTo: CollectionSlug['MediaImages']
   value: MediaImage
 } =>
-  object &&
+  !!object &&
   typeof object === 'object' &&
   'referenceTo' in object &&
   object.referenceTo === CollectionSlug.MediaImages &&
@@ -85,7 +86,7 @@ export const isMediaVideoReference = (
   referenceTo: CollectionSlug['MediaVideos']
   value: MediaVideo
 } =>
-  object &&
+  !!object &&
   typeof object === 'object' &&
   'referenceTo' in object &&
   object.referenceTo === CollectionSlug.MediaVideos &&

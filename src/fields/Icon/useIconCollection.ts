@@ -45,43 +45,22 @@ export const useIconCollection = ({
   prefix,
   enabled = true,
 }: UseIconCollectionOptions): UseIconCollectionResult => {
-  const [collection, setCollection] = useState<IconCollection>(() =>
-    prefix ? (cache.get(prefix) ?? EMPTY_COLLECTION) : EMPTY_COLLECTION,
-  )
+  // the last finished fetch; successful ones also land in the module cache
+  const [result, setResult] = useState<{ prefix: string; error: string | null }>()
 
-  const [loading, setLoading] = useState<boolean>(false)
-  const [error, setError] = useState<string | null>(null)
+  // Served even while disabled: the picker disables this hook during a search, and dropping the
+  // names would make the "showing N of M" count and the browse grid flash empty on every keystroke.
+  const cached = prefix ? cache.get(prefix) : undefined
+  const isSettled = !!prefix && result?.prefix === prefix
+
+  const collection = cached ?? EMPTY_COLLECTION
+  const loading = !!prefix && !cached && enabled && !isSettled
+  const error = !cached && isSettled ? result.error : null
 
   useEffect(() => {
-    if (!prefix) {
-      setCollection(EMPTY_COLLECTION)
-      setLoading(false)
-      setError(null)
-
-      return
-    }
-
-    // Serve the cache even while disabled: the picker disables this hook during
-    // a search, and dropping the names would make the "showing N of M" count
-    // and the browse grid flash empty on every keystroke.
-    const cached = cache.get(prefix)
-
-    if (cached) {
-      setCollection(cached)
-      setLoading(false)
-      setError(null)
-
-      return
-    }
-
-    if (!enabled) {
-      setLoading(false)
-
-      return
-    }
+    if (!prefix || cache.has(prefix) || !enabled) return
 
     const controller = new AbortController()
-    setLoading(true)
 
     const load = async () => {
       try {
@@ -98,15 +77,14 @@ export const useIconCollection = ({
         const resolved = parseCollection(prefix, (await response.json()) as CollectionResponse)
 
         cache.set(prefix, resolved)
-        setCollection(resolved)
-        setError(null)
+        setResult({ prefix, error: null })
       } catch (caught) {
         if (controller.signal.aborted) return
 
-        setCollection(EMPTY_COLLECTION)
-        setError(caught instanceof Error ? caught.message : 'Icon collection failed')
-      } finally {
-        if (!controller.signal.aborted) setLoading(false)
+        setResult({
+          prefix,
+          error: caught instanceof Error ? caught.message : 'Icon collection failed',
+        })
       }
     }
 

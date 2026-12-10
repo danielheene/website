@@ -1,4 +1,8 @@
-import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
+import type {
+  SerializedEditorState,
+  SerializedParagraphNode,
+  SerializedTextNode,
+} from '@payloadcms/richtext-lexical/lexical'
 import { $getRoot, $insertNodes } from '@payloadcms/richtext-lexical/lexical'
 import { createHeadlessEditor } from '@payloadcms/richtext-lexical/lexical/headless'
 import { $generateNodesFromDOM } from '@payloadcms/richtext-lexical/lexical/html'
@@ -11,8 +15,18 @@ import { JSDOM } from 'jsdom'
  * bypassing the editor entirely. Used as a fallback when `html` can't be
  * parsed back into registered Lexical nodes.
  */
-const buildPlainParagraphValue = (text: string): SerializedEditorState =>
-  ({
+const buildPlainParagraphValue = (text: string): SerializedEditorState<SerializedParagraphNode> => {
+  const textNode: SerializedTextNode = {
+    type: 'text',
+    format: 0,
+    style: '',
+    mode: 'normal',
+    detail: 0,
+    version: 1,
+    text,
+  }
+
+  return {
     root: {
       type: 'root',
       format: '',
@@ -26,21 +40,14 @@ const buildPlainParagraphValue = (text: string): SerializedEditorState =>
           indent: 0,
           version: 1,
           direction: 'ltr',
-          children: [
-            {
-              type: 'text',
-              format: 0,
-              style: '',
-              mode: 'normal',
-              detail: 0,
-              version: 1,
-              text,
-            },
-          ],
+          textFormat: 0,
+          textStyle: '',
+          children: [textNode],
         },
       ],
     },
-  }) as unknown as SerializedEditorState
+  }
+}
 
 /** Strips HTML tags and collapses whitespace, for the plain-text fallback. */
 const stripHtml = (html: string): string =>

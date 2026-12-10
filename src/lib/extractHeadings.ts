@@ -1,5 +1,7 @@
 import slugify from '@sindresorhus/slugify'
+import { isString } from 'lodash-es'
 
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { BlockSlug } from '@/types/blocks'
 
 export interface ExtractedHeading {
@@ -33,16 +35,18 @@ export const createHeadingIdGenerator = (): HeadingIdGenerator => {
 }
 
 /** Concatenates the text of a Lexical node tree, ignoring non-text nodes. */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses Lexical JSON and block data of any shape
 export const lexicalNodeText = (node: unknown): string => {
-  if (!node || typeof node !== 'object') return ''
+  if (!isNonNullObject(node)) return ''
 
+  // SAFETY: Lexical node JSON; every field is read as optional and checked
   const { type, text, children } = node as {
     type?: string
     text?: string
     children?: unknown[]
   }
 
-  if (type === 'text' && typeof text === 'string') return text
+  if (type === 'text' && isString(text)) return text
 
   if (!Array.isArray(children)) return ''
 
@@ -57,6 +61,7 @@ interface ExtractOptions {
 }
 
 const extractLexicalHeadings = (
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses Lexical JSON and block data of any shape
   data: unknown,
   {
     generateId,
@@ -64,17 +69,19 @@ const extractLexicalHeadings = (
     blockIndex,
   }: Required<Pick<ExtractOptions, 'generateId'>> & ExtractOptions,
 ): ExtractedHeading[] => {
-  const children = (
-    data as {
-      root?: {
-        children?: unknown[]
+  const children = // SAFETY: rich-text data is a Lexical editor state; root is read as optional
+    (
+      data as {
+        root?: {
+          children?: unknown[]
+        }
       }
-    }
-  )?.root?.children
+    )?.root?.children
 
   if (!Array.isArray(children)) return []
 
   return children.flatMap((node) => {
+    // SAFETY: Lexical node JSON; both fields are read as optional and checked
     const { type, tag } = (node ?? {}) as {
       type?: string
       tag?: string
@@ -147,6 +154,7 @@ const extractBlockHeadings = (
  * the ids it renders.
  */
 export const extractHeadings = (
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses Lexical JSON and block data of any shape
   content: unknown,
   { generateId = createHeadingIdGenerator(), ...options }: ExtractOptions = {},
 ): ExtractedHeading[] => {

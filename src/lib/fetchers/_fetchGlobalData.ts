@@ -24,7 +24,7 @@ export const fetchGlobalData = async <T extends RegisteredGlobalSlug>(
     config,
   })
 
-  let data: string = await payload.kv.get(globalSlug)
+  let data = await payload.kv.get<string>(globalSlug)
 
   if (!data) {
     const rawData = await payload.findGlobal({
@@ -37,6 +37,7 @@ export const fetchGlobalData = async <T extends RegisteredGlobalSlug>(
     await payload.kv.set(globalSlug, data)
   }
 
+  // SAFETY: the cache holds this global's resolved data, stored by this function
   return reduceDataToBilingualLanguage(JSON.parse(data), locale) as GlobalData<T>
 }
 

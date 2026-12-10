@@ -13,14 +13,14 @@ import type { BlockAnchors } from '@/lib/extractHeadings'
 import { generateExperienceInterval, ReducedToBilingualLanguage } from '@/lib/i18n'
 import { isEmptyValue } from '@/lib/lexical/isEmptyValue'
 import { ResolvedRelations } from '@/lib/resolveRelation'
-import { ResumeExperienceBlock, ResumeJobData, ResumeSkillTagData } from '@/types/payload'
+import { ResumeExperienceBlock, ResumeJobData } from '@/types/payload'
 
-import { SkillChart } from './SkillChart'
+import { SkillChart, type SkillChartTag } from './SkillChart'
 
 interface ResumeExperienceBlockClientRendererProps extends ResumeExperienceBlock, BlockAnchors {
   title: string
   jobs: ReducedToBilingualLanguage<ResolvedRelations<ResumeJobData>>[]
-  skillTags: Pick<ResumeSkillTagData, 'id' | 'title' | 'slug' | 'interval'>[]
+  skillTags: SkillChartTag[]
 }
 
 export const ResumeExperienceBlockClientRenderer = ({
@@ -81,7 +81,7 @@ export const ResumeExperienceBlockClientRenderer = ({
             }) => {
               const timeString = generateExperienceInterval({
                 startDate,
-                endDate,
+                endDate: endDate ?? undefined,
               })
 
               return (
@@ -127,7 +127,7 @@ export const ResumeExperienceBlockClientRenderer = ({
                       </div>
                     )}
                     {/*<RichText data={content} enableGutter={false} className="w-full" />*/}
-                    {skillTags.length > 0 && (
+                    {!!skillTags?.length && (
                       <footer className="light flex flex-wrap gap-2" data-theme="light">
                         {skillTags.map(({ value: { title, id } }) => (
                           <Badge key={id} color="primary" style="solid">

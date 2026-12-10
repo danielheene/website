@@ -1,8 +1,11 @@
+import { isString } from 'lodash-es'
+
 import {
   ATTRIBUTION_LICENSES,
   isAttributionLicense,
   type AttributionLicense,
 } from '@/fields/Attribution/licenses'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 
 export type AttributionCredit = {
   name: string
@@ -42,13 +45,15 @@ const credit = (name?: string | null, url?: string | null): AttributionCredit | 
  * Payload stores a cleared rich text field as an empty paragraph rather than
  * null, so notes count only when some node carries text.
  */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses Lexical JSON of any shape
 export const hasLexicalText = (value: unknown): boolean => {
-  if (!value || typeof value !== 'object') return false
+  if (!isNonNullObject(value)) return false
 
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses Lexical JSON of any shape
   const visit = (node: unknown): boolean => {
-    if (!node || typeof node !== 'object') return false
+    if (!isNonNullObject(node)) return false
 
-    if ('text' in node && typeof node.text === 'string' && node.text.trim() !== '') return true
+    if ('text' in node && isString(node.text) && node.text.trim() !== '') return true
 
     return 'children' in node && Array.isArray(node.children) && node.children.some(visit)
   }
@@ -77,7 +82,7 @@ export const resolveAttribution = (
     ...(author && { author }),
     ...(studio && { studio }),
     ...(license && { license }),
-    ...(notes && { notes }),
+    ...(notes !== undefined && { notes }),
   }
 }
 

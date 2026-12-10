@@ -11,7 +11,7 @@ const silentWav = (() => {
   const view = new DataView(new ArrayBuffer(44 + samples))
 
   const text = (offset: number, value: string) =>
-    [...value].forEach((char, index) => view.setUint8(offset + index, char.charCodeAt(0)))
+    value.split('').forEach((char, index) => view.setUint8(offset + index, char.charCodeAt(0)))
 
   text(0, 'RIFF')
   view.setUint32(4, 36 + samples, true)

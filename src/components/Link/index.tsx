@@ -16,12 +16,11 @@ export interface CMSLinkProps extends LinkFieldDataLean {
    */
   children?: React.ReactNode
   className?: string
-  newTab?: boolean
   size?: ButtonProps['size']
   variant?: ButtonProps['variant']
 }
 
-export const CMSLink = (props: CMSLinkProps): JSX.Element => {
+export const CMSLink = (props: CMSLinkProps): JSX.Element | null => {
   const {
     children,
     className,

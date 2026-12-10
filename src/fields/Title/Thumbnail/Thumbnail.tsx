@@ -1,4 +1,4 @@
-/** oxlint-disable nextjs/no-img-element -- image is only visible in the admin dashboard */
+/* oxlint-disable nextjs/no-img-element -- image is only visible in the admin dashboard */
 
 'use client'
 
@@ -15,7 +15,7 @@ export const Thumbnail = ({ thumbnailURL }: ThumbnailProps): JSX.Element => {
 
   useEffect(() => {
     if (!isLoaded && thumbnailURL) {
-      fetch(thumbnailURL).then(() => setIsLoaded(true))
+      void fetch(thumbnailURL).then(() => setIsLoaded(true))
     }
   }, [isLoaded, thumbnailURL])
 

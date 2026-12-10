@@ -16,6 +16,7 @@ import { ResumeNewerVersionsChecker } from '@/components/ResumeNewerVersionsChec
 import { fetchGlobalUserSettingsCached, fetchSiteSettingsCached } from '@/lib/fetchers'
 import { fetchDocumentBySlug } from '@/lib/fetchers/fetchDocumentBySlug'
 import { generateContentURL } from '@/lib/generateContentURL'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { JsonLd, resumeDocumentGraph } from '@/lib/jsonLd'
 import { ogImageMetadata } from '@/lib/og/ogImageMetadata'
 import { placeholderParams } from '@/lib/placeholderParams'
@@ -34,14 +35,16 @@ import { ResumePreviewCarousel, type ResumePreviewPage } from './components/Resu
  */
 const LATEST_RESUME_SLUG = 'latest'
 
-type ThumbnailEntries = {
-  relationTo: 'images'
-  value: string | MediaImage
-}[]
+type ThumbnailEntries =
+  | {
+      relationTo: 'images'
+      value: string | MediaImage
+    }[]
+  | null
 
 /** The populated page thumbnails of a locale, in page order. */
 const populatedThumbnails = (thumbnails: ThumbnailEntries = []): MediaImage[] =>
-  thumbnails.flatMap(({ value }) => (isMediaImage(value) ? [value] : []))
+  (thumbnails ?? []).flatMap(({ value }) => (isMediaImage(value) ? [value] : []))
 
 const toPreviewPages = (thumbnails: MediaImage[], locale: string): ResumePreviewPage[] =>
   thumbnails.flatMap(({ id, url, blurDataURL }) =>
@@ -53,7 +56,7 @@ export async function generateStaticParams() {
     config,
   })
 
-  const { docs = [] } = await payload.find({
+  const { docs } = await payload.find({
     collection: CollectionSlug.ResumeDocuments,
     draft: false,
     limit: 1000,
@@ -127,7 +130,7 @@ async function ResumeDocument({ params }: PageProps<'/resume/[slug]'>) {
 
   // oxlint-disable-next-line anti-slop/no-runtime-typeof
   const documentEn = typeof resume.document_en?.value === 'object' ? resume.document_en.value : null
-  const documentDe = typeof resume.document_de?.value === 'object' ? resume.document_de.value : null
+  const documentDe = isNonNullObject(resume.document_de?.value) ? resume.document_de.value : null
 
   const checksumEntries: ChecksumEntry[] = [
     resume.checksum_en && {
@@ -195,41 +198,39 @@ async function ResumeDocument({ params }: PageProps<'/resume/[slug]'>) {
 
             {/* `latest` is by definition already the newest version — the
                 "is this still current" check is meaningless there. */}
-            {!isLatestSlug && <ResumeNewerVersionsChecker createdAt={resume.createdAt} />}
+            {!isLatestSlug && resume.createdAt && (
+              <ResumeNewerVersionsChecker createdAt={resume.createdAt} />
+            )}
 
             <div className="flex flex-col gap-4 sm:flex-row">
-              {documentEn && (
+              {documentEn?.url && (
                 <div className="flex flex-col gap-1 sm:flex-1">
                   <ResumeDownloadButton
                     locale="en"
                     slug={slug}
                     url={documentEn.url}
-                    fileName={documentEn.filename}
+                    fileName={documentEn.filename ?? ''}
                     label="Download"
                     subline="English Version"
                   />
-                  {checksumEntries
-                    .filter((entry) => entry.locale === 'en')
-                    .map((entry) => (
-                      <ChecksumRow key={entry.locale} {...entry} />
-                    ))}
+                  {checksumEntries.flatMap((entry) =>
+                    entry.locale === 'en' ? [<ChecksumRow key={entry.locale} {...entry} />] : [],
+                  )}
                 </div>
               )}
-              {documentDe && (
+              {documentDe?.url && (
                 <div className="flex flex-col gap-1 sm:flex-1">
                   <ResumeDownloadButton
                     locale="de"
                     slug={slug}
                     url={documentDe.url}
-                    fileName={documentDe.filename}
+                    fileName={documentDe.filename ?? ''}
                     label="Download"
                     subline="German Version"
                   />
-                  {checksumEntries
-                    .filter((entry) => entry.locale === 'de')
-                    .map((entry) => (
-                      <ChecksumRow key={entry.locale} {...entry} />
-                    ))}
+                  {checksumEntries.flatMap((entry) =>
+                    entry.locale === 'de' ? [<ChecksumRow key={entry.locale} {...entry} />] : [],
+                  )}
                 </div>
               )}
             </div>
@@ -296,7 +297,7 @@ export async function generateMetadata({ params }: PageProps<'/resume/[slug]'>):
       ? [
           {
             name,
-            url,
+            url: url ?? undefined,
           },
         ]
       : undefined,

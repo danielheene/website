@@ -1,13 +1,15 @@
 import type { DefaultCellComponentProps, Option, SelectFieldClient } from 'payload'
 
+import { isString } from 'lodash-es'
+
 import { SkillTypeBadge } from './SkillTypeBadge'
 
 const labelFor = (options: Option[] | undefined, value: string): string => {
-  const option = options?.find((opt) => (typeof opt === 'string' ? opt : opt.value) === value)
+  const option = options?.find((opt) => (isString(opt) ? opt : opt.value) === value)
 
   if (!option) return value
 
-  return typeof option === 'string' ? option : String(option.label)
+  return isString(option) ? option : String(option.label)
 }
 
 export const Cell = ({ cellData, field }: DefaultCellComponentProps<SelectFieldClient, string>) => {

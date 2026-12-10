@@ -15,7 +15,7 @@ export const StatusBannersWidget = async (_props: WidgetServerProps) => {
           key={job.id}
           id={job.id}
           jobName={job.taskSlug ?? job.workflowSlug ?? job.id}
-          waitUntil={job.waitUntil ?? new Date().toISOString()}
+          overdueMinutes={job.overdueMinutes}
         />
       ))}
     </div>

@@ -11,6 +11,7 @@ export const loginAfterCreate: CollectionAfterChangeHook = async ({
   })
 
   if (operation === 'create' && !req.user && existingUsers === 1) {
+    // SAFETY: a user create carries the auth fields; both are checked before use
     const { email, password } = data as {
       email: string
       password: string

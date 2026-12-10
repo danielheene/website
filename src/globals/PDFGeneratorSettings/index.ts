@@ -173,19 +173,20 @@ export const PDFGeneratorSettings: GlobalConfig<GlobalSlug['PDFGeneratorSettings
             () => ({
               title: 'SkillSorting',
               type: 'object',
-              properties: skillSortingKeys.reduce((acc, key) => {
-                acc[key] = {
-                  type: 'array',
-                  items: {
-                    $ref:
-                      key === 'skillTypeSortable'
-                        ? '#/definitions/SkillTypeSortable'
-                        : '#/definitions/SkillEntrySortable',
+              properties: Object.fromEntries(
+                skillSortingKeys.map((key) => [
+                  key,
+                  {
+                    type: 'array',
+                    items: {
+                      $ref:
+                        key === 'skillTypeSortable'
+                          ? '#/definitions/SkillTypeSortable'
+                          : '#/definitions/SkillEntrySortable',
+                    },
                   },
-                }
-
-                return acc
-              }, {}),
+                ]),
+              ),
               additionalProperties: false,
               required: skillSortingKeys,
             }),

@@ -110,6 +110,8 @@ const TEMPLATE_FILTERS = {
 
 type TemplateFilter = (typeof TEMPLATE_FILTERS)[keyof typeof TEMPLATE_FILTERS]
 
+type PupaFilters = NonNullable<NonNullable<Parameters<typeof pupa>[2]>['filters']>
+
 /**
  * Case-insensitive fallback index. Only consulted after an exact lookup misses,
  * so the date filters — registered as `MM`, `dd` and `yyyy` — keep resolving to
@@ -272,6 +274,7 @@ export const renderTemplateCore = async ({
       ),
 
       {
+        // SAFETY: pupa types filter input as unknown; every value it pipes through comes from string template data
         filters: new Proxy(TEMPLATE_FILTERS, {
           get(target, prop, receiver) {
             /**
@@ -328,7 +331,7 @@ export const renderTemplateCore = async ({
 
             return undefined
           },
-        }),
+        }) as PupaFilters,
       },
     )
 

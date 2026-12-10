@@ -1,4 +1,4 @@
-import type { DefaultServerCellComponentProps, TextFieldClient } from 'payload'
+import type { Data, DefaultServerCellComponentProps, TextFieldClient } from 'payload'
 
 import { isEmpty, isString, upperFirst } from 'lodash-es'
 
@@ -31,8 +31,8 @@ export const TitleCell = ({
     <LinkedTitleCell
       title={title}
       icon={isString(rowData?.icon) ? rowData.icon : undefined}
-      // plain JSON: the row crosses the server/client boundary and reaches `onSelect`
-      rowData={JSON.parse(JSON.stringify(rowData))}
+      // SAFETY: plain JSON of the row, which crosses the server/client boundary and reaches `onSelect`
+      rowData={JSON.parse(JSON.stringify(rowData)) as Data}
       collectionSlug={collectionSlug}
       link={link}
       linkURL={linkURL}

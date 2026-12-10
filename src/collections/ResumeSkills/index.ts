@@ -64,11 +64,12 @@ export const ResumeSkills: CollectionConfig<CollectionSlug['ResumeSkills']> = {
     useAsTitle: 'title',
     group: AdminGroup.Resume,
     groupBy: true,
-    defaultColumns: ['id', 'title', '_status'],
+    defaultColumns: ['title', '_status'],
     disableCopyToLocale: true,
     components: {
       beforeListTable: [
         '@/fields/SkillType/components/GroupByHeaderBadges#GroupByHeaderBadges',
+        '@/fields/SkillType/components/ForceGroupBySkillType#ForceGroupBySkillType',
         '@/collections/ResumeSkills/components/AdjustListViewColumnWIdths',
       ],
 

@@ -2,7 +2,7 @@ import type { Occupation, Role } from 'schema-dts'
 
 export interface OccupationData {
   name: string
-  employer?: string
+  employer?: string | null
   startDate?: string | null
   endDate?: string | null
   responsibilities?: string[]

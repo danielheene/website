@@ -14,6 +14,7 @@ import { PageFallback } from '@/components/PageFallback'
 import { postAudioSection } from '@/components/PostAudio'
 import { fetchPostBySlug } from '@/lib/fetchers/fetchPostBySlug'
 import { generateMeta } from '@/lib/generateMeta'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { JsonLd, pixels, postGraph } from '@/lib/jsonLd'
 import { ogImageMetadata } from '@/lib/og/ogImageMetadata'
 import { placeholderParams } from '@/lib/placeholderParams'
@@ -25,7 +26,7 @@ export async function generateStaticParams() {
     config,
   })
 
-  const { docs = [] } = await payload.find({
+  const { docs } = await payload.find({
     collection: CollectionSlug.BlogPosts,
     draft: false,
     limit: 1000,
@@ -84,7 +85,7 @@ async function BlogPost({ params }: PageProps<'/blog/post/[slug]'>) {
   // topics are a polymorphic hasMany relation — only populated entries are usable
   const topicList = (topics ?? [])
     .map(({ value }) => value)
-    .filter((value) => typeof value === 'object' && value !== null)
+    .filter((value) => isNonNullObject(value))
 
   const primaryTopic = topicList[0]
 
@@ -156,7 +157,7 @@ async function BlogPost({ params }: PageProps<'/blog/post/[slug]'>) {
                 <div className="flex w-full max-w-5xl flex-col gap-5">
                   <div className="flex items-center justify-center gap-2.5 font-mono text-sm font-semibold text-white/80">
                     <time dateTime={createdAt}>{format(createdAt, 'MMMM d, yyyy')}</time>
-                    {post.readingTime > 0 && (
+                    {!!post.readingTime && post.readingTime > 0 && (
                       <>
                         <span aria-hidden="true">·</span>
                         <span>{post.readingTime} min read</span>

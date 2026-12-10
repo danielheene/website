@@ -16,6 +16,7 @@ export const resolveSkillTagType = (
 
   for (const type of skillTypes) {
     if (!type || !SKILL_TYPE_ORDER.includes(type)) continue
+    // SAFETY: SKILL_TYPE_ORDER.includes checked it on the line above
     const known = type as SkillTypeValue
     counts.set(known, (counts.get(known) ?? 0) + 1)
   }
@@ -27,7 +28,9 @@ export const resolveSkillTagType = (
 
     if (
       count > best ||
-      (count === best && SKILL_TYPE_ORDER.indexOf(type) < SKILL_TYPE_ORDER.indexOf(resolved))
+      (resolved !== null &&
+        count === best &&
+        SKILL_TYPE_ORDER.indexOf(type) < SKILL_TYPE_ORDER.indexOf(resolved))
     ) {
       resolved = type
     }

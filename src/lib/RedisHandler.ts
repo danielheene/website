@@ -64,6 +64,7 @@ export const get = async <T extends object | string>(key: string): Promise<T | n
   if (!isCachedRedisValue(data)) return null
 
   try {
+    // SAFETY: set() stores the JSON of the T this key is read back as
     return JSON.parse(data) as T
   } catch (error) {
     console.error(`Failed to parse cached value for key: ${key}`, error)
@@ -135,6 +136,7 @@ const getSubscriberClient = async (): Promise<RedisClient> => {
 /**
  * Publishes a JSON-stringified message on a Redis Pub/Sub channel.
  */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- any JSON-serializable payload; subscribers parse it
 export const publish = async (channel: string, message: unknown): Promise<void> => {
   const redis = await getClient()
   await redis.publish(channel, JSON.stringify(message))

@@ -2,13 +2,17 @@ import { cacheLife, cacheTag } from 'next/cache'
 import config from '@payload-config'
 import { getPayload, type Payload } from 'payload'
 
+import { isString } from 'lodash-es'
+
 import { resolveAttribution, type ResolvedAttribution } from '@/lib/attribution'
 import { generateContentPath } from '@/lib/generateContentPath'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import {
   COLLECTION_PREFIX_MAP,
   CollectionSlug,
   type MediaCollectionSlug,
 } from '@/types/collections'
+import type { MediaImage } from '@/types/payload'
 
 const MEDIA_COLLECTIONS: MediaCollectionSlug[] = [
   CollectionSlug.MediaImages,
@@ -71,16 +75,19 @@ const resolveSourceLabel = async (
 
   if (!collection) return null
 
-  const collectionLabel = (collection.labels?.singular as string) || sourceCollection
+  const singularLabel = collection.labels?.singular
+  const collectionLabel = (isString(singularLabel) && singularLabel) || sourceCollection
   const titleField = collection.admin?.useAsTitle || 'id'
   const hasDrafts = Boolean(collection.versions?.drafts)
   const hasPath = sourceCollection in COLLECTION_PREFIX_MAP
 
   try {
     const doc = await payload.findByID({
+      // SAFETY: the references index only stores registered collection slugs
       collection: sourceCollection as Parameters<typeof payload.findByID>[0]['collection'],
       id: sourceId,
       depth: 0,
+      // SAFETY: the title field comes from this collection's own config
       select: {
         [titleField]: true,
         ...(hasDrafts && { _status: true }),
@@ -89,7 +96,8 @@ const resolveSourceLabel = async (
     })
 
     // SAFETY: only the selected fields are read, each type-checked below.
-    const fields = doc as unknown as Record<string, unknown>
+    // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- the select names a per-collection title field; each value is type-checked below
+    const fields = doc as Record<string, unknown>
 
     // the main document holds the last published state; a never-published one is a draft
     if (hasDrafts && fields._status !== 'published') return null
@@ -99,15 +107,29 @@ const resolveSourceLabel = async (
 
     return {
       collectionLabel,
-      title: typeof title === 'string' && title.trim() !== '' ? title : null,
-      href:
-        hasPath && typeof slug === 'string' ? generateContentPath(sourceCollection, slug) : null,
+      title: isString(title) && title.trim() !== '' ? title : null,
+      href: hasPath && isString(slug) ? generateContentPath(sourceCollection, slug) : null,
     }
   } catch {
     // The source document may have been deleted before its reference rows were
     // cleaned up; skip it rather than failing the whole credits list.
     return null
   }
+}
+
+/** The fields of a media doc a preview image is read from; each collection has a subset. */
+type ThumbnailSource = {
+  url?: string | null
+  sizes?: {
+    thumbnail?: {
+      url?: string | null
+    }
+  }
+  thumbnails?:
+    | {
+        value: string | Pick<MediaImage, 'url' | 'sizes'>
+      }[]
+    | null
 }
 
 /**
@@ -119,39 +141,16 @@ const resolveSourceLabel = async (
  */
 const resolveThumbnailUrl = (
   collection: MediaCollectionSlug,
-  doc: Record<string, unknown>,
+  doc: ThumbnailSource,
 ): string | null => {
   if (collection === CollectionSlug.MediaImages) {
-    const sizes = doc.sizes as
-      | {
-          thumbnail?: {
-            url?: string | null
-          }
-        }
-      | undefined
-
-    return sizes?.thumbnail?.url || (doc.url as string | null) || null
+    return doc.sizes?.thumbnail?.url || doc.url || null
   }
 
   if (collection === CollectionSlug.MediaVideos || collection === CollectionSlug.MediaFiles) {
-    const thumbnails = doc.thumbnails as
-      | {
-          value?:
-            | {
-                url?: string | null
-                sizes?: {
-                  thumbnail?: {
-                    url?: string | null
-                  }
-                }
-              }
-            | string
-        }[]
-      | undefined
+    const cover = doc.thumbnails?.find((thumbnail) => isNonNullObject(thumbnail.value))?.value
 
-    const cover = thumbnails?.find((thumbnail) => typeof thumbnail.value === 'object')?.value
-
-    if (cover && typeof cover === 'object') {
+    if (isNonNullObject(cover)) {
       return cover.sizes?.thumbnail?.url || cover.url || null
     }
 
@@ -210,6 +209,7 @@ export const collectMediaCredits = async (): Promise<MediaCredit[]> => {
   const idsByCollection = new Map<MediaCollectionSlug, Set<string>>()
 
   for (const reference of references) {
+    // SAFETY: the next line skips any collection outside MEDIA_COLLECTIONS
     const collection = reference.targetCollection as MediaCollectionSlug
 
     if (!MEDIA_COLLECTIONS.includes(collection)) continue
@@ -262,11 +262,9 @@ export const collectMediaCredits = async (): Promise<MediaCredit[]> => {
           attribution: true,
           url: true,
           sizes: true,
-          ...(needsThumbnailRelation
-            ? {
-                thumbnails: true,
-              }
-            : {}),
+          ...(needsThumbnailRelation && {
+            thumbnails: true,
+          }),
         },
         depth: needsThumbnailRelation ? 1 : 0,
         limit: 0,
@@ -308,8 +306,7 @@ export const collectMediaCredits = async (): Promise<MediaCredit[]> => {
           collection,
           filename: doc.filename ?? '',
           attribution,
-          // SAFETY: resolveThumbnailUrl only reads `url`, `sizes` and `thumbnails`, checking each.
-          thumbnailUrl: resolveThumbnailUrl(collection, doc as unknown as Record<string, unknown>),
+          thumbnailUrl: resolveThumbnailUrl(collection, doc),
           usages: [...usages.values()].sort((a, b) =>
             (a.title ?? a.collectionLabel).localeCompare(b.title ?? b.collectionLabel),
           ),

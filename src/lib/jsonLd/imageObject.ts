@@ -3,13 +3,15 @@ import { convertLexicalToPlaintext } from '@payloadcms/richtext-lexical/plaintex
 import type { ImageObjectLeaf } from 'schema-dts'
 
 import { attributionText, resolveAttribution } from '@/lib/attribution'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import type { MediaImage } from '@/types/payload'
 
 import { absoluteUrl, pixels } from './ids'
 
 /** A Lexical value as plain text on one line, or undefined when it holds none. */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses Payload JSON of any collection or global
 export const lexicalToText = (value: unknown): string | undefined => {
-  if (!value || typeof value !== 'object' || !('root' in value)) return undefined
+  if (!isNonNullObject(value) || !('root' in value)) return undefined
 
   // SAFETY: `root` is the one property every serialized Lexical state has.
   const text = convertLexicalToPlaintext({
@@ -30,7 +32,7 @@ export type ImageLike = Pick<MediaImage, 'url'> &
  * caller only passes values of fields that can only point at images.
  */
 export const isImageLike = (value: unknown): value is ImageLike =>
-  Boolean(value) &&
+  value !== null &&
   typeof value === 'object' &&
   'url' in value &&
   typeof value.url === 'string' &&
@@ -76,14 +78,16 @@ export const toImageObject = (media: ImageLike, siteUrl: string): ImageObjectLea
 }
 
 /** Every populated image slide of a hero, in slide order. */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses Payload JSON of any collection or global
 export const heroImageObjects = (slides: unknown, siteUrl: string): ImageObjectLeaf[] =>
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses Payload JSON of any collection or global
   (Array.isArray(slides) ? slides : []).flatMap((slide: unknown) => {
-    if (!slide || typeof slide !== 'object' || !('media' in slide)) return []
+    if (!isNonNullObject(slide) || !('media' in slide)) return []
 
     const { media } = slide
 
     const isImageUpload =
-      media && typeof media === 'object' && 'relationTo' in media && media.relationTo === 'images'
+      isNonNullObject(media) && 'relationTo' in media && media.relationTo === 'images'
 
     const value = isImageUpload && 'value' in media ? media.value : undefined
     const image = isImageLike(value) ? toImageObject(value, siteUrl) : undefined

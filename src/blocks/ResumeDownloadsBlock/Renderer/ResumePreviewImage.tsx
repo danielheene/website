@@ -15,7 +15,7 @@ export const ResumePreviewImage = ({
   className,
   url,
   blurDataURL,
-}: ResumePreviewImageProps): JSX.Element => {
+}: ResumePreviewImageProps): JSX.Element | null => {
   if (!isString(url) || isEmpty(url)) return null
 
   return (

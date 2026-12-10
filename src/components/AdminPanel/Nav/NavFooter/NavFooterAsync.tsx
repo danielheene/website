@@ -11,6 +11,9 @@ type NavFooterAsyncProps = Pick<ServerProps, 'user'>
 export const NavFooterAsync = async ({ user: userFromProps }: NavFooterAsyncProps) => {
   const user = await resolveRelations(userFromProps)
 
+  // the admin nav renders only for a signed-in user
+  if (!user) return null
+
   return (
     <NavFooter
       avatarSrc={get(user, 'avatar.value.url', '')}

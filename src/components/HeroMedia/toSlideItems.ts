@@ -1,3 +1,4 @@
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { CollectionSlug } from '@/types/collections'
 import type { MediaImage, MediaVideo } from '@/types/payload'
 
@@ -49,6 +50,7 @@ const isSlideRow = (row: unknown): row is SlideRow => typeof row === 'object' &&
  * unrecognized shader preset (one renamed/removed since the row was saved) is
  * dropped rather than rendered as a broken slide.
  */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- parses the slides field of any collection or global
 export const toSlideItems = (slides: unknown, fallbackAlt: string): HeroMediaItem[] => {
   const rows = Array.isArray(slides) ? slides : []
 
@@ -66,6 +68,7 @@ export const toSlideItems = (slides: unknown, fallbackAlt: string): HeroMediaIte
         {
           kind: 'shader',
           id: rowId,
+          // SAFETY: the shader select's options are the SHADER_PRESET_META keys
           presetKey: row.shader as ShaderPresetKey,
         },
       ]
@@ -97,10 +100,10 @@ export const toSlideItems = (slides: unknown, fallbackAlt: string): HeroMediaIte
       // Videos have no alt of their own; the generated thumbnail doubles as a
       // poster so the slide is not blank before the first frame decodes.
       const posterImage = (thumbnails ?? []).find(
-        (thumbnail) => typeof thumbnail?.value === 'object' && thumbnail.value?.url,
+        (thumbnail) => isNonNullObject(thumbnail?.value) && thumbnail.value?.url,
       )?.value
 
-      const posterObj = typeof posterImage === 'object' ? posterImage : undefined
+      const posterObj = isNonNullObject(posterImage) ? posterImage : undefined
 
       return [
         {

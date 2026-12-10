@@ -48,14 +48,11 @@ jobs:
       released: ${{ steps.release.outputs.released }}
       version: ${{ steps.release.outputs.version }}
     steps:
-      # main is protected by a ruleset requiring PRs + signed commits, with
-      # no bypass for a plain secrets.GITHUB_TOKEN push — @semantic-release/
-      # git's direct push to main was being rejected outright (GH006:
-      # "Commits must have verified signatures" + "Changes must be made
-      # through a pull request"). A GitHub App installation token is this
-      # ruleset's configured bypass actor, and GitHub auto-verifies commits
-      # authored via an App token, so this satisfies both rules with no GPG
-      # key to generate or rotate.
+      # main and develop take changes only through pull requests; the release
+      # push is let through because this App's installation token is both
+      # rulesets' bypass actor. Its `git push` commits are NOT verified (GitHub
+      # signs only commits an App creates through the API), so only main
+      # commits its release — see release.config.mjs.
       - name: Generate GitHub App token
         id: app-token
         uses: actions/create-github-app-token@67018539274d69449ef7c02e8e71183d1719ab42 # v2.1.4

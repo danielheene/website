@@ -36,8 +36,12 @@ export const SelectUnsplashDrawer = ({
 }: SelectUnsplashDrawerProps) => {
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(1)
-  const [results, setResults] = useState<UnsplashSearchResult[]>([])
-  const [totalPages, setTotalPages] = useState(0)
+  const [searchResults, setResults] = useState<UnsplashSearchResult[]>([])
+  const [searchTotalPages, setTotalPages] = useState(0)
+  // an empty query shows nothing, whatever the last search returned
+  const hasQuery = query.trim() !== ''
+  const results = hasQuery ? searchResults : []
+  const totalPages = hasQuery ? searchTotalPages : 0
   const [isSearching, setIsSearching] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isConfigured, setIsConfigured] = useState<boolean | null>(null)
@@ -77,12 +81,7 @@ export const SelectUnsplashDrawer = ({
   useEffect(() => {
     const trimmed = query.trim()
 
-    if (!trimmed) {
-      setResults([])
-      setTotalPages(0)
-
-      return
-    }
+    if (!trimmed) return
 
     const timeout = setTimeout(() => {
       void runSearch(trimmed, 1)

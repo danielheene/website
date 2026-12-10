@@ -1,5 +1,6 @@
 import { CollectionConfig } from 'payload'
 
+import { isString } from 'lodash-es'
 import { cn } from 'tailwind-variants'
 
 import {
@@ -60,7 +61,8 @@ export const ResumeCustomers: CollectionConfig<CollectionSlug['ResumeCustomers']
   endpoints: [logoEndpoint],
   orderable: true,
   fields: [
-    TitleField(),
+    // brand names are often short: OBI, EDEKA
+    TitleField({ minLength: 1 }),
     SlugField(),
     {
       type: 'row',
@@ -107,9 +109,7 @@ export const ResumeCustomers: CollectionConfig<CollectionSlug['ResumeCustomers']
                  * posting to the API — and the logo endpoint serves this value
                  * as a public file.
                  */
-                beforeChange: [
-                  ({ value }) => (typeof value === 'string' ? sanitizeSvg(value) : value),
-                ],
+                beforeChange: [({ value }) => (isString(value) ? sanitizeSvg(value) : value)],
               },
               admin: {
                 disableBulkEdit: true,

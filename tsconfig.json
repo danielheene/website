@@ -20,7 +20,7 @@
     "rootDir": ".",
     "skipLibCheck": true,
     "sourceMap": true,
-    "strict": false,
+    "strict": true,
     "target": "esnext",
     "paths": {
       "@/*": ["./src/*"],
@@ -37,6 +37,7 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     "**/*.mts",
+    "**/*.mjs",
     "next.config.ts",
     ".storybook/**/*.ts",
     ".storybook/**/*.tsx",

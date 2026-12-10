@@ -75,7 +75,7 @@ describe('fetchAnthropicExcerpt', () => {
 
     await fetchAnthropicExcerpt(document as never)
 
-    const [call] = generateTextMock.mock.calls.at(-1)
+    const [call] = generateTextMock.mock.calls.at(-1) ?? []
 
     expect(call.prompt).toContain('Visible text.')
     expect(call.prompt).not.toMatch(/unknown node/i)

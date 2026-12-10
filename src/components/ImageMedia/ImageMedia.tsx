@@ -21,9 +21,10 @@ export interface ImageMediaProps
   imgClassName?: ClassValue
 
   imgLoadedClassName?: ClassValue
-  alt?: string
-  width?: number
-  height?: number
+  // nullable like the media fields they usually come from
+  alt?: string | null
+  width?: number | null
+  height?: number | null
   // onClick?: (event: SyntheticEvent<HTMLImageElement>) => void
   onLoadAction?: (event: SyntheticEvent<HTMLImageElement>) => void
   // priority?: boolean
@@ -63,7 +64,7 @@ export const ImageMedia = ({
   )
 
   const aspectRatio = useMemo(() => {
-    if (fill) return 'auto'
+    if (fill || !width || !height) return 'auto'
 
     return `${Math.round(width / height)}`
   }, [width, height, fill])
@@ -83,7 +84,7 @@ export const ImageMedia = ({
       className={cn([fill ? 'absolute inset-0' : 'contents', className, loaded && loadedClassName])}
     >
       <NextImage
-        alt={alt}
+        alt={alt ?? ''}
         className={cn([
           !fill && 'flex shrink grow basis-full',
           fill && 'absolute inset-0 block size-full object-cover',
@@ -91,13 +92,14 @@ export const ImageMedia = ({
           loaded && imgLoadedClassName,
         ])}
         fill={fill}
-        height={!fill ? height : undefined}
-        width={!fill ? width : undefined}
+        height={!fill ? (height ?? undefined) : undefined}
+        width={!fill ? (width ?? undefined) : undefined}
         onLoad={handleOnLoad}
         placeholder="empty"
         // priority={priority}
         sizes={sizes}
-        src={fixedSrc}
+        // a missing src fails in next/image the same way it did before
+        src={fixedSrc ?? ''}
         {...otherProps}
       />
 
@@ -127,7 +129,7 @@ export const ImageMedia = ({
             y="0"
             preserveAspectRatio="none"
             filter={`url(#${filterId})`}
-            href={blurDataURL}
+            href={blurDataURL ?? undefined}
           />
         </svg>
       )}

@@ -90,10 +90,9 @@ describe('isValidCustomURL', () => {
     expect(isValidCustomURL(value)).toBe(false)
   })
 
-  it('rejects non-string input', () => {
+  it('rejects a missing value', () => {
     expect(isValidCustomURL(undefined)).toBe(false)
     expect(isValidCustomURL(null)).toBe(false)
-    expect(isValidCustomURL(42)).toBe(false)
   })
 
   it('ignores surrounding whitespace', () => {

@@ -73,7 +73,7 @@ export const FieldComponent: SelectFieldClientComponent = ({ field, path, readOn
         },
   )
 
-  const selected = options.find((option) => option.value === value) ?? null
+  const selected = options.find((option) => option.value === value)
 
   return (
     <div className="field-type select">
@@ -95,7 +95,7 @@ export const FieldComponent: SelectFieldClientComponent = ({ field, path, readOn
           ])}
 
           onChange={(option) =>
-            setValue(option ? (Array.isArray(option) ? option.at(0).value : option.value) : null)
+            setValue(option ? (Array.isArray(option) ? option.at(0)?.value : option.value) : null)
           }
           options={options}
           value={selected}

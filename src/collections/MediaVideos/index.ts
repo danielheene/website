@@ -59,7 +59,8 @@ export const MediaVideos: CollectionConfig<CollectionSlug['MediaVideos']> = {
 
         return `/api/${CollectionSlug.MediaImages}/file/${thumbnailFilename}`
       }
-      // return `/api/${CollectionSlug['MediaImages']}/file/${thumbnailFilename}`
+
+      return null
     },
   },
   fields: [
@@ -87,6 +88,19 @@ export const MediaVideos: CollectionConfig<CollectionSlug['MediaVideos']> = {
     },
 
     AttributionField(),
+
+    {
+      type: 'upload',
+      name: 'captions',
+      label: 'Captions',
+      relationTo: CollectionSlug.MediaFiles,
+      filterOptions: {
+        mimeType: { equals: 'text/vtt' },
+      },
+      admin: {
+        description: 'A WebVTT file, shown as the video’s captions.',
+      },
+    },
 
     MediaField({
       name: 'thumbnails',

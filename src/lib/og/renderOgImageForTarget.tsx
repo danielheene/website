@@ -3,6 +3,7 @@ import { fetchDocumentBySlug } from '@/lib/fetchers/fetchDocumentBySlug'
 import { fetchPageBySlug } from '@/lib/fetchers/fetchPageBySlug'
 import { fetchPostBySlug } from '@/lib/fetchers/fetchPostBySlug'
 import { fetchTopicBySlug } from '@/lib/fetchers/fetchTopicBySlug'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { resumeDocumentDescription } from '@/lib/resumeDocumentDescription'
 import { CollectionSlug } from '@/types/collections'
 
@@ -54,7 +55,7 @@ const ogImageProps = async (target: OgTarget, site: SiteDefaults): Promise<OgIma
     // Topics are a polymorphic relation; only populated entries carry a title.
     // The first is the primary one, as on the post page.
     const topics = (post.topics ?? [])
-      .flatMap(({ value }) => (typeof value === 'object' && value?.title ? [value.title] : []))
+      .flatMap(({ value }) => (isNonNullObject(value) && value?.title ? [value.title] : []))
       .map((title, index) => ({
         title,
         primary: index === 0,

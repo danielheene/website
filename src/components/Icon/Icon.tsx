@@ -27,6 +27,7 @@ export type IconProps = Omit<
 }
 
 /** The `data-*` and `aria-*` props, which Iconify forwards onto its rendered `<svg>`. */
+// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- filters arbitrary props by name; values pass through untouched
 const pickDomAttributes = (props: Record<string, unknown>) =>
   Object.fromEntries(
     Object.entries(props).filter(([key]) => key.startsWith('data-') || key.startsWith('aria-')),
@@ -34,7 +35,8 @@ const pickDomAttributes = (props: Record<string, unknown>) =>
 
 export const Icon = forwardRef<SVGSVGElement, IconProps>(
   ({ name, className, style, ...iconBaseProps }, ref): JSX.Element => {
-    const icon = ICON[name] ?? name
+    const aliases: Record<string, string | undefined> = ICON
+    const icon = aliases[name] ?? name
 
     return (
       <IconifyIconComponent

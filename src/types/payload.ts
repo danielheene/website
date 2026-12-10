@@ -643,6 +643,83 @@ export interface MediaVideo {
       [k: string]: unknown;
     } | null;
   };
+  /**
+   * A WebVTT file, shown as the video’s captions.
+   */
+  captions?: (string | null) | MediaFile;
+  thumbnails?:
+    | {
+        relationTo: 'images';
+        value: string | MediaImage;
+      }[]
+    | null;
+  generatorFlags?: GeneratorFlag[];
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "files".
+ */
+export interface MediaFile {
+  id: string;
+  checksum?: string | null;
+  /**
+   * Shown on the legal page wherever this file is used on the site.
+   */
+  attribution?: {
+    authorName?: string | null;
+    authorURL?: string | null;
+    studioName?: string | null;
+    studioURL?: string | null;
+    license?:
+      | (
+          | 'all-rights-reserved'
+          | 'own-work'
+          | 'unsplash'
+          | 'pexels'
+          | 'pixabay'
+          | 'public-domain'
+          | 'cc0-1.0'
+          | 'cc-by-4.0'
+          | 'cc-by-sa-4.0'
+          | 'cc-by-nd-4.0'
+          | 'cc-by-nc-4.0'
+          | 'cc-by-nc-sa-4.0'
+          | 'cc-by-nc-nd-4.0'
+          | 'mit'
+          | 'ofl-1.1'
+          | 'royalty-free'
+          | 'other'
+        )
+      | null;
+    notes?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
   thumbnails?:
     | {
         relationTo: 'images';
@@ -1289,79 +1366,6 @@ export interface NavMenu {
   createdAt: string;
   deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "files".
- */
-export interface MediaFile {
-  id: string;
-  checksum?: string | null;
-  /**
-   * Shown on the legal page wherever this file is used on the site.
-   */
-  attribution?: {
-    authorName?: string | null;
-    authorURL?: string | null;
-    studioName?: string | null;
-    studioURL?: string | null;
-    license?:
-      | (
-          | 'all-rights-reserved'
-          | 'own-work'
-          | 'unsplash'
-          | 'pexels'
-          | 'pixabay'
-          | 'public-domain'
-          | 'cc0-1.0'
-          | 'cc-by-4.0'
-          | 'cc-by-sa-4.0'
-          | 'cc-by-nd-4.0'
-          | 'cc-by-nc-4.0'
-          | 'cc-by-nc-sa-4.0'
-          | 'cc-by-nc-nd-4.0'
-          | 'mit'
-          | 'ofl-1.1'
-          | 'royalty-free'
-          | 'other'
-        )
-      | null;
-    notes?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-  };
-  thumbnails?:
-    | {
-        relationTo: 'images';
-        value: string | MediaImage;
-      }[]
-    | null;
-  generatorFlags?: GeneratorFlag[];
-  prefix?: string | null;
-  _objectKey?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2212,6 +2216,7 @@ export interface VideosSelect<T extends boolean = true> {
         license?: T;
         notes?: T;
       };
+  captions?: T;
   thumbnails?: T;
   generatorFlags?: T;
   prefix?: T;
@@ -3387,6 +3392,7 @@ export interface TaskRegenerate {
       | 'revalidateDocument';
     collection: string;
     steps?: string[] | null;
+    ids?: string[] | null;
   };
   output: {
     queued?: number | null;

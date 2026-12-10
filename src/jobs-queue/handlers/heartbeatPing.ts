@@ -10,7 +10,7 @@ export const handler: TaskHandler<TaskSlug['HeartbeatPing']> = async ({
   const pushUrl = URL.parse(process.env.STATUS_PAGE_WORKER_HEARTBEAT_PUSH_URL ?? '')
 
   let type: 'push' | 'console'
-  let message: string
+  let message = ''
   let ok: boolean = false
 
   if (pushUrl) {

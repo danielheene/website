@@ -17,12 +17,10 @@ export const buildWorkExperienceSection = async (
         title: `${title}, ${employer}`,
         interval: generateExperienceInterval({
           startDate,
-          endDate,
+          endDate: endDate ?? undefined,
           locale,
         }),
-        tasks: tasks.map(({ task }) => ({
-          task,
-        })),
+        tasks: (tasks ?? []).flatMap(({ task }) => (task ? [{ task }] : [])),
       })),
     },
   }

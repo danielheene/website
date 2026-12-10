@@ -2,6 +2,7 @@ import type { ImageObjectLeaf, PersonLeaf, Thing } from 'schema-dts'
 
 import { RESUME_PAGE_SLUG } from '@/collections/Pages/constants'
 import { generateContentURL } from '@/lib/generateContentURL'
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { isMediaFile } from '@/lib/typeGuards'
 import { CollectionSlug } from '@/types/collections'
 
@@ -22,7 +23,7 @@ import { heroImageObjects, isImageLike, lexicalToText, toImageObject } from './i
  */
 const related = <T>(entry: { value?: unknown } | null | undefined): T | undefined =>
   // SAFETY: an object here is a populated document; see above for why T is safe.
-  entry?.value && typeof entry.value === 'object' ? (entry.value as T) : undefined
+  entry?.value && isNonNullObject(entry.value) ? (entry.value as T) : undefined
 
 const titles = (entries: { value?: unknown }[] | null | undefined): string[] =>
   (entries ?? []).flatMap((entry) => {
@@ -142,7 +143,7 @@ export const careerGraph = ({ siteUrl, jobs, skillTags, projects }: CareerInput)
   }
 
   const occupations = jobs
-    .filter((job) => job.title)
+    .filter((job): job is typeof job & { title: string } => !!job.title)
     .map((job) =>
       generateOccupation({
         name: job.title,
@@ -165,7 +166,7 @@ export const careerGraph = ({ siteUrl, jobs, skillTags, projects }: CareerInput)
   if (knowsAbout.length > 0) person.knowsAbout = knowsAbout
 
   const works = projects
-    .filter((project) => project.title)
+    .filter((project): project is typeof project & { title: string } => !!project.title)
     .map((project) => {
       const post = related<{ slug?: string | null }>(project.relatedPost)
 
@@ -223,7 +224,7 @@ export const postGraph = (post: PostGraphInput): Thing[] => {
   const topics = (post.topics ?? []).flatMap((entry) => {
     const topic = related<{ title?: string | null; slug?: string | null }>(entry)
 
-    return topic?.title && topic.slug ? [topic as { title: string; slug: string }] : []
+    return topic?.title && topic.slug ? [{ title: topic.title, slug: topic.slug }] : []
   })
 
   const description = post.description?.trim() || lexicalToText(post.excerpt)

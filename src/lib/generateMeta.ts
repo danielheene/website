@@ -30,7 +30,7 @@ export const generateMeta = async ({ doc, collection }: GenerateMetaArgs): Promi
   const { name, url } = await fetchGlobalUserSettingsCached()
 
   const title = doc?.meta?.title || doc?.title
-  const metaDescription = doc?.meta?.description || description
+  const metaDescription = doc?.meta?.description || description || undefined
   const pageUrl = doc?.slug ? generateContentURL({ collection, slug: doc.slug }) : undefined
 
   const images = doc?.slug
@@ -40,7 +40,7 @@ export const generateMeta = async ({ doc, collection }: GenerateMetaArgs): Promi
             collection,
             slug: doc.slug,
           },
-          title,
+          title ?? '',
           doc.updatedAt,
         ),
       ]
@@ -62,8 +62,8 @@ export const generateMeta = async ({ doc, collection }: GenerateMetaArgs): Promi
     creator: name,
     authors: [
       {
-        name,
-        url,
+        name: name ?? undefined,
+        url: url ?? undefined,
       },
     ],
     openGraph: {

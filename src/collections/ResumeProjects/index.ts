@@ -36,6 +36,7 @@ export const ResumeProjects: CollectionConfig<CollectionSlug['ResumeProjects']> 
   },
   admin: {
     useAsTitle: 'title',
+    defaultColumns: ['title', 'scope', '_status'],
     group: AdminGroup.Resume,
     disableCopyToLocale: true,
     pagination: {

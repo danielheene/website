@@ -49,6 +49,7 @@ export type BlogSort = keyof typeof BLOG_SORT_OPTIONS
 /** Newest first — the order a blog is expected to open in. */
 export const DEFAULT_BLOG_SORT: BlogSort = 'newest'
 
+// SAFETY: the keys of BLOG_SORT_OPTIONS are the blog sorts
 export const BLOG_SORTS = Object.keys(BLOG_SORT_OPTIONS) as BlogSort[]
 
 export interface BlogListingState {
@@ -61,7 +62,7 @@ type RawParam = string | string[] | undefined
 
 const firstValue = (raw: RawParam): string | undefined => (Array.isArray(raw) ? raw[0] : raw)
 
-export const isBlogSort = (value: unknown): value is BlogSort =>
+export const isBlogSort = (value: string | null | undefined): value is BlogSort =>
   typeof value === 'string' && Object.hasOwn(BLOG_SORT_OPTIONS, value)
 
 /**

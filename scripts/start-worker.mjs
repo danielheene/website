@@ -88,12 +88,19 @@ const shutdown = (signal) => {
   }
 }
 
-const onChildExit = (name) => (code, signal) => {
-  if (shuttingDown) return
-  console.error(`[start-worker] ${name} exited (code=${code}, signal=${signal}) — stopping`)
-  shutdown('SIGTERM')
-  process.exitCode = code ?? 1
-}
+/** @param {string} name */
+const onChildExit =
+  (name) =>
+  /**
+   * @param {number | null} code
+   * @param {NodeJS.Signals | null} signal
+   */
+  (code, signal) => {
+    if (shuttingDown) return
+    console.error(`[start-worker] ${name} exited (code=${code}, signal=${signal}) — stopping`)
+    shutdown('SIGTERM')
+    process.exitCode = code ?? 1
+  }
 
 jobRunner.on('exit', onChildExit('jobs:run'))
 

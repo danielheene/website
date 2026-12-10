@@ -1,5 +1,8 @@
 import type { Block, Field } from 'payload'
 
+import { isString } from 'lodash-es'
+
+import { isNonNullObject } from '@/lib/isNonNullObject'
 import { CollectionSlug, type CollectionSlugValue } from '@/types/collections'
 
 /** Collections whose documents are trackable assets. */
@@ -43,15 +46,12 @@ const isId = (value: unknown): value is string | number =>
   typeof value === 'string' || typeof value === 'number'
 
 /** Resolves either a bare id or a populated document to its id. */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- walks Payload data of any shape
 const toId = (value: unknown): string | null => {
   if (isId(value)) return String(value)
 
-  if (value && typeof value === 'object' && 'id' in value) {
-    const { id } = value as {
-      id?: unknown
-    }
-
-    return isId(id) ? String(id) : null
+  if (isNonNullObject(value) && 'id' in value) {
+    return isId(value.id) ? String(value.id) : null
   }
 
   return null
@@ -79,7 +79,7 @@ const collectMonomorphicTargets = (
   seen: Set<string> = new Set(),
 ): Map<string, string> => {
   const walkBlock = (block: Block | string): void => {
-    const resolved = typeof block === 'string' ? blocks.get(block) : block
+    const resolved = isString(block) ? blocks.get(block) : block
 
     if (!resolved?.fields) return
 
@@ -96,19 +96,21 @@ const collectMonomorphicTargets = (
     if (
       (field.type === 'relationship' || field.type === 'upload') &&
       'relationTo' in field &&
-      typeof field.relationTo === 'string' &&
+      isString(field.relationTo) &&
       'name' in field &&
-      typeof field.name === 'string'
+      isString(field.name)
     ) {
       target.set(field.name, field.relationTo)
     }
 
     if ('fields' in field && Array.isArray(field.fields)) {
+      // SAFETY: Array.isArray checked the field list on the line above
       collectMonomorphicTargets(field.fields as Field[], blocks, target, seen)
     }
 
     if ('blocks' in field && Array.isArray(field.blocks)) {
       for (const block of field.blocks) {
+        // SAFETY: block lists hold Block configs or block reference slugs
         walkBlock(block as Block | string)
       }
     }
@@ -120,13 +122,15 @@ const collectMonomorphicTargets = (
      */
     if ('blockReferences' in field && Array.isArray(field.blockReferences)) {
       for (const block of field.blockReferences) {
+        // SAFETY: block lists hold Block configs or block reference slugs
         walkBlock(block as Block | string)
       }
     }
 
     if ('tabs' in field && Array.isArray(field.tabs)) {
       for (const tab of field.tabs) {
-        if (tab && typeof tab === 'object' && 'fields' in tab) {
+        if (isNonNullObject(tab) && 'fields' in tab) {
+          // SAFETY: a tab's fields are a Payload field list
           collectMonomorphicTargets(tab.fields as Field[], blocks, target, seen)
         }
       }
@@ -149,6 +153,7 @@ const collectMonomorphicTargets = (
  * arrays, tabs, groups and rich text are covered without per-entity handling.
  */
 export const extractReferences = (
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- walks Payload data of any shape
   data: unknown,
   options: ExtractReferencesOptions = {},
 ): DocumentReference[] => {
@@ -176,15 +181,17 @@ export const extractReferences = (
     }
   }
 
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- walks Payload data of any shape
   const walk = (node: unknown, path: string, fieldName?: string): void => {
     // monomorphic relationship: a bare id whose field config names the target
     if (isId(node) && fieldName && monomorphic.has(fieldName)) {
+      // SAFETY: monomorphic.has(fieldName) was checked in the condition
       add(monomorphic.get(fieldName) as string, String(node), path)
 
       return
     }
 
-    if (!node || typeof node !== 'object') return
+    if (!isNonNullObject(node)) return
 
     if (Array.isArray(node)) {
       node.forEach((item, index) => {
@@ -194,17 +201,19 @@ export const extractReferences = (
       return
     }
 
+    // SAFETY: the checks above leave only non-null objects
+    // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- walks Payload data of any shape
     const record = node as Record<string, unknown>
 
     // polymorphic shape: { relationTo: 'images', value: <id | doc> }
-    if (typeof record.relationTo === 'string') {
+    if (isString(record.relationTo)) {
       const id = toId(record.value)
 
       if (id) {
         add(record.relationTo, id, path)
 
         // a populated value may itself embed further references
-        if (record.value && typeof record.value === 'object') {
+        if (isNonNullObject(record.value)) {
           walk(record.value, joinPath(path, 'value'))
         }
 
@@ -214,6 +223,7 @@ export const extractReferences = (
 
     // a populated monomorphic relation arrives as the document itself
     if (fieldName && monomorphic.has(fieldName) && isId(record.id)) {
+      // SAFETY: monomorphic.has(fieldName) was checked in the condition
       add(monomorphic.get(fieldName) as string, String(record.id), path)
 
       return
