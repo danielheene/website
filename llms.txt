@@ -98,7 +98,7 @@ generated from published content by `app/llms.txt/route.ts`.
 - [.github/workflows/lint-and-test.yml](.github/workflows/lint-and-test.yml): Pull-request gate —
   lint, Semgrep, unit tests (the E2E job is currently commented out).
 - [.github/workflows/build-and-deploy.yml](.github/workflows/build-and-deploy.yml): Push
-  pipeline for `main` and `develop` — version bump, migrate, build, image boot checks, push,
+  pipeline for `main` and `develop` — version bump, migrate, build, push,
   Dokploy redeploy.
 - [Dockerfile](Dockerfile): COPY-only images for the app, the worker and Storybook; everything
   is built in CI.
