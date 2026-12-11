@@ -42,32 +42,24 @@ export const ResumeContactBlockClientRenderer = ({
           </div>
         )}
         {!isEmptyValue(caption) && (
-          <div data-reveal-item>
-            <RichText
-              data={caption}
-              enableGutter={false}
-              enableProse={false}
-              className="text-lg text-muted-foreground"
-            />
-          </div>
+          <RichText
+            data={caption}
+            enableGutter={false}
+            enableProse={false}
+            className="text-lg text-muted-foreground"
+            data-reveal-item
+          />
         )}
         {(email || phoneNumber?.uri) && (
           <div data-reveal-item className="flex flex-col gap-4 sm:flex-row sm:flex-wrap">
             {phoneNumber?.uri && (
               <Button variant="outline" size="lg" startIcon="mdi:phone-outline" asChild>
-                <a href={phoneNumber.uri}>{phoneNumber.formatted || phoneNumber.value}</a>
+                <a href={phoneNumber.uri}>Give me a call</a>
               </Button>
             )}
             {email && (
-              <Button
-                variant="outline"
-                size="lg"
-                startIcon="mdi:email-outline"
-                // addresses are case-sensitive in their local part, so they are shown as entered
-                className="normal-case"
-                asChild
-              >
-                <a href={`mailto:${email}`}>{email}</a>
+              <Button variant="outline" size="lg" startIcon="mdi:email-outline" asChild>
+                <a href={`mailto:${email}`}>Write me an email</a>
               </Button>
             )}
           </div>
