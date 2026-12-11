@@ -1,4 +1,6 @@
 // oxlint-disable anti-slop/no-reflect-get -- the Proxy traps below forward to their target, which is what Reflect.get is for
+import { AsyncLocalStorage } from 'node:async_hooks'
+
 import { getPayload, type PayloadRequest } from 'payload'
 
 import slugify from '@sindresorhus/slugify'
@@ -70,17 +72,13 @@ const GLOBALS_CONTEXT_KEY = 'renderTemplateGlobals'
  * `fetchGlobalUserSettings` take no `req` and so never share the
  * request-scoped in-flight cache above across these nested calls.
  *
- * One process-wide flag (rather than a `req`-scoped one) is deliberate:
- * the recursive call is a *different*, `req`-less invocation each time —
- * exactly the case the `req.context` cache above cannot see. While a
- * globals fetch is already in flight anywhere in this process, a nested
- * attempt degrades to empty globals instead of recursing. A blank
- * `{siteName}` on a link label nested this deeply is an acceptable
- * trade for a build that terminates.
+ * The recursive call is a different, `req`-less invocation each time, which
+ * the `req.context` cache cannot see, so the guard follows the async call
+ * chain instead: a fetch started inside another globals fetch degrades to
+ * empty globals rather than recursing. A process-wide flag would also catch
+ * unrelated concurrent requests and render them with empty globals.
  */
-const globalsFetchState = {
-  inFlight: false,
-}
+const globalsFetchScope = new AsyncLocalStorage<true>()
 
 /**
  * Filters are registered lowercase, but the admin help panel documents (and
@@ -157,25 +155,19 @@ const loadTemplateGlobals = async (
 
   if (cached) return cached
 
-  if (globalsFetchState.inFlight) return EMPTY_TEMPLATE_GLOBALS
+  if (globalsFetchScope.getStore()) return EMPTY_TEMPLATE_GLOBALS
 
-  globalsFetchState.inFlight = true
+  const pending = globalsFetchScope.run(true, async () => {
+    const [site, user] = await Promise.all([
+      fetchSiteSettings(locale),
+      fetchGlobalUserSettings(locale),
+    ])
 
-  const pending = (async () => {
-    try {
-      const [site, user] = await Promise.all([
-        fetchSiteSettings(locale),
-        fetchGlobalUserSettings(locale),
-      ])
-
-      return {
-        site,
-        user,
-      }
-    } finally {
-      globalsFetchState.inFlight = false
+    return {
+      site,
+      user,
     }
-  })()
+  })
 
   if (req?.context) {
     req.context[cacheKey] = pending
@@ -246,7 +238,7 @@ export const renderTemplateCore = async ({
           siteName,
           siteURL,
           siteHost,
-          aminURL: getAdminURL(),
+          adminURL: getAdminURL(),
           apiURL: getAPIURL(),
 
           firstName,

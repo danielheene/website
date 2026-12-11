@@ -327,4 +327,40 @@ describe('renderTemplateCore', () => {
     expect(fetchSiteSettings).toHaveBeenNthCalledWith(1, 'en')
     expect(fetchSiteSettings).toHaveBeenNthCalledWith(2, 'de')
   })
+
+  it('gives concurrent calls from separate requests the real globals', async () => {
+    const results = await Promise.all(
+      ['a', 'b', 'c'].map((title) =>
+        renderTemplateCore({ template: '{title} — {siteName}', data: { title }, req: req() }),
+      ),
+    )
+
+    expect(results.map(({ result }) => result)).toEqual([
+      'a — Daniel Heene',
+      'b — Daniel Heene',
+      'c — Daniel Heene',
+    ])
+  })
+
+  it('degrades a call nested inside a globals fetch to empty globals instead of recursing', async () => {
+    let nested: string | null = null
+
+    fetchSiteSettings.mockImplementationOnce(async () => {
+      // what a link label's afterRead hook does while SiteSettings is being read
+      nested = (await renderTemplateCore({ template: '[{siteName}]', req: req() })).result
+
+      return { general: { siteName: 'Daniel Heene', siteURL: '', siteHost: '' } }
+    })
+
+    await renderTemplateCore({ template: '{siteName}', req: req() })
+
+    expect(nested).toBe('[]')
+    expect(fetchSiteSettings).toHaveBeenCalledTimes(1)
+  })
+
+  it('renders the documented {adminURL} placeholder', async () => {
+    const { result } = await renderTemplateCore({ template: '{adminURL}', req: req() })
+
+    expect(result).toBe('http://localhost:3000/admin')
+  })
 })
