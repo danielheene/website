@@ -130,9 +130,9 @@ export type JobsHealth = {
  * record is used here as a second, independent signal: a worker can have no
  * stalled jobs simply because nothing has been enqueued, so the absence of a
  * recent heartbeat is the only way to tell "queue is idle" apart from "queue
- * runner stopped." Shared between the Next.js `/api/health/worker` route and
- * the standalone worker health server (`scripts/health-server.ts`) so both
- * report identical numbers from the same DB-backed truth.
+ * runner stopped." The worker's health server (`scripts/health-server.ts`)
+ * reports it; `healthy` covers the whole queue, `heartbeatStale` the runner
+ * alone.
  */
 export const checkJobsHealth = async (payload: Payload): Promise<JobsHealth> => {
   const now = Date.now()

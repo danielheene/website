@@ -7,9 +7,8 @@
  *    `payload jobs:run` (see `start:worker`) is a CLI loop with no HTTP
  *    listener of its own, so a container `HEALTHCHECK` has nothing to curl
  *    locally. This starts a tiny server alongside it, in the same container,
- *    reporting the same `checkJobsHealth` truth the Next.js app exposes at
- *    `/api/health/worker` — reachable at `http://localhost:3010/health`
- *    without depending on the app container or any external network.
+ *    reporting `checkJobsHealth` at `http://localhost:3010/health` without
+ *    depending on the app container or any external network.
  *
  *    Runs forever; `worker`'s CMD is expected to start this alongside
  *    `jobs:run` (see `scripts/start-worker.mjs`), not in place of it.
@@ -43,7 +42,11 @@ const server = createServer((req, res) => {
 
   checkJobsHealth(payload)
     .then((health) => {
-      res.writeHead(health.healthy ? 200 : 503, {
+      // The container HEALTHCHECK calls this, and Swarm replaces a container
+      // that stays unhealthy. Only a stale heartbeat (the runner stopped
+      // completing jobs) is something a restart fixes; overdue or stuck jobs
+      // are queue state that survives one, so they stay in the body only.
+      res.writeHead(health.heartbeatStale ? 503 : 200, {
         'Content-Type': 'application/json',
       })
       res.end(JSON.stringify(health))
