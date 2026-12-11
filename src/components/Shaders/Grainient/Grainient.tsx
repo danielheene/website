@@ -768,5 +768,3 @@ export const Grainient = ({
     </div>
   )
 }
-
-export default Grainient

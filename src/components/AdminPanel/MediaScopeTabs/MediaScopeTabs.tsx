@@ -100,5 +100,3 @@ export const MediaScopeTabs = () => {
     </div>
   )
 }
-
-export default MediaScopeTabs

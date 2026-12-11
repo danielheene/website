@@ -29,5 +29,3 @@ export const DraftModeIndicator = async (): Promise<JSX.Element | null> => {
     </div>
   )
 }
-
-export default DraftModeIndicator

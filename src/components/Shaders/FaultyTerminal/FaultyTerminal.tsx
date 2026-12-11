@@ -1011,5 +1011,3 @@ export function FaultyTerminal({
     </div>
   )
 }
-
-export default FaultyTerminal

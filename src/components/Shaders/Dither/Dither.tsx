@@ -809,5 +809,3 @@ export const Dither = ({
     </div>
   )
 }
-
-export default Dither

@@ -658,5 +658,3 @@ export const DarkVeil = ({
     </div>
   )
 }
-
-export default DarkVeil

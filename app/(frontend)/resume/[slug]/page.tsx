@@ -11,7 +11,7 @@ import { cn } from 'tailwind-variants'
 
 import { ResumeDownloadButton } from '@/blocks/ResumeDownloadsBlock/Renderer/ResumeDownloadButton'
 import { PageFallback } from '@/components/PageFallback'
-import { ResumeChecksumValidator } from '@/components/ResumeCheckumValidatior/ResumeChecksumValidator'
+import { ResumeChecksumValidator } from '@/components/ResumeChecksumValidator/ResumeChecksumValidator'
 import { ResumeNewerVersionsChecker } from '@/components/ResumeNewerVersionsChecker'
 import { fetchGlobalUserSettingsCached, fetchSiteSettingsCached } from '@/lib/fetchers'
 import { fetchDocumentBySlug } from '@/lib/fetchers/fetchDocumentBySlug'

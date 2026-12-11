@@ -821,5 +821,3 @@ export const Silk = ({
     </div>
   )
 }
-
-export default Silk
