@@ -14,9 +14,13 @@
  */
 export default {
   extends: ['@commitlint/config-conventional'],
-  // #140 landed on develop with a sentence-case subject ("Open Graph"), and every release PR into
-  // main lints develop's history again, since main is squash-merged and shares none of it.
-  ignores: [(message) => message.startsWith('feat: Open Graph route, structured data,')],
+  // #140 and #164 landed on develop with a sentence-case subject (their PR titles, before the
+  // Lint job checked titles), and the next release PR into main lints them again: releases used
+  // to be squash-merged, so main shares none of develop's earlier history.
+  ignores: [
+    (message) => message.startsWith('feat: Open Graph route, structured data,'),
+    (message) => message.startsWith('feat: PDF generation options, reference rebuild,'),
+  ],
   rules: {
     /**
      * Bodies are where the *why* lives, so the subject can stay short. 100 is
