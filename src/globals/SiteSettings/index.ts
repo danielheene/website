@@ -6,10 +6,9 @@ import { SectionGroupField } from '@/fields/SectionGroup'
 import { TemplateField } from '@/fields/Template'
 import { authenticated } from '@/lib/access/authenticated'
 import { generateResumeDocumentHook } from '@/lib/payloadHooks/global'
+import { revalidateGlobal } from '@/lib/payloadHooks/revalidateGlobal'
 import { AdminGroup } from '@/types/admin-panel'
 import { GlobalSlug } from '@/types/globals'
-
-import { revalidateDocument } from './hooks/revalidateDocument'
 
 const NavEntries = (): ArrayField => ({
   type: 'array',
@@ -39,7 +38,7 @@ export const SiteSettings: GlobalConfig = {
     update: authenticated,
   },
   hooks: {
-    afterChange: [revalidateDocument, generateResumeDocumentHook],
+    afterChange: [revalidateGlobal(GlobalSlug.SiteSettings), generateResumeDocumentHook],
   },
   admin: {
     group: AdminGroup.Settings,

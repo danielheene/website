@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from 'next/cache'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { PUBLISHED_WHERE } from '@/lib/access/publishedWhere'
 import { BLOG_FEED_PATH, BLOG_FEED_SIZE } from '@/lib/blog/feed'
 import { BLOG_PATH, BLOG_SORT_OPTIONS } from '@/lib/blog/listing'
 import { postContentToHtml } from '@/lib/blog/postContentToHtml'
@@ -38,11 +39,7 @@ const buildBlogFeed = async (): Promise<Validators & { xml: string }> => {
     sort: [...BLOG_SORT_OPTIONS.newest.sort],
     // populates topics, uploads and internal links inside the content
     depth: 2,
-    where: {
-      _status: {
-        equals: 'published',
-      },
-    },
+    where: PUBLISHED_WHERE,
   })
 
   const posts = docs

@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from 'next/cache'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { PUBLISHED_OR_UNVERSIONED_WHERE } from '@/lib/access/publishedWhere'
 import { extractErrorMessage } from '@/lib/extractErrorMessage'
 import { reduceDataToBilingualLanguage } from '@/lib/i18n'
 import { resolveRelations } from '@/lib/resolveRelation'
@@ -51,35 +52,16 @@ export async function fetchPageBySlugRaw(
       overrideAccess: true,
       draft,
       limit: 1,
-      where: draft
-        ? {
+      where: {
+        and: [
+          {
             slug: {
               equals: slug,
             },
-          }
-        : {
-            and: [
-              {
-                slug: {
-                  equals: slug,
-                },
-              },
-              {
-                or: [
-                  {
-                    _status: {
-                      equals: 'published' as const,
-                    },
-                  },
-                  {
-                    _status: {
-                      exists: false,
-                    },
-                  },
-                ],
-              },
-            ],
           },
+          ...(draft ? [] : [PUBLISHED_OR_UNVERSIONED_WHERE]),
+        ],
+      },
       // everything `FetchedPage` picks: metadata and the OG card read `meta` and `updatedAt`
       select: {
         id: true,
@@ -115,8 +97,8 @@ export async function fetchPageBySlugRaw(
 /**
  * Fetches a page by its slug and locale using the configured cache.
  *
- * The cached result is tagged by the pages collection and the specific page slug,
- * allowing cache invalidation for either the full collection or an individual page.
+ * Tagged with the pages collection only: invalidation is collection-wide, as other documents
+ * embed this one populated.
  *
  * @param slug - The unique slug of the page to fetch.
  * @param locale - The language locale used to retrieve the localized page data.
@@ -128,7 +110,7 @@ async function fetchPageBySlugCached(
 ): Promise<FetchedPage | null> {
   'use cache'
   cacheLife('max')
-  cacheTag(CollectionSlug.Pages, `${CollectionSlug.Pages}:${slug}`)
+  cacheTag(CollectionSlug.Pages)
 
   return fetchPageBySlugRaw(slug, false, locale)
 }

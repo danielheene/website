@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 
 import { hoursToSeconds, minutesToSeconds, subDays } from 'date-fns'
 
+import { PUBLISHED_WHERE } from '@/lib/access/publishedWhere'
 import { getToken } from '@/lib/umami/getToken'
 import { CollectionSlug } from '@/types/collections'
 import { BlogPostData } from '@/types/payload'
@@ -94,9 +95,7 @@ const resolveToBlogPosts = async (ranked: RankedSlug[]): Promise<TrendingBlogPos
           in: ranked.map(({ slug }) => slug),
         },
         // runs with overrideAccess, so never-published drafts must be excluded here
-        _status: {
-          equals: 'published',
-        },
+        ...PUBLISHED_WHERE,
       },
     })
 
