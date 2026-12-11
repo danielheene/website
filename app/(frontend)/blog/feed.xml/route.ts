@@ -15,7 +15,7 @@ import { CollectionSlug } from '@/types/collections'
 
 /**
  * Builds the whole document once, with its validators, and caches it under
- * the posts tag, which `revalidateBlogPost` invalidates on every post change.
+ * the posts tag, which `revalidateContentHooks` clears when a published post changes.
  */
 const buildBlogFeed = async (): Promise<Validators & { xml: string }> => {
   'use cache'

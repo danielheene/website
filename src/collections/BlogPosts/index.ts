@@ -15,6 +15,7 @@ import { authenticated } from '@/lib/access/authenticated'
 import { authenticatedOrPublished } from '@/lib/access/authenticatedOrPublished'
 import { generatePreviewPath } from '@/lib/generatePreviewPath'
 import { enqueueGenerateMeta } from '@/lib/payloadHooks/enqueueGenerateMeta'
+import { revalidateContentHooks } from '@/lib/payloadHooks/revalidateContentHooks'
 import { routeIndexHooks } from '@/lib/payloadHooks/routeIndexHooks'
 import { seedActionsMenuItems } from '@/lib/seed/seedActionsMenuItems'
 import { AdminGroup } from '@/types/admin-panel'
@@ -24,9 +25,9 @@ import { BlogPostData } from '@/types/payload'
 import { enqueueCalculateReadingTime } from './hooks/enqueueCalculateReadingTime'
 import { enqueueGenerateAudio } from './hooks/enqueueGenerateAudio'
 import { enqueueGenerateExcerpt } from './hooks/enqueueGenerateExcerpt'
-import { revalidateBlogPost } from './hooks/revalidateBlogPost'
 
 const routeIndexHook = routeIndexHooks(CollectionSlug.BlogPosts)
+const revalidateHooks = revalidateContentHooks(CollectionSlug.BlogPosts)
 
 export const BlogPosts: CollectionConfig<CollectionSlug['BlogPosts']> = {
   slug: CollectionSlug.BlogPosts,
@@ -77,14 +78,14 @@ export const BlogPosts: CollectionConfig<CollectionSlug['BlogPosts']> = {
   },
   hooks: {
     afterChange: [
-      revalidateBlogPost,
+      revalidateHooks.afterChange,
       enqueueGenerateExcerpt,
       enqueueCalculateReadingTime,
       enqueueGenerateAudio,
       enqueueGenerateMeta(CollectionSlug.BlogPosts),
       routeIndexHook.afterChange,
     ],
-    afterDelete: [routeIndexHook.afterDelete],
+    afterDelete: [revalidateHooks.afterDelete, routeIndexHook.afterDelete],
   },
   fields: [
     /* -------------- Main  Content -------------- */
