@@ -20,7 +20,6 @@
     "_next": "NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=\"--import tsx/esm --trace-deprecation --disable-warning=DeprecationWarning\" next",
     "_payload": "NODE_OPTIONS=\"--import tsx/esm --trace-deprecation --disable-warning=DeprecationWarning\" payload --disable-transpile",
     "_storybook": "NODE_OPTIONS=\"--trace-deprecation --disable-warning=DeprecationWarning\" storybook",
-    "analyze": "ANALYZE=true bun run build",
     "build": "bun run _next build",
     "build:storybook": "bun run _storybook build --output-dir dist",
     "chore:reinstall": "rm -rf node_modules bun.lock && bun install",
@@ -138,7 +137,6 @@
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
-    "@next/bundle-analyzer": "^16.5.1",
     "@oxlint/plugins": "^1.97.0",
     "@playwright/test": "~1.65.2",
     "@react-email/ui": "^6.11.19",

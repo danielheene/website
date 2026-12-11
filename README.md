@@ -138,7 +138,6 @@ bun run dev:email        # React Email preview server (http://localhost:3005)
 | `bun run _next` | Wrapper to execute Next.js CLI commands with telemetry disabled. |
 | `bun run _payload` | Wrapper to execute Payload CLI commands (used by `migrate`, `generate` and the other scripts). |
 | `bun run _storybook` | Wrapper to execute Storybook CLI commands. |
-| `bun run analyze` | Production build with `@next/bundle-analyzer`; opens the bundle reports when it finishes. |
 | `bun run build` | Production build (`next build`, Turbopack). |
 | `bun run build:storybook` | Builds static Storybook documentation into `dist/`. |
 | `bun run chore:reinstall` | Cleans `node_modules` and `bun.lock`, then runs fresh `bun install`. |
