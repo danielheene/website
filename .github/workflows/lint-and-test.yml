@@ -39,6 +39,13 @@ jobs:
           --to ${{ github.event.pull_request.head.sha }}
           --verbose
 
+      # A squash merge uses the PR title as its commit subject, which the step
+      # above never sees.
+      - name: Validate pull request title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | bun x commitlint --verbose
+
       # next.config.ts and payload.config.ts read the environment when they load
       - name: Load .env.test into job environment
         run: grep -v '^#' .env.test | grep -v '^$' >> "$GITHUB_ENV"
