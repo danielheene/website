@@ -1,3 +1,6 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import path from 'node:path'
+
 import { getPayload } from 'payload'
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -70,5 +73,39 @@ describe('Server Action session guard', () => {
     await expect(call()).rejects.toThrow(SESSION_ERROR)
     expect(getPayload).not.toHaveBeenCalled()
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+})
+
+const SRC = path.resolve(import.meta.dirname, '../..')
+
+/** Code that Payload runs in a job or a lifecycle hook, where no session exists. */
+const SESSIONLESS_DIRS = ['jobs-queue/handlers', 'lib/payloadHooks']
+
+const sourceFiles = (dir: string): string[] =>
+  readdirSync(path.join(SRC, dir), {
+    recursive: true,
+    encoding: 'utf8',
+  }).flatMap((file) =>
+    /\.tsx?$/.test(file) && !file.includes('.test.') ? [path.join(dir, file)] : [],
+  )
+
+/** The `@/` imports of a file that resolve to a module calling `requireSession()`. */
+const guardedImports = (file: string): string[] =>
+  [...readFileSync(path.join(SRC, file), 'utf8').matchAll(/from '@\/([^']+)'/g)].flatMap(
+    ([, specifier]) => {
+      const target = ['.ts', '.tsx', '/index.ts']
+        .map((extension) => path.join(SRC, `${specifier}${extension}`))
+        .find((candidate) => existsSync(candidate))
+
+      return target && readFileSync(target, 'utf8').includes('requireSession()')
+        ? [`@/${specifier}`]
+        : []
+    },
+  )
+
+describe('code without a session', () => {
+  // A guarded action throws there; import its `.core` module or plain helper instead.
+  it.each(SESSIONLESS_DIRS.flatMap(sourceFiles))('%s imports no guarded action', (file) => {
+    expect(guardedImports(file)).toEqual([])
   })
 })

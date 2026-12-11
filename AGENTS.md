@@ -363,7 +363,8 @@ only when `PAYLOAD_JOBS_ENABLE_APP_WORKERS=true` (default `false`).
   in the SSE route's per-job branch — a Server Action is its own reachable endpoint, whichever
   page renders the button. Every `'use server'` export that reads or changes anything non-public
   calls `requireSession()` (`src/lib/actions/requireSession.ts`) first, inline actions in admin
-  field components included; `src/lib/actions/sessionGuard.test.ts` lists them. When hooks or
+  field components included; `src/lib/actions/sessionGuard.test.ts` lists them, and fails when a job handler or Payload
+  hook imports one (it would throw there). When hooks or
   jobs need the same logic without a session, split it into a plain `.core.ts` module and keep the
   `'use server'` file a thin guarded wrapper (`generateMetaTitle`, `renderTemplate`). A server-side fetch of an uploaded file goes through `resolveOwnMediaUrl()`
   (`src/lib/resolveOwnMediaUrl.ts`), which rejects any other origin. Compare shared secrets
