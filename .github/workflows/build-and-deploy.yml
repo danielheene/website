@@ -150,13 +150,13 @@ jobs:
       # Every image runs production mode, `develop` (:edge) included; the old
       # per-branch NODE_ENV build arg is gone with the Docker build phase.
       NODE_ENV: production
-      SERVER_HOST: ${{ secrets.SERVER_HOST }}
-      PRODUCTION_HOST: ${{ secrets.PRODUCTION_HOST }}
-      SERVER_URL: ${{ secrets.SERVER_URL }}
-      NEXT_PUBLIC_SERVER_URL: ${{ secrets.NEXT_PUBLIC_SERVER_URL }}
-      NEXT_PUBLIC_STATUS_PAGE_URL: ${{ secrets.NEXT_PUBLIC_STATUS_PAGE_URL }}
+      SERVER_HOST: ${{ vars.SERVER_HOST }}
+      PRODUCTION_HOST: ${{ vars.PRODUCTION_HOST }}
+      SERVER_URL: ${{ vars.SERVER_URL }}
+      NEXT_PUBLIC_SERVER_URL: ${{ vars.NEXT_PUBLIC_SERVER_URL }}
+      NEXT_PUBLIC_STATUS_PAGE_URL: ${{ vars.NEXT_PUBLIC_STATUS_PAGE_URL }}
       STATUS_PAGE_HEARTBEAT_URL: ${{ secrets.STATUS_PAGE_HEARTBEAT_URL }}
-      RESUME_REDIRECT_URL_BASE: ${{ secrets.RESUME_REDIRECT_URL_BASE }}
+      RESUME_REDIRECT_URL_BASE: ${{ vars.RESUME_REDIRECT_URL_BASE }}
       PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
       PREVIEW_SECRET: ${{ secrets.PREVIEW_SECRET }}
       CRON_SECRET: ${{ secrets.CRON_SECRET }}
@@ -164,13 +164,14 @@ jobs:
       REDIS_URL: ${{ secrets.REDIS_URL }}
       S3_BUCKET: ${{ secrets.S3_BUCKET }}
       S3_SECRET_KEY: ${{ secrets.S3_SECRET_KEY }}
-      S3_REGION: ${{ secrets.S3_REGION }}
+      S3_REGION: ${{ vars.S3_REGION }}
       S3_ACCESS_KEY: ${{ secrets.S3_ACCESS_KEY }}
-      S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
+      S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
       UMAMI_USERNAME: ${{ secrets.UMAMI_USERNAME }}
       UMAMI_PASSWORD: ${{ secrets.UMAMI_PASSWORD }}
-      NEXT_PUBLIC_UMAMI_URL: ${{ secrets.NEXT_PUBLIC_UMAMI_URL }}
-      NEXT_PUBLIC_UMAMI_SITE_ID: ${{ secrets.NEXT_PUBLIC_UMAMI_SITE_ID }}
+      NEXT_PUBLIC_UMAMI_URL: ${{ vars.NEXT_PUBLIC_UMAMI_URL }}
+      NEXT_PUBLIC_UMAMI_SITE_ID: ${{ vars.NEXT_PUBLIC_UMAMI_SITE_ID }}
+      NEXT_PUBLIC_ICONIFY_API: ${{ vars.NEXT_PUBLIC_ICONIFY_API }}
       USESEND_URL: ${{ secrets.USESEND_URL }}
       USESEND_API_KEY: ${{ secrets.USESEND_API_KEY }}
       USESEND_DEFAULT_FROM_ADDRESS: ${{ secrets.USESEND_DEFAULT_FROM_ADDRESS }}
@@ -179,9 +180,9 @@ jobs:
       MAPBOX_API_KEY: ${{ secrets.MAPBOX_API_KEY }}
       UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
       # Inlined into the build; events go to the self-hosted Rustrak instance.
-      NEXT_PUBLIC_SENTRY_DSN: ${{ secrets.NEXT_PUBLIC_SENTRY_DSN }}
-      NEXT_PUBLIC_SENTRY_ENVIRONMENT: ${{ secrets.NEXT_PUBLIC_SENTRY_ENVIRONMENT }}
-      SENTRY_TRACES_SAMPLE_RATE: ${{ secrets.SENTRY_TRACES_SAMPLE_RATE }}
+      NEXT_PUBLIC_SENTRY_DSN: ${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
+      NEXT_PUBLIC_SENTRY_ENVIRONMENT: ${{ vars.NEXT_PUBLIC_SENTRY_ENVIRONMENT }}
+      SENTRY_TRACES_SAMPLE_RATE: ${{ vars.SENTRY_TRACES_SAMPLE_RATE }}
       # `if:` can't read the `secrets` context, so the token's presence is mirrored here.
       HAS_SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN != '' }}
     steps:
