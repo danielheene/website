@@ -127,11 +127,9 @@ const TEMPLATE_FILTER_ALIASES = new Map<string, TemplateFilter>(
 // SAFETY: only the fields renderTemplateCore reads are needed; the rest of each global stays unset.
 const EMPTY_TEMPLATE_GLOBALS: TemplateGlobals = {
   site: {
-    general: {
-      siteName: '',
-      siteURL: '',
-      siteHost: '',
-    },
+    siteName: '',
+    siteURL: '',
+    siteHost: '',
   },
   user: {
     firstName: '',
@@ -220,9 +218,7 @@ export const renderTemplateCore = async ({
   } = payload
 
   const {
-    site: {
-      general: { siteName, siteURL, siteHost },
-    },
+    site: { siteName, siteURL, siteHost },
     user: { firstName, lastName, name, jobTitle, birthDate, email, gender, pronouns },
   } = await loadTemplateGlobals(locale, req)
 

@@ -37,11 +37,9 @@ import { renderTemplateCore } from './renderTemplate.core'
 
 beforeEach(() => {
   fetchSiteSettings.mockResolvedValue({
-    general: {
-      siteName: 'Daniel Heene',
-      siteURL: 'http://localhost:3000',
-      siteHost: 'localhost',
-    },
+    siteName: 'Daniel Heene',
+    siteURL: 'http://localhost:3000',
+    siteHost: 'localhost',
   })
   fetchGlobalUserSettings.mockResolvedValue({
     firstName: 'Daniel',
@@ -349,7 +347,7 @@ describe('renderTemplateCore', () => {
       // what a link label's afterRead hook does while SiteSettings is being read
       nested = (await renderTemplateCore({ template: '[{siteName}]', req: req() })).result
 
-      return { general: { siteName: 'Daniel Heene', siteURL: '', siteHost: '' } }
+      return { siteName: 'Daniel Heene', siteURL: '', siteHost: '' }
     })
 
     await renderTemplateCore({ template: '{siteName}', req: req() })

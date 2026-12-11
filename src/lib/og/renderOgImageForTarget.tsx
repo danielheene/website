@@ -12,7 +12,7 @@ import { type OgImageProps, renderOgImage } from './renderOgImage'
 import { resolveOgBackground } from './resolveOgBackground'
 
 interface SiteDefaults {
-  /** `SiteSettings.general.fallbackOgBackground`, the background when a document has none. */
+  /** `SiteSettings.fallbackOgBackground`, the background when a document has none. */
   slides: unknown
   /** The site description, the fallback for documents without a meta description. */
   description: string | null | undefined
@@ -97,12 +97,10 @@ const ogImageProps = async (target: OgTarget, site: SiteDefaults): Promise<OgIma
 
 /** Renders the Open Graph image for a target, or null when it doesn't exist. */
 export const renderOgImageForTarget = async (target: OgTarget) => {
-  const [
-    {
-      general: { fallbackOgBackground, description },
-    },
-    { name },
-  ] = await Promise.all([fetchSiteSettingsCached(), fetchGlobalUserSettingsCached()])
+  const [{ fallbackOgBackground, description }, { name }] = await Promise.all([
+    fetchSiteSettingsCached(),
+    fetchGlobalUserSettingsCached(),
+  ])
 
   const props = await ogImageProps(target, {
     slides: fallbackOgBackground,

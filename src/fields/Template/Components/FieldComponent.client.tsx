@@ -249,7 +249,7 @@ export const FieldComponentClient = ({
           ])}
         >
           {renderedResults.map((result, index) => (
-            <input value={result} key={index} className="col-span-1 font-mono" readOnly />
+            <input value={result} key={index} className="col-span-1 font-mono" disabled />
           ))}
         </div>
       </div>

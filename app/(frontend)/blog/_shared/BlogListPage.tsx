@@ -204,9 +204,7 @@ export interface BlogListPageProps {
 export const BlogListPage = async ({ topic, searchParams }: BlogListPageProps) => {
   const basePath = topic ? `${BLOG_PATH}/${topic.slug}` : BLOG_PATH
 
-  const {
-    general: { description },
-  } = await fetchSiteSettingsCached()
+  const { description } = await fetchSiteSettingsCached()
 
   return (
     <section className={cn(['w-full py-32'])}>

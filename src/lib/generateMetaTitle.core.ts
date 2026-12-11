@@ -10,9 +10,7 @@ export const generateMetaTitleCore = async (title: string) => {
   // uncached on purpose: this runs in Payload field hooks (document save),
   // which may execute outside a Next request context (scripts, jobs queue)
   // where 'use cache' functions like fetchSiteSettingsCached throw
-  const {
-    general: { titleTemplate },
-  } = await fetchSiteSettings()
+  const { titleTemplate } = await fetchSiteSettings()
 
   if (!titleTemplate) return title
 

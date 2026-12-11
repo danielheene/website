@@ -91,7 +91,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     metadataBase: new URL(process.env.SERVER_URL),
-    title: SiteSettings.general?.siteName,
+    title: SiteSettings.siteName,
     // the home card, for routes that set no Open Graph image of their own
     openGraph: {
       images: [
@@ -100,7 +100,7 @@ export async function generateMetadata(): Promise<Metadata> {
             collection: CollectionSlug.Pages,
             slug: 'home',
           },
-          SiteSettings.general?.siteName ?? '',
+          SiteSettings.siteName ?? '',
         ),
       ],
     },

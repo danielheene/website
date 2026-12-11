@@ -273,9 +273,7 @@ export async function generateMetadata({ params }: PageProps<'/resume/[slug]'>):
 
   const resume = await fetchDocumentBySlug({ slug })
 
-  const {
-    general: { siteName },
-  } = await fetchSiteSettingsCached()
+  const { siteName } = await fetchSiteSettingsCached()
 
   const { name, url } = await fetchGlobalUserSettingsCached()
 

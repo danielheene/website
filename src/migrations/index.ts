@@ -8,6 +8,7 @@ import * as migration_00000007_resume_projects from './00000007_resume_projects'
 import * as migration_00000008_resume_customers from './00000008_resume_customers'
 import * as migration_00000009_blog_topics from './00000009_blog_topics'
 import * as migration_00000010_bilingual_about_me_caption from './00000010_bilingual_about_me_caption'
+import * as migration_00000011_flatten_site_settings from './00000011_flatten_site_settings'
 
 export const migrations = [
   { ...migration_00000001_pages, name: '00000001_pages' },
@@ -23,4 +24,5 @@ export const migrations = [
     ...migration_00000010_bilingual_about_me_caption,
     name: '00000010_bilingual_about_me_caption',
   },
+  { ...migration_00000011_flatten_site_settings, name: '00000011_flatten_site_settings' },
 ]

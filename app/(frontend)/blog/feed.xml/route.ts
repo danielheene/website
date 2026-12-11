@@ -23,7 +23,7 @@ const buildBlogFeed = async (): Promise<Validators & { xml: string }> => {
   cacheLife('max')
   cacheTag(CollectionSlug.BlogPosts)
 
-  const [payload, { general }, { name: author }] = await Promise.all([
+  const [payload, { siteName, description }, { name: author }] = await Promise.all([
     getPayload({
       config,
     }),
@@ -65,11 +65,11 @@ const buildBlogFeed = async (): Promise<Validators & { xml: string }> => {
 
   const xml = buildRssFeed(
     {
-      title: general?.siteName ? `${general.siteName} — Blog` : 'Blog',
+      title: siteName ? `${siteName} — Blog` : 'Blog',
       link: generateContentURL({
         path: BLOG_PATH,
       }),
-      description: general?.description || 'Latest posts from the blog.',
+      description: description || 'Latest posts from the blog.',
       selfUrl: generateContentURL({
         path: BLOG_FEED_PATH,
       }),
