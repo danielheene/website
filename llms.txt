@@ -100,6 +100,9 @@ generated from published content by `app/llms.txt/route.ts`.
 - [.github/workflows/build-and-deploy.yml](.github/workflows/build-and-deploy.yml): Push
   pipeline for `main` and `develop` — version bump, migrate, build, push,
   Dokploy redeploy.
+- [.github/workflows/sync-develop.yml](.github/workflows/sync-develop.yml): Manual run of
+  `scripts/sync-develop-with-main.sh`, which keeps `main`'s release tags in `develop`'s history
+  (also run after every `main` release).
 - [Dockerfile](Dockerfile): COPY-only images for the app, the worker and Storybook; everything
   is built in CI.
 - [release.config.mjs](release.config.mjs): semantic-release — releases from `main`, release
