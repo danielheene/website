@@ -138,7 +138,6 @@ bun run dev:email        # React Email preview server (http://localhost:3005)
 | `bun run _next` | Wrapper to execute Next.js CLI commands with telemetry disabled. |
 | `bun run _payload` | Wrapper to execute Payload CLI commands (used by `migrate`, `generate` and the other scripts). |
 | `bun run _storybook` | Wrapper to execute Storybook CLI commands. |
-| `bun run analyze` | Production build with `@next/bundle-analyzer`; opens the bundle reports when it finishes. |
 | `bun run build` | Production build (`next build`, Turbopack). |
 | `bun run build:storybook` | Builds static Storybook documentation into `dist/`. |
 | `bun run chore:reinstall` | Cleans `node_modules` and `bun.lock`, then runs fresh `bun install`. |
@@ -155,10 +154,10 @@ bun run dev:email        # React Email preview server (http://localhost:3005)
 | `bun run lint:fix` | Runs `oxlint --fix` and `oxfmt` to auto-fix what they can. |
 | `bun run load-env` | Writes `.env.local` from active Doppler config (`--check` validates drift). |
 | `bun run migrate` | Runs database migrations via Payload CLI. |
-| `bun run packages:fix` | Runs Syncpack to automatically align dependency versions. |
+| `bun run packages:fix` | Runs Syncpack to fix what `packages:lint` reports. |
 | `bun run packages:format` | Formats `package.json` field order using Syncpack. |
-| `bun run packages:lint` | Runs Syncpack to check dependency version consistency across packages. |
-| `bun run packages:update` | Updates dependency versions using Syncpack. |
+| `bun run packages:lint` | Runs Syncpack to check `package.json`'s format and dependency versions. |
+| `bun run packages:update` | Updates dependencies with Syncpack, as far as `syncpack.config.mjs` allows: minor versions for the package families and dev dependencies, patch versions for production dependencies. |
 | `bun run prepare` | Installs Lefthook Git hooks. |
 | `bun run refs:rebuild` | Rebuilds the reference index (also in the Document References list menu). |
 | `bun run regenerate` | Queues a document task for every document of a collection: `bun run regenerate <task> <collection> [step ...]` (e.g. `generateMeta pages description`). |
@@ -339,7 +338,7 @@ The source of truth is declared as a Zod schema in `src/types/environment.ts`. I
 ├── lefthook.yml                  # Git hooks
 ├── commitlint.config.mjs         # Conventional Commits rules
 ├── release.config.mjs            # semantic-release configuration
-├── syncpack.config.mjs           # Dependency version groups
+├── syncpack.config.mjs           # Dependency update rules
 ├── bunfig.toml                   # Bun install settings
 ├── playwright.config.ts          # Playwright E2E configuration
 ├── vitest.config.ts              # Vitest unit test configuration

@@ -2,9 +2,9 @@ name: Build & Deploy
 
 # Push pipeline only: bump version -> build & tag & deploy. main cuts releases,
 # develop cuts release candidates (X.Y.Z-rc.N, see release.config.mjs).
-# main and develop are the only two branches this workflow ever runs on, so
-# `environment:` and image tags are static literals per job, never computed
-# from a branch-name expression. PR-time lint/test lives in lint-and-test.yml.
+# main and develop are the only two branches this workflow ever runs on; the
+# environment and image tags follow github.ref (main -> Production/latest,
+# develop -> Development/edge). PR-time lint/test lives in lint-and-test.yml.
 #
 # Images are tagged `latest` (production) or `edge` (development) — one tag
 # per branch, no per-SHA intermediate tags and no separate promote/retag
@@ -131,12 +131,11 @@ jobs:
     permissions:
       contents: read
       packages: write
-    # One literal environment per branch — main and develop are the only
-    # branches this workflow runs on, so there is exactly one deployment
-    # chain per branch and no computed `environment: ${{ expression }}`
-    # (GitHub accepts that syntactically but never actually binds an
-    # environment from it, so no environment-scoped secrets get injected).
-    environment: ${{ github.ref == 'refs/heads/main' && 'Production' || 'Development' }}
+    # main -> Production, develop -> Development. The URL comes from the last
+    # step, so the run links the site once Dokploy has been told to redeploy.
+    environment:
+      name: ${{ github.ref == 'refs/heads/main' && 'Production' || 'Development' }}
+      url: ${{ steps.deployment-url.outputs.url }}
     # Every step that needs the application environment (migrate, build)
     # reads it from here, so the list exists once.
     env:
@@ -383,3 +382,7 @@ jobs:
           DOKPLOY_UPDATE_URL_APP: ${{ secrets.DOKPLOY_UPDATE_URL_APP }}
           DOKPLOY_UPDATE_URL_WORKER: ${{ secrets.DOKPLOY_UPDATE_URL_WORKER }}
           DOKPLOY_UPDATE_URL_STORYBOOK: ${{ secrets.DOKPLOY_UPDATE_URL_STORYBOOK }}
+
+      - name: Set deployment URL
+        id: deployment-url
+        run: echo "url=$NEXT_PUBLIC_SERVER_URL" >> "$GITHUB_OUTPUT"

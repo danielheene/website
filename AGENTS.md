@@ -36,12 +36,11 @@ bun run dev:storybook    # Storybook on :6006 (not started by `bun run dev`)
 bun run generate         # regenerate Next route types, Payload types + import map
 bun run build            # production build (`next build`, Turbopack)
 bun run typecheck        # tsc --noEmit
-bun run analyze          # production build with @next/bundle-analyzer reports
 bun run lint             # oxlint + oxfmt --check (does NOT auto-fix)
 bun run lint:fix         # oxlint --fix + oxfmt (auto-fixes what it can)
 bun run test             # unit tests (Vitest)
 bun run test:stories     # every story rendered, played and axe-checked in light and dark (Vitest browser)
-bun run packages:lint    # syncpack: dependency version groups
+bun run packages:lint    # syncpack: package.json format and version consistency
 bun run test:e2e         # Playwright E2E (needs docker compose up -d)
 bun run migrate          # run pending Payload migrations (src/migrations/)
 bun run start:worker     # job worker: Payload jobs:run + health server (scripts/start-worker.mjs)
@@ -67,12 +66,14 @@ The type-aware rules need Next's gitignored `next-env.d.ts` and `.next/types`: o
 run `bun run generate:next-types` before linting, or image imports and route props resolve to
 error types and fail that rule.
 
-`syncpack.config.mjs` pins each package family (Payload, Storybook, Vitest, Playwright, React) to
-one version with `pinVersion`; to upgrade a family, change its pin and run `bun run packages:fix`
-(`packages:update` skips pinned families). Pins rather than `sameRange`: syncpack only compares
-one dependency across packages, so in this single-package repo no policy catches `react` and
-`react-dom` drifting apart. `scripts/e2e-docker.sh` derives its image tag from the installed
-`@playwright/test`.
+`syncpack.config.mjs` sets how far `bun run packages:update` moves each dependency: the package
+families (Payload, Sentry, Storybook, Vitest, Playwright, React) and dev dependencies up to the
+latest minor version, production dependencies only to the latest patch. `@react-pdf/*`, peer
+dependencies and overrides are never updated (the `pdfjs-dist` override must match its patch, see
+Known Issues). Families are no longer pinned to one shared version, and syncpack only compares one
+dependency across packages, so in this single-package repo nothing catches `react` and `react-dom`
+(or two Payload packages) drifting apart: update a family's packages together.
+`scripts/e2e-docker.sh` derives its image tag from the installed `@playwright/test`.
 
 Always spell scripts `bun run <script>`: bare `bun test` and `bun build` run Bun's own test runner
 and bundler, not the package scripts.
@@ -362,7 +363,8 @@ only when `PAYLOAD_JOBS_ENABLE_APP_WORKERS=true` (default `false`).
   in the SSE route's per-job branch — a Server Action is its own reachable endpoint, whichever
   page renders the button. Every `'use server'` export that reads or changes anything non-public
   calls `requireSession()` (`src/lib/actions/requireSession.ts`) first, inline actions in admin
-  field components included; `src/lib/actions/sessionGuard.test.ts` lists them. When hooks or
+  field components included; `src/lib/actions/sessionGuard.test.ts` lists them, and fails when a job handler or Payload
+  hook imports one (it would throw there). When hooks or
   jobs need the same logic without a session, split it into a plain `.core.ts` module and keep the
   `'use server'` file a thin guarded wrapper (`generateMetaTitle`, `renderTemplate`). A server-side fetch of an uploaded file goes through `resolveOwnMediaUrl()`
   (`src/lib/resolveOwnMediaUrl.ts`), which rejects any other origin. Compare shared secrets
@@ -376,6 +378,10 @@ only when `PAYLOAD_JOBS_ENABLE_APP_WORKERS=true` (default `false`).
 
 ## Known Issues / Tech Debt (baseline, not blocking, but don't add more)
 
+- `oxlint` and `@oxlint/plugins` are held at exactly `1.96.0` (ignored by `packages:update` in
+  `syncpack.config.mjs`): 1.97.0 crashes in `getNodeByRangeIndex` while the vendored
+  `padding-line-between-statements` rule checks the module declarations in `global.d.ts`. Lift
+  the pin once a fixed release is out.
 - Commented-out dead code (the `defaultPopulate` block in `src/collections/ResumeSkills/index.ts`)
   exists and should be cleaned up opportunistically.
 - `payload.config.ts` sets `defaultDepth: 10`, so a query without `depth` or `select` populates
