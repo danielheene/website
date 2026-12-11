@@ -4,16 +4,21 @@ import { CollectionSlug } from '@/types/collections'
 import { TaskSlug } from '@/types/jobs-queue'
 
 /**
- * How long a due job (`waitUntil` in the past) can sit unprocessed before the
+ * How long a due job can sit unprocessed before the
  * queue counts as stalled. Generous relative to the app/worker's autoRun cron
  * (`* * * * *`, i.e. every minute): a couple of missed ticks in a row is a
  * real problem, one slow tick is normal jitter.
- *
- * Exported for {@link scopeJobsList}'s "stale" filter, which uses the same
- * threshold so a job the admin list calls stale is the same one this health
- * check would count in `stalledCount`.
  */
 export const STALLED_AFTER_MS = 5 * 60 * 1000
+
+/**
+ * How long a job marked `processing` can go without a write before it counts
+ * as stuck. Payload's runner never claims a job that is still `processing`, so
+ * one left behind by a killed worker stays there for good. Payload writes the
+ * job after each task, so this outlasts the longest single task (post
+ * narration, PDF rendering).
+ */
+export const STUCK_AFTER_MS = 15 * 60 * 1000
 
 /** Recent-failure window: failures older than this don't affect current health. */
 const RECENT_FAILURE_WINDOW_MS = 60 * 60 * 1000
@@ -44,10 +49,73 @@ export const NOT_FINISHED_WHERE: Where[] = [
   },
 ]
 
+/**
+ * Unfinished, not claimed by a worker and due for longer than
+ * `STALLED_AFTER_MS`. A job queued to run immediately has no `waitUntil`, so
+ * it is due from its `createdAt`. A claimed job is left to {@link stuckWhere}.
+ * Shared with {@link scopeJobsList}'s `Stale` filter so the admin list shows
+ * the same jobs this check counts.
+ */
+export const stalledWhere = (now: number): Where => {
+  const dueBefore = new Date(now - STALLED_AFTER_MS).toISOString()
+
+  return {
+    and: [
+      ...NOT_FINISHED_WHERE,
+      {
+        processing: {
+          not_equals: true,
+        },
+      },
+      {
+        or: [
+          {
+            waitUntil: {
+              less_than: dueBefore,
+            },
+          },
+          {
+            and: [
+              {
+                waitUntil: {
+                  exists: false,
+                },
+              },
+              {
+                createdAt: {
+                  less_than: dueBefore,
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  }
+}
+
+/** Unfinished, claimed by a worker and not written to for longer than `STUCK_AFTER_MS`. */
+export const stuckWhere = (now: number): Where => ({
+  and: [
+    ...NOT_FINISHED_WHERE,
+    {
+      processing: {
+        equals: true,
+      },
+    },
+    {
+      updatedAt: {
+        less_than: new Date(now - STUCK_AFTER_MS).toISOString(),
+      },
+    },
+  ],
+})
+
 export type JobsHealth = {
   healthy: boolean
   pendingCount: number
   stalledCount: number
+  stuckCount: number
   recentFailureCount: number
   lastCompletedAt: string | null
   lastHeartbeatAt: string | null
@@ -68,91 +136,88 @@ export type JobsHealth = {
  */
 export const checkJobsHealth = async (payload: Payload): Promise<JobsHealth> => {
   const now = Date.now()
-  const stalledBefore = new Date(now - STALLED_AFTER_MS).toISOString()
   const recentFailureSince = new Date(now - RECENT_FAILURE_WINDOW_MS).toISOString()
   const heartbeatStaleBefore = new Date(now - HEARTBEAT_STALE_AFTER_MS).toISOString()
 
-  const [pending, stalled, recentFailures, lastCompleted, lastHeartbeat] = await Promise.all([
-    payload.count({
-      collection: CollectionSlug.PayloadJobs,
-      where: {
-        and: NOT_FINISHED_WHERE,
-      },
-    }),
-    payload.count({
-      collection: CollectionSlug.PayloadJobs,
-      where: {
-        and: [
-          ...NOT_FINISHED_WHERE,
-          {
-            waitUntil: {
-              less_than: stalledBefore,
-            },
-          },
-        ],
-      },
-    }),
-    payload.count({
-      collection: CollectionSlug.PayloadJobs,
-      where: {
-        and: [
-          {
-            hasError: {
-              equals: true,
-            },
-          },
-          {
-            updatedAt: {
-              greater_than: recentFailureSince,
-            },
-          },
-        ],
-      },
-    }),
-    payload.find({
-      collection: CollectionSlug.PayloadJobs,
-      where: {
-        completedAt: {
-          exists: true,
+  const [pending, stalled, stuck, recentFailures, lastCompleted, lastHeartbeat] = await Promise.all(
+    [
+      payload.count({
+        collection: CollectionSlug.PayloadJobs,
+        where: {
+          and: NOT_FINISHED_WHERE,
         },
-      },
-      sort: '-completedAt',
-      limit: 1,
-      select: {
-        completedAt: true,
-      },
-    }),
-    payload.find({
-      collection: CollectionSlug.PayloadJobs,
-      where: {
-        and: [
-          {
-            taskSlug: {
-              equals: TaskSlug.HeartbeatPing,
+      }),
+      payload.count({
+        collection: CollectionSlug.PayloadJobs,
+        where: stalledWhere(now),
+      }),
+      payload.count({
+        collection: CollectionSlug.PayloadJobs,
+        where: stuckWhere(now),
+      }),
+      payload.count({
+        collection: CollectionSlug.PayloadJobs,
+        where: {
+          and: [
+            {
+              hasError: {
+                equals: true,
+              },
             },
-          },
-          {
-            completedAt: {
-              exists: true,
+            {
+              updatedAt: {
+                greater_than: recentFailureSince,
+              },
             },
+          ],
+        },
+      }),
+      payload.find({
+        collection: CollectionSlug.PayloadJobs,
+        where: {
+          completedAt: {
+            exists: true,
           },
-        ],
-      },
-      sort: '-completedAt',
-      limit: 1,
-      select: {
-        completedAt: true,
-      },
-    }),
-  ])
+        },
+        sort: '-completedAt',
+        limit: 1,
+        select: {
+          completedAt: true,
+        },
+      }),
+      payload.find({
+        collection: CollectionSlug.PayloadJobs,
+        where: {
+          and: [
+            {
+              taskSlug: {
+                equals: TaskSlug.HeartbeatPing,
+              },
+            },
+            {
+              completedAt: {
+                exists: true,
+              },
+            },
+          ],
+        },
+        sort: '-completedAt',
+        limit: 1,
+        select: {
+          completedAt: true,
+        },
+      }),
+    ],
+  )
 
   const lastHeartbeatAt = lastHeartbeat.docs[0]?.completedAt ?? null
   const heartbeatStale = lastHeartbeatAt === null || lastHeartbeatAt < heartbeatStaleBefore
 
   return {
-    healthy: stalled.totalDocs === 0 && !heartbeatStale,
+    healthy: stalled.totalDocs === 0 && stuck.totalDocs === 0 && !heartbeatStale,
     pendingCount: pending.totalDocs,
     stalledCount: stalled.totalDocs,
+    stuckCount: stuck.totalDocs,
     recentFailureCount: recentFailures.totalDocs,
     lastCompletedAt: lastCompleted.docs[0]?.completedAt ?? null,
     lastHeartbeatAt,
