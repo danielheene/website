@@ -1,3 +1,35 @@
+# [1.19.0](https://github.com/danielheene/website/compare/v1.18.0...v1.19.0) (2026-12-11)
+
+
+### Bug Fixes
+
+* **build:** keep image symlinks relative and build production with Turbopack ([#143](https://github.com/danielheene/website/issues/143)) ([6087670](https://github.com/danielheene/website/commit/608767095c36041877a780cd8ff8797b2db0e2e5))
+* **cache:** trending-posts caching, missing invalidations, dead Turbopack setting ([#146](https://github.com/danielheene/website/issues/146)) ([71f1887](https://github.com/danielheene/website/commit/71f188798145d577aacebed5e46e4b7d2469d65f))
+* **ci:** point app boot-check at the real /api/health route ([#135](https://github.com/danielheene/website/issues/135)) ([0f421d9](https://github.com/danielheene/website/commit/0f421d992619e06887f5968b81199b9013f12041))
+* **docker:** point app healthcheck at the real /api/health route ([#137](https://github.com/danielheene/website/issues/137)) ([57335bd](https://github.com/danielheene/website/commit/57335bd42c881b8ef3519b92b05356f7af6600fc))
+* **jobs:** report jobs stuck in processing and overdue jobs without waitUntil ([#165](https://github.com/danielheene/website/issues/165)) ([7fbf83b](https://github.com/danielheene/website/commit/7fbf83bacab8961a9195cb64d24063a46171921b))
+* **revalidation:** tag groups for related content and draft-aware résumé fetchers ([#154](https://github.com/danielheene/website/issues/154)) ([0dad594](https://github.com/danielheene/website/commit/0dad5940b77fc4fedbbaf2b6bffd73757a062a99))
+* **routing:** real 404s from a route index shared with the sitemap ([#145](https://github.com/danielheene/website/issues/145)) ([414832e](https://github.com/danielheene/website/commit/414832e418d81be48c16fcf14c6852b95a29d7b6))
+* **status:** keep the live service status out of prerendering ([#141](https://github.com/danielheene/website/issues/141)) ([c52595c](https://github.com/danielheene/website/commit/c52595cedbfe7d86e3c64d24f11a59a76b124c62))
+* **worker:** fail the container health check only on a stale heartbeat ([#169](https://github.com/danielheene/website/issues/169)) ([eefb4b9](https://github.com/danielheene/website/commit/eefb4b95d988060b3b27549cc6ba64d15fc6f31e)), closes [#165](https://github.com/danielheene/website/issues/165)
+
+
+### Features
+
+* **analytics:** track theme, contact, copy, link and 404 events in Umami ([#149](https://github.com/danielheene/website/issues/149)) ([43ace21](https://github.com/danielheene/website/commit/43ace21b4a154c2989976c57fb0bc5c956845343))
+* **media:** rename the documents collection to files and accept more file types ([#148](https://github.com/danielheene/website/issues/148)) ([2fd0049](https://github.com/danielheene/website/commit/2fd0049ffbda9fcebbff0a8b38e1bb2cbf125198))
+* **media:** structured attribution field for all media, replacing the credits rich text ([#147](https://github.com/danielheene/website/issues/147)) ([58c0e6a](https://github.com/danielheene/website/commit/58c0e6a81716c135550a5e2b0610afc7796974ae))
+* Open Graph route, structured data, feed caching, customers marquee and phone number ([#140](https://github.com/danielheene/website/issues/140)) ([3c155ed](https://github.com/danielheene/website/commit/3c155edfb643618dd647b5bc1f5f1a6985409850))
+* PDF generation options, reference rebuild, review fixes and flat Site Settings ([#164](https://github.com/danielheene/website/issues/164)) ([2ce902d](https://github.com/danielheene/website/commit/2ce902d3329d9b37817ba24b746e4b27c73fc779))
+* regenerate dialog, per-scope migration fixtures, skill chart paging ([#160](https://github.com/danielheene/website/issues/160)) ([a60c85f](https://github.com/danielheene/website/commit/a60c85f52d4878d4981e51fe21cfa7ced4d3d650))
+* **shaders:** add CRTWarp, Dither, PixelBlast, and Silk shaders ([#136](https://github.com/danielheene/website/issues/136)) ([3e1c69a](https://github.com/danielheene/website/commit/3e1c69a08eaa859f431eb13f50016d9630aa795d))
+* **ui:** shared components, story tests, editor typography and Sentry/Rustrak ([#156](https://github.com/danielheene/website/issues/156)) ([8b35fa6](https://github.com/danielheene/website/commit/8b35fa6c05ea8372625f3e0d2e6b2cdeb4cdae52))
+
+
+### Performance Improvements
+
+* **resume:** serve customer logos from an endpoint and mask the marquee tiles ([#144](https://github.com/danielheene/website/issues/144)) ([32433a2](https://github.com/danielheene/website/commit/32433a25f5a3a4545290497dafaa977ae921f0a9))
+
 # [1.18.0](https://github.com/danielheene/website/compare/v1.17.0...v1.18.0) (2026-12-10)
 
 
