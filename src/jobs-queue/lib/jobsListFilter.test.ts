@@ -2,7 +2,7 @@ import type { BaseFilter } from 'payload'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { STALLED_AFTER_MS } from '@/jobs-queue/lib/checkJobsHealth'
+import { STALLED_AFTER_MS, STUCK_AFTER_MS } from '@/jobs-queue/lib/checkJobsHealth'
 import { QueueSlug } from '@/types/jobs-queue'
 
 import {
@@ -176,7 +176,21 @@ describe('scopeJobsList', () => {
       vi.useRealTimers()
     })
 
-    it('filters to pending jobs overdue past the stalled threshold', () => {
+    it('filters to pending jobs that are overdue or stuck in processing', () => {
+      const dueBefore = new Date(now.getTime() - STALLED_AFTER_MS).toISOString()
+      const notFinished = [
+        {
+          completedAt: {
+            exists: false,
+          },
+        },
+        {
+          hasError: {
+            not_equals: true,
+          },
+        },
+      ]
+
       expect(
         scopeJobsList(
           withQuery({
@@ -191,21 +205,54 @@ describe('scopeJobsList', () => {
             },
           },
           {
-            and: [
+            or: [
               {
-                completedAt: {
-                  exists: false,
-                },
+                and: [
+                  ...notFinished,
+                  {
+                    processing: {
+                      not_equals: true,
+                    },
+                  },
+                  {
+                    or: [
+                      {
+                        waitUntil: {
+                          less_than: dueBefore,
+                        },
+                      },
+                      {
+                        and: [
+                          {
+                            waitUntil: {
+                              exists: false,
+                            },
+                          },
+                          {
+                            createdAt: {
+                              less_than: dueBefore,
+                            },
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                ],
               },
               {
-                hasError: {
-                  not_equals: true,
-                },
-              },
-              {
-                waitUntil: {
-                  less_than: new Date(now.getTime() - STALLED_AFTER_MS).toISOString(),
-                },
+                and: [
+                  ...notFinished,
+                  {
+                    processing: {
+                      equals: true,
+                    },
+                  },
+                  {
+                    updatedAt: {
+                      less_than: new Date(now.getTime() - STUCK_AFTER_MS).toISOString(),
+                    },
+                  },
+                ],
               },
             ],
           },
