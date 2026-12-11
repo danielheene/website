@@ -280,11 +280,6 @@ export const config = buildConfig({
         }),
       },
     }),
-    // nestedDocsPlugin({
-    //   collections: [CollectionSlug['ResumeSkills']],
-    //
-    // }),
-
     s3Storage({
       enabled: true,
       collections: {
@@ -295,8 +290,7 @@ export const config = buildConfig({
           prefix: CollectionSlug.MediaVideos,
         },
         [CollectionSlug.MediaFiles]: {
-          // the collection was named `documents`; its stored objects stay under that key prefix
-          prefix: 'documents',
+          prefix: CollectionSlug.MediaFiles,
         },
         [CollectionSlug.MediaAudios]: {
           prefix: CollectionSlug.MediaAudios,
