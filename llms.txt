@@ -53,12 +53,12 @@ generated from published content by `app/llms.txt/route.ts`.
 ## Source Layout
 
 - [app/](app): Next.js App Router — `(frontend)` for the public site, its route handlers
-  (preview, sse, health, icons/png, the blog RSS feed, the resume download) and
-  `sitemap.ts`; `(payload)` for the admin panel and Payload's REST API; `llms.txt/` for the
+  (preview, preview-resume, og-image, revalidate, sse, health, icons/png, the blog RSS
+  feed), the `/404` route the proxy rewrites unknown paths to, and `sitemap.ts`; `(payload)` for the admin panel and Payload's REST API; `llms.txt/` for the
   site's public `/llms.txt`; `robots.ts`, `manifest.ts` and `global-error.tsx`, which have to
   stay at the root of `app/`.
-- [src/collections/](src/collections): Payload Collections (Media*, Pages, BlogPosts,
-  BlogTopics, Resume*, Redirects, References, Users).
+- [src/collections/](src/collections): Payload Collections (Media*, Pages, NavMenus,
+  BlogPosts, BlogTopics, Resume*, Redirects, References, Users).
 - [src/globals/](src/globals): Payload Globals (SiteSettings, SettingsGlobalUser,
   PDFGeneratorSettings).
 - [src/blocks/](src/blocks): Reusable Payload Blocks (resume sections, content blocks).
@@ -87,8 +87,9 @@ generated from published content by `app/llms.txt/route.ts`.
   `payload.config.ts`; client parts call server actions from `src/lib/actions/`).
 - [src/emails/](src/emails): React Email templates (contact form notifications).
 - [src/pdf/](src/pdf): PDF generation for the resume export.
-- [src/migrations/](src/migrations): A baseline migration (protected pages with the content they need
-  to render, and their navigation), then migrations that reshape existing data.
+- [src/migrations/](src/migrations): One migration per scope builds a fresh database (pages,
+  navigation menus, settings globals, the résumé collections, blog topics; data in `fixtures/`),
+  then migrations that reshape existing data.
 - [scripts/](scripts): Dev runner, worker entrypoint, env loader, seeders, image assembly.
 - [e2e/](e2e): Playwright E2E specs — structural smoke tests, not content assertions.
 
