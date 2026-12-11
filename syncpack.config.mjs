@@ -142,6 +142,13 @@ export default {
   source: ['package.json', 'apps/*/package.json', 'packages/*/package.json'],
   updateGroups: [
     {
+      // 1.97.0 crashes in getNodeByRangeIndex on TypeScript module declarations
+      // (global.d.ts). Remove this group once a fixed release is out.
+      label: 'oxlint is held at 1.96.0',
+      dependencies: ['oxlint', '@oxlint/plugins'],
+      isIgnored: true,
+    },
+    {
       label: 'Payload CMS packages share a release train',
       dependencies: ['payload', '@payloadcms/**'],
       target: 'minor',

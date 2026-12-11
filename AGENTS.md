@@ -378,6 +378,10 @@ only when `PAYLOAD_JOBS_ENABLE_APP_WORKERS=true` (default `false`).
 
 ## Known Issues / Tech Debt (baseline, not blocking, but don't add more)
 
+- `oxlint` and `@oxlint/plugins` are held at exactly `1.96.0` (ignored by `packages:update` in
+  `syncpack.config.mjs`): 1.97.0 crashes in `getNodeByRangeIndex` while the vendored
+  `padding-line-between-statements` rule checks the module declarations in `global.d.ts`. Lift
+  the pin once a fixed release is out.
 - Commented-out dead code (the `defaultPopulate` block in `src/collections/ResumeSkills/index.ts`)
   exists and should be cleaned up opportunistically.
 - `payload.config.ts` sets `defaultDepth: 10`, so a query without `depth` or `select` populates

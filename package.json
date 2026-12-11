@@ -137,7 +137,7 @@
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
-    "@oxlint/plugins": "^1.97.0",
+    "@oxlint/plugins": "1.96.0",
     "@playwright/test": "~1.65.2",
     "@react-email/ui": "^6.11.19",
     "@semantic-release/changelog": "^7.0.0",
@@ -170,7 +170,7 @@
     "cssnano": "^9.9.0",
     "lefthook": "^2.3.2",
     "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0",
+    "oxlint": "1.96.0",
     "oxlint-tailwindcss": "^1.17.3",
     "oxlint-tsgolint": "^7.0.2009",
     "playwright": "~1.65.2",
