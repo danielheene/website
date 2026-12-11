@@ -140,79 +140,52 @@ export default {
     'markdown',
   ],
   source: ['package.json', 'apps/*/package.json', 'packages/*/package.json'],
-  /**
-   * Families are pinned, not `sameRange`: every syncpack policy compares one
-   * dependency across several package.json files, so in this single-package
-   * repo only `pinVersion` holds two different dependencies to one version.
-   * To upgrade a family, change its pin and run `bun run packages:fix`.
-   */
-  versionGroups: [
-    {
-      label: 'Independently versioned, despite the shared namespace',
-      dependencies: [
-        '@storybook/addon-webpack5-compiler-swc',
-        '@radix-ui/**',
-        '@changesets/changelog-github',
-      ],
-      packages: ['**'],
-      isIgnored: true,
-    },
+  updateGroups: [
     {
       label: 'Payload CMS packages share a release train',
       dependencies: ['payload', '@payloadcms/**'],
-      packages: ['**'],
-      pinVersion: '^3.93.0',
+      target: 'minor',
     },
     {
       label: 'Sentry SDK packages share a release train',
-      // sentry-cli is versioned on its own
       dependencies: ['@sentry/**', '!@sentry/cli'],
-      packages: ['**'],
-      pinVersion: '^11.9.0',
+      target: 'minor',
     },
     {
       label: 'Storybook packages share a release train',
       dependencies: ['storybook', '@storybook/**'],
-      packages: ['**'],
-      pinVersion: '^11.0.0',
+      target: 'minor',
     },
     {
       label: 'Vitest packages share a release train',
       dependencies: ['vitest', '@vitest/**'],
-      packages: ['**'],
-      pinVersion: '^4.1.11',
+      target: 'minor',
     },
     {
       label: 'Playwright packages are pinned to one version',
       dependencies: ['playwright', '@playwright/**'],
-      packages: ['**'],
-      pinVersion: '~1.65.0',
+      target: 'minor',
     },
     {
       label: 'react and react-dom packages move together',
       dependencies: ['react', 'react-dom'],
-      packages: ['**'],
-      pinVersion: '^19.3.1',
-    },
-  ],
-  semverGroups: [
-    {
-      label: 'Playwright is pinned to a patch range to match the Docker image',
-      dependencies: ['playwright', '@playwright/**'],
-      packages: ['**'],
-      range: '~',
+      target: 'minor',
     },
     {
-      label: 'Exact pins that must not become ranges',
-      dependencies: ['pdfjs-dist'],
-      packages: ['**'],
-      range: '',
+      dependencies: ['@react-pdf/**'],
+      isIgnored: true,
     },
     {
-      label: 'Everything else uses caret ranges',
-      dependencies: ['**'],
-      packages: ['**'],
-      range: '^',
+      dependencyTypes: ['prod', 'resolutions', 'local'],
+      target: 'patch',
+    },
+    {
+      dependencyTypes: ['dev'],
+      target: 'minor',
+    },
+    {
+      dependencyTypes: ['peer', 'overrides', 'pnpmOverrides'],
+      isIgnored: true,
     },
   ],
 }
