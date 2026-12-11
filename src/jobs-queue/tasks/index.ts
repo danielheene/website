@@ -17,6 +17,7 @@ import { generateVideoThumbnails } from './generateVideoThumbnails'
 import { heartbeatCleanup } from './heartbeatCleanup'
 import { heartbeatPing } from './heartbeatPing'
 import { processImage } from './processImage'
+import { rebuildReferenceIndex } from './rebuildReferenceIndex'
 import { regenerate } from './regenerate'
 import { revalidateDocument } from './revalidateDocument'
 import { seedCollection } from './seedCollection'
@@ -48,4 +49,5 @@ export const TASKS = [
   syncSkillSorting,
   buildRouteIndex,
   regenerate,
+  rebuildReferenceIndex,
 ]

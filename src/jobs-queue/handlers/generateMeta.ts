@@ -3,7 +3,7 @@ import type { TaskHandler } from 'payload'
 import { loadLatestDocument, latestWriteOptions } from '@/jobs-queue/lib/documentTaskHandler'
 import { fetchAnthropicMetaDescription } from '@/lib/anthropic/fetchMetaDescription'
 import { resolveDocumentTaskSteps } from '@/lib/documentTasks/definitions'
-import { generateMetaTitle } from '@/lib/generateMetaTitle'
+import { generateMetaTitleCore } from '@/lib/generateMetaTitle.core'
 import { CollectionSlug } from '@/types/collections'
 import { TaskSlug } from '@/types/jobs-queue'
 
@@ -28,7 +28,7 @@ const run: TaskHandler<TaskSlug['GenerateMeta']> = async ({ input, req: { payloa
 
   if (!doc) return { output: { updated: false } }
 
-  const title = steps.has('title') && doc.title ? await generateMetaTitle(doc.title) : null
+  const title = steps.has('title') && doc.title ? await generateMetaTitleCore(doc.title) : null
 
   // a Claude outage costs only the description: the title is still saved
   const generateDescription = async () => {

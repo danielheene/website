@@ -121,7 +121,7 @@ describe('enqueueBilingualTranslation', () => {
     } as never)
 
     await expect(enqueueBilingualTranslation(baseArgs)).rejects.toThrow(
-      'You must be signed in to translate content.',
+      'You must be signed in to do this.',
     )
     expect(queueMock).not.toHaveBeenCalled()
   })

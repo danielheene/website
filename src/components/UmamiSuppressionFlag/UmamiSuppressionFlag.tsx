@@ -35,5 +35,3 @@ export const UmamiSuppressionFlag = async (): Promise<JSX.Element | null> => {
     />
   )
 }
-
-export default UmamiSuppressionFlag

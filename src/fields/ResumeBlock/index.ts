@@ -3,7 +3,8 @@ import { Block, Field } from 'payload'
 import { camelCase, kebabCase, startCase, upperFirst, isString } from 'lodash-es'
 
 import { ResumeLayoutBlockProps } from '@/components/AdminPanel'
-import { RichTextField } from '@/fields/RichText'
+import { BilingualRichTextField } from '@/fields/BilingualRichText'
+import { RichTextEditorVariant, RichTextField } from '@/fields/RichText'
 import { isNonNullObject } from '@/lib/isNonNullObject'
 import { BlockGroup, BlockSlugValue } from '@/types/blocks'
 
@@ -24,6 +25,11 @@ export const ResumeBlockField = <
    */
   additionalFields?: Field[]
   hiddenFields?: Field[]
+  /**
+   * Stores the caption as `{ en, de }`, edited side by side, for a block whose caption is content
+   * in its own right (the About Me text, which the résumé PDF prints in both languages).
+   */
+  bilingualCaption?: boolean
 }): Block => {
   const {
     name: nameFromProps,
@@ -31,6 +37,7 @@ export const ResumeBlockField = <
     variant,
     additionalFields = [],
     hiddenFields = [],
+    bilingualCaption = false,
   } = props
 
   /**
@@ -113,19 +120,24 @@ export const ResumeBlockField = <
               ],
             },
           },
-          RichTextField({
-            name: 'caption',
-            editorVariant: 'minimal',
-            overrides: {
-              label: false,
-              admin: {
-                components: {
-                  Label: false,
-                  Description: false,
+          bilingualCaption
+            ? BilingualRichTextField({
+                name: 'caption',
+                editorVariant: RichTextEditorVariant.Minimal,
+              })
+            : RichTextField({
+                name: 'caption',
+                editorVariant: 'minimal',
+                overrides: {
+                  label: false,
+                  admin: {
+                    components: {
+                      Label: false,
+                      Description: false,
+                    },
+                  },
                 },
-              },
-            },
-          }),
+              }),
           ...additionalFields,
         ],
       },

@@ -1,6 +1,6 @@
 import type { BaseFilter, Where } from 'payload'
 
-import { NOT_FINISHED_WHERE, STALLED_AFTER_MS } from '@/jobs-queue/lib/checkJobsHealth'
+import { NOT_FINISHED_WHERE, stalledWhere, stuckWhere } from '@/jobs-queue/lib/checkJobsHealth'
 import { QueueSlug, QueueSlugValue } from '@/types/jobs-queue'
 
 /**
@@ -28,9 +28,9 @@ export const resolveJobQueue = (value: unknown): QueueSlugValue | null =>
  * "currently processing" — Payload doesn't need a separate bucket for those
  * two on this list, unlike the dashboard widget which only ever shows
  * unfinished jobs in the first place. `Stale` is the subset of `Pending`
- * whose `waitUntil` is far enough in the past that `checkJobsHealth` would
- * count it as stalled — surfaced as its own state since "overdue" is what an
- * admin is actually looking for when the queue seems stuck.
+ * that `checkJobsHealth` counts as stalled (overdue) or stuck (claimed by a
+ * worker that stopped writing to it) — surfaced as its own state since that
+ * is what an admin is actually looking for when the queue seems stuck.
  */
 export const JobState = {
   Pending: 'pending',
@@ -78,14 +78,7 @@ const stateWhere = (state: JobState, now: number): Where => {
       }
     case JobState.Stale:
       return {
-        and: [
-          ...NOT_FINISHED_WHERE,
-          {
-            waitUntil: {
-              less_than: new Date(now - STALLED_AFTER_MS).toISOString(),
-            },
-          },
-        ],
+        or: [stalledWhere(now), stuckWhere(now)],
       }
   }
 }

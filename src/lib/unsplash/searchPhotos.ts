@@ -1,5 +1,7 @@
 'use server'
 
+import { requireSession } from '@/lib/actions/requireSession'
+
 import { unsplashErrorMessage } from './errorMessage'
 import type { UnsplashApiSearchResponse, UnsplashSearchResponse } from './types'
 
@@ -19,6 +21,8 @@ export const searchPhotos = async ({
   query: string
   page: number
 }): Promise<UnsplashSearchResponse> => {
+  await requireSession()
+
   const accessKey = process.env.UNSPLASH_ACCESS_KEY
 
   if (!accessKey) {

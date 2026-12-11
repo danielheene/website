@@ -4,11 +4,9 @@ type GlobalData<T> = Omit<T, 'id' | 'createdAt' | 'updatedAt'>
 
 /** Host and URL are left out: they are derived from the environment when read. */
 export const SITE_SETTINGS: Partial<GlobalData<SiteSettings>> = {
-  general: {
-    siteName: 'daniel.heene.io',
-    category: 'website',
-    titleTemplate: '{title | trunc50 } | {siteName}',
-  },
+  siteName: 'daniel.heene.io',
+  category: 'website',
+  titleTemplate: '{title | trunc50 } | {siteName}',
 }
 
 /**

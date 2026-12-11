@@ -2,24 +2,9 @@ import { cacheLife, cacheTag } from 'next/cache'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { PUBLISHED_OR_UNVERSIONED_WHERE } from '@/lib/access/publishedWhere'
 import { extractErrorMessage } from '@/lib/extractErrorMessage'
 import { CollectionSlug } from '@/types/collections'
-
-// The local API skips access control, so outside draft mode unpublished menus are filtered here
-const PUBLISHED = {
-  or: [
-    {
-      _status: {
-        equals: 'published' as const,
-      },
-    },
-    {
-      _status: {
-        exists: false,
-      },
-    },
-  ],
-}
 
 export async function fetchNavMenusSlugsRaw(draft: boolean): Promise<string[] | null> {
   const payload = await getPayload({
@@ -32,7 +17,8 @@ export async function fetchNavMenusSlugsRaw(draft: boolean): Promise<string[] | 
       overrideAccess: true,
       draft,
       limit: 0,
-      ...(!draft && { where: PUBLISHED }),
+      // the local API skips access control, so outside draft mode unpublished menus are filtered here
+      ...(!draft && { where: PUBLISHED_OR_UNVERSIONED_WHERE }),
       select: {
         slug: true,
       },

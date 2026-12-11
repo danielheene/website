@@ -4,6 +4,7 @@ import type { BasePayload } from 'payload'
 
 import { META_NAVIGATION_SLUG } from '@/collections/NavMenus/constants'
 import { resolveLinkProps } from '@/fields/Link/lib/resolveLinkProps'
+import { PUBLISHED_WHERE } from '@/lib/access/publishedWhere'
 import { reduceDataToBilingualLanguage } from '@/lib/i18n/reduceDataToBilingualLanguage'
 import { CollectionSlug } from '@/types/collections'
 import { GlobalSlug } from '@/types/globals'
@@ -24,7 +25,7 @@ export const getEmailSite = async (payload: BasePayload): Promise<EmailSite> => 
       depth: 1,
       limit: 1,
       where: {
-        and: [{ slug: { equals: META_NAVIGATION_SLUG } }, { _status: { equals: 'published' } }],
+        and: [{ slug: { equals: META_NAVIGATION_SLUG } }, PUBLISHED_WHERE],
       },
     }),
     payload.findGlobal({

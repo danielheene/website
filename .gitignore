@@ -49,6 +49,7 @@ certificates
 .junie
 .worktrees
 .kilo
+.agents
 
 # assembled Docker image contents (scripts/assemble-images.mjs)
 /out

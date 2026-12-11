@@ -30,8 +30,8 @@ export const FieldComponent = memo(
       <div
         className={cn([
           'relative -m-(--base)',
-          variant === 'default' && 'bg-white text-black',
-          variant === 'primary' && 'bg-primary text-primary-foreground',
+          !showFields && variant === 'default' && 'bg-white text-black',
+          !showFields && variant === 'primary' && 'bg-primary text-primary-foreground',
         ])}
       >
         <div

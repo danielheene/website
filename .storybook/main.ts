@@ -41,6 +41,11 @@ export default defineMain({
       files: '*.@(mdx|tsx)',
     },
   ],
+  // the manager's brand link (`manager.tsx`); `bun run` loads it from `.env.local`, CI from the job env
+  env: (config) => ({
+    ...config,
+    NEXT_PUBLIC_SERVER_URL: process.env.NEXT_PUBLIC_SERVER_URL ?? '',
+  }),
   staticDirs: [
     '../public',
     // also at `/static`, where `dev:email` serves it, so the emails' preview sample works in both

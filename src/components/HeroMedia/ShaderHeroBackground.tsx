@@ -78,5 +78,3 @@ export const ShaderHeroBackground = ({ presetKey, className }: ShaderHeroBackgro
     </div>
   )
 }
-
-export default ShaderHeroBackground

@@ -1,10 +1,10 @@
 'use server'
 
-import { headers } from 'next/headers'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 
+import { requireSession } from '@/lib/actions/requireSession'
 import type { BilingualLanguage } from '@/types/bilingualLanguage'
 import { QueueSlug, TaskSlug } from '@/types/jobs-queue'
 
@@ -28,22 +28,12 @@ export const enqueueBilingualTranslation = async (
 ): Promise<{
   jobId: string
 }> => {
+  // the job makes paid Anthropic calls
+  await requireSession()
+
   const payload = await getPayload({
     config,
   })
-
-  // `TranslateControls` only renders inside the Payload admin panel, but a
-  // Server Action is its own reachable endpoint regardless of which page
-  // renders the button that calls it — without this, anyone who discovers
-  // the action's reference could trigger paid Anthropic translation
-  // calls with no session at all.
-  const { user } = await payload.auth({
-    headers: await headers(),
-  })
-
-  if (!user) {
-    throw new Error('You must be signed in to translate content.')
-  }
 
   const job = await payload.jobs.queue({
     task: TaskSlug.AutoTranslateBilingualField,

@@ -194,5 +194,3 @@ export const SeedActions = ({ collectionSlug, collectionLabel }: SeedActionsProp
     </>
   )
 }
-
-export default SeedActions

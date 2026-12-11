@@ -3,6 +3,7 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { requireSession } from '@/lib/actions/requireSession'
 import { extractErrorMessage } from '@/lib/extractErrorMessage'
 import { CollectionSlug } from '@/types/collections'
 
@@ -17,6 +18,8 @@ export const rescheduleJob = async (
   ok: boolean
   error?: string
 }> => {
+  await requireSession()
+
   const payload = await getPayload({
     config,
   })

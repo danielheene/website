@@ -134,6 +134,7 @@ export const SkillChart = memo(function SkillChart({
   const [ref, revealed] = useIntersectionObserver({
     freezeOnceVisible: true,
     threshold: 0.5,
+    rootMargin: '0px 0px -25% 0px',
   })
 
   const groups = useMemo(
@@ -153,7 +154,14 @@ export const SkillChart = memo(function SkillChart({
     setGroupIndex((index) => (index + direction + groups.length) % groups.length)
 
   return (
-    <div ref={ref} className={cn('flex flex-col gap-4', className)}>
+    <div
+      ref={ref}
+      className={cn([
+        'flex flex-col gap-4 opacity-0 transition-opacity duration-150',
+        revealed && 'opacity-100',
+        className,
+      ])}
+    >
       <div className="flex flex-row items-center justify-between gap-4">
         <Headline className="m-0 uppercase" aria-live="polite">
           {label}
@@ -164,7 +172,7 @@ export const SkillChart = memo(function SkillChart({
               variant="inverse"
               className={PAGER_BUTTON_BORDER}
               type="button"
-              size="icon"
+              size="icon-xs"
               aria-label="Previous skill type"
               onClick={() => move(-1)}
             >
@@ -175,7 +183,7 @@ export const SkillChart = memo(function SkillChart({
               variant="inverse"
               className={PAGER_BUTTON_BORDER}
               type="button"
-              size="icon"
+              size="icon-xs"
               aria-label="Next skill type"
               onClick={() => move(1)}
             >

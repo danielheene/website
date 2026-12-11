@@ -257,6 +257,7 @@ export interface Config {
       syncSkillSorting: TaskSyncSkillSorting;
       buildRouteIndex: TaskBuildRouteIndex;
       regenerate: TaskRegenerate;
+      rebuildReferenceIndex: TaskRebuildReferenceIndex;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -828,20 +829,37 @@ export interface ResumeAboutMeBlock {
    */
   title?: string | null;
   caption?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
+    en?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
         version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
+      };
+      [k: string]: unknown;
+    } | null;
+    de?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
   portrait?: {
     relationTo: 'images';
     value: string | MediaImage;
@@ -1512,6 +1530,7 @@ export interface PayloadJob {
           | 'syncSkillSorting'
           | 'buildRouteIndex'
           | 'regenerate'
+          | 'rebuildReferenceIndex'
           | 'schedulePublish';
         taskID: string;
         input?:
@@ -1573,6 +1592,7 @@ export interface PayloadJob {
         | 'syncSkillSorting'
         | 'buildRouteIndex'
         | 'regenerate'
+        | 'rebuildReferenceIndex'
         | 'schedulePublish'
       )
     | null;
@@ -2513,16 +2533,6 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface SiteSettings {
   id: string;
-  general: GeneralSettings;
-  header?: HeaderSettings;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "GeneralSettings".
- */
-export interface GeneralSettings {
   /**
    * The name of the site.
    */
@@ -2543,9 +2553,6 @@ export interface GeneralSettings {
    * This template is used for generating the title tag value on each page. Title refers to the actual document title which is suffixed with siteName.
    */
   titleTemplate?: string | null;
-  /**
-   * This description is used for generating website metadata.  This description is also used as fallback if no document description is available.
-   */
   description?: string | null;
   fallbackOgBackground?:
     | {
@@ -2607,15 +2614,8 @@ export interface GeneralSettings {
         id?: string | null;
       }[]
     | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "HeaderSettings".
- */
-export interface HeaderSettings {
-  mainNavigation?: {
-    entries?: NavEntries;
-  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2808,17 +2808,6 @@ export interface PayloadJobsStat {
  * via the `definition` "settings-site_select".
  */
 export interface SettingsSiteSelect<T extends boolean = true> {
-  general?: T | GeneralSettingsSelect<T>;
-  header?: T | HeaderSettingsSelect<T>;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "GeneralSettings_select".
- */
-export interface GeneralSettingsSelect<T extends boolean = true> {
   siteName?: T;
   category?: T;
   siteHost?: T;
@@ -2841,17 +2830,9 @@ export interface GeneralSettingsSelect<T extends boolean = true> {
         shader?: T;
         id?: T;
       };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "HeaderSettings_select".
- */
-export interface HeaderSettingsSelect<T extends boolean = true> {
-  mainNavigation?:
-    | T
-    | {
-        entries?: T | NavEntriesSelect<T>;
-      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3396,6 +3377,17 @@ export interface TaskRegenerate {
   };
   output: {
     queued?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskRebuildReferenceIndex".
+ */
+export interface TaskRebuildReferenceIndex {
+  input?: unknown;
+  output: {
+    documents?: number | null;
+    references?: number | null;
   };
 }
 /**

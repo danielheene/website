@@ -327,8 +327,8 @@ export const MP3Player = ({
   )
 
   return (
-    <PlayerContext.Provider value={playerContextValue}>
-      <TimeContext.Provider value={timeContextValue}>
+    <PlayerContext value={playerContextValue}>
+      <TimeContext value={timeContextValue}>
         <fieldset data-slot="mp3-player" className={styles.root({ className })} {...props}>
           {children ?? (
             <>
@@ -369,8 +369,8 @@ export const MP3Player = ({
             onSeeked={handleTimeUpdate}
           />
         </fieldset>
-      </TimeContext.Provider>
-    </PlayerContext.Provider>
+      </TimeContext>
+    </PlayerContext>
   )
 }
 

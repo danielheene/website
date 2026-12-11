@@ -14,16 +14,13 @@ import { CollectionSlug } from '@/types/collections'
  * is deleted, so "is this document still in use?" is a single indexed query
  * instead of a per-collection scan whose field paths differ everywhere.
  *
- * Machine-managed: every write is denied so nothing can edit it by hand, and it
- * is hidden from the admin navigation. The plugin writes with `overrideAccess`
- * (the Local API default), which bypasses those rules.
+ * Machine-managed: every write is denied so nothing can edit it by hand. The
+ * plugin writes with `overrideAccess` (the Local API default), which bypasses
+ * those rules; the list menu queues a full rebuild (`rebuildReferenceIndex`).
  *
  * Reads are allowed for authenticated users. Denying them too made the table
  * impossible to inspect — a row that is missing and a row that is merely
  * unreadable look identical from the admin panel.
- *
- * Being `hidden` it has no nav entry; reach it directly at
- * `/admin/collections/document-references`.
  */
 export const References: CollectionConfig<CollectionSlug['DocumentReferences']> = {
   slug: CollectionSlug.DocumentReferences,
@@ -43,6 +40,11 @@ export const References: CollectionConfig<CollectionSlug['DocumentReferences']> 
       limits: [25, 50, 100],
     },
     defaultColumns: ['targetCollection', 'targetId', 'sourceCollection', 'sourceId', 'path'],
+    components: {
+      listMenuItems: [
+        '@/components/AdminPanel/RebuildReferenceIndexAction#RebuildReferenceIndexAction',
+      ],
+    },
   },
   disableDuplicate: true,
   fields: [

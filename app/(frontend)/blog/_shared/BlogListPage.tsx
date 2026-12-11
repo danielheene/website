@@ -11,6 +11,7 @@ import { getPostCardMedia, PostCard, PostCardSkeleton } from '@/components/PostC
 import { Reveal } from '@/components/Reveal'
 import { RichText } from '@/components/RichText'
 import { SegmentedControl } from '@/components/SegmentedControl'
+import { PUBLISHED_WHERE } from '@/lib/access/publishedWhere'
 import {
   BLOG_PATH,
   BLOG_SORT_OPTIONS,
@@ -57,9 +58,7 @@ const queryPublishedPosts = async ({
     where: {
       // already implied by authenticatedOrPublished; kept explicit so the
       // listing stays correct should the query ever run with overrideAccess
-      _status: {
-        equals: 'published',
-      },
+      ...PUBLISHED_WHERE,
       ...(topicId && {
         'topics.value': {
           equals: topicId,
@@ -205,9 +204,7 @@ export interface BlogListPageProps {
 export const BlogListPage = async ({ topic, searchParams }: BlogListPageProps) => {
   const basePath = topic ? `${BLOG_PATH}/${topic.slug}` : BLOG_PATH
 
-  const {
-    general: { description },
-  } = await fetchSiteSettingsCached()
+  const { description } = await fetchSiteSettingsCached()
 
   return (
     <section className={cn(['w-full py-32'])}>

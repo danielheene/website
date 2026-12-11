@@ -4,7 +4,6 @@ import { getPayload } from 'payload'
 
 import { reduceDataToBilingualLanguage } from '@/lib/i18n'
 import { resolveRelations } from '@/lib/resolveRelation'
-import { revalidateCache } from '@/lib/revalidation/revalidateCache'
 import type { BilingualLanguage } from '@/types/bilingualLanguage'
 import { GlobalSlug } from '@/types/globals'
 
@@ -27,10 +26,4 @@ export const fetchSiteSettingsCached = async (locale: BilingualLanguage = 'en') 
   cacheTag(GlobalSlug.SiteSettings)
 
   return await fetchSiteSettings(locale)
-}
-
-export const revalidateSiteSettings = async (): Promise<void> => {
-  await revalidateCache({
-    tags: [GlobalSlug.SiteSettings],
-  })
 }

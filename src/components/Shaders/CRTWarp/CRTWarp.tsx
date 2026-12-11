@@ -1034,5 +1034,3 @@ export const CRTWarp = ({
     </div>
   )
 }
-
-export default CRTWarp

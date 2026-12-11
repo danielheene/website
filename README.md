@@ -23,6 +23,7 @@ This repository contains the source code for the personal website, blog, and res
   - **Analytics**: [Umami](https://umami.is/) (Optional)
   - **Transactional Email**: [UseSend](https://usesend.com/) / [React Email](https://react.email/)
   - **AI Metadata, Alt-Text, Excerpts & Translation**: Anthropic Claude via the [AI SDK](https://ai-sdk.dev/) (`src/lib/anthropic/`)
+  - **Blog Post Audio**: OpenAI text-to-speech (`src/lib/openai/`, Optional)
   - **Address & Geocoding**: Mapbox
   - **Stock Photos**: Unsplash API (Optional)
   - **Error Tracking & Tracing**: Sentry SDK reporting to a self-hosted [Rustrak](https://github.com/rustrak/rustrak) instance (Optional)
@@ -115,7 +116,7 @@ bun run dev:email        # React Email preview server (http://localhost:3005)
 ## Entry Points
 
 - **Next.js App Router**:
-  - `app/(frontend)/`: Public website pages, layouts, and route handlers: `/api/preview`, `/api/sse`, `/api/health`, `/api/icons/png`, `/blog/feed.xml` and `/download/resume.pdf`. CMS pages are under `[slug]/`, the blog under `blog/`, resume documents under `resume/[slug]/`.
+  - `app/(frontend)/`: Public website pages, layouts, and route handlers: `/api/preview`, `/api/preview-resume`, `/api/og-image`, `/api/revalidate`, `/api/sse`, `/api/health`, `/api/icons/png` and `/blog/feed.xml`. CMS pages are under `[slug]/`, the blog under `blog/`, resume documents under `resume/[slug]/`, and `404/` is the route the proxy rewrites unknown paths to.
   - `app/(payload)/`: Payload CMS admin panel (`/admin`) and Payload's REST API (`/api/*`; GraphQL is disabled).
   - `app/llms.txt/`: The site's public `/llms.txt`, generated from published pages, posts and topics (unrelated to the repository's own `llms.txt` in the project root).
   - `app/robots.ts`, `app/manifest.ts`, `app/global-error.tsx`: Crawler rules, the web app manifest and the root error boundary. These three have to stay at the root of `app/`; Next.js does not pick them up inside a route group. `robots.txt` disallows everything unless `SERVER_HOST` equals `PRODUCTION_HOST`.
@@ -150,7 +151,6 @@ bun run dev:email        # React Email preview server (http://localhost:3005)
 | `bun run generate:importmap` | Regenerates Payload admin component import map (`app/(payload)/admin/importMap.js`). |
 | `bun run generate:next-types` | Generates Next.js route types (`next typegen`). |
 | `bun run generate:payload-types` | Generates TypeScript types for Payload collections and globals (`src/types/payload.ts`). |
-| `bun run links:migrate` | Runs database migration for link field naming. |
 | `bun run lint` | Runs `oxlint` and `oxfmt --check` (linting and format checks). |
 | `bun run lint:fix` | Runs `oxlint --fix` and `oxfmt` to auto-fix what they can. |
 | `bun run load-env` | Writes `.env.local` from active Doppler config (`--check` validates drift). |
@@ -160,7 +160,7 @@ bun run dev:email        # React Email preview server (http://localhost:3005)
 | `bun run packages:lint` | Runs Syncpack to check dependency version consistency across packages. |
 | `bun run packages:update` | Updates dependency versions using Syncpack. |
 | `bun run prepare` | Installs Lefthook Git hooks. |
-| `bun run refs:backfill` | Rebuilds content reference index table. |
+| `bun run refs:rebuild` | Rebuilds the reference index (also in the Document References list menu). |
 | `bun run regenerate` | Queues a document task for every document of a collection: `bun run regenerate <task> <collection> [step ...]` (e.g. `generateMeta pages description`). |
 | `bun run release` | Runs semantic-release to calculate version, tag, and publish changelog. |
 | `bun run release:dry-run` | Runs semantic-release in dry-run mode. |
@@ -198,7 +198,7 @@ The source of truth is declared as a Zod schema in `src/types/environment.ts`. I
 | `PRODUCTION_HOST` | **Required** | Host of the production site. An environment counts as production when `SERVER_HOST` equals it; everywhere else `robots.txt` disallows all crawlers and generated PDFs carry a DRAFT watermark. |
 | `SERVER_URL` | **Required** (URL) | Public URL of the site, read server-side. |
 | `NEXT_PUBLIC_SERVER_URL` | **Required** (URL) | Same value as `SERVER_URL`, exposed to the browser for the live-preview listener. |
-| `RESUME_REDIRECT_URL_BASE` | **Required** (URL) | Base URL for the redirect target of `/download/resume.pdf` and localized resume jobs. |
+| `RESUME_REDIRECT_URL_BASE` | **Required** (URL) | Base of the short link printed into each résumé PDF (`<base>/<resume-slug>`). |
 | `PAYLOAD_SECRET` | **Required** | Secret key used to encrypt Payload JWT tokens. |
 | `PREVIEW_SECRET` | **Required** | Shared secret for draft/preview authentication. |
 | `CRON_SECRET` | **Required** | Reserved for securing cron/scheduled routes; declared but not read anywhere yet. |
@@ -255,6 +255,7 @@ The source of truth is declared as a Zod schema in `src/types/environment.ts`. I
 | `ANTHROPIC_API_KEY` | **Required** | API key for Anthropic Claude (alt-text, meta descriptions, blog excerpts, resume translation). |
 | `MAPBOX_API_KEY` | **Required** | Mapbox access token for address and coordinate lookups. |
 | `UNSPLASH_ACCESS_KEY` | Optional | Unsplash API access key for stock photo search & direct media import. |
+| `OPENAI_API_KEY` | Optional | OpenAI key for the spoken version of published blog posts (`gpt-4o-mini-tts`); without it no audio is generated. |
 
 ### Error Tracking (Sentry SDK → Rustrak, Optional)
 
@@ -287,9 +288,9 @@ The source of truth is declared as a Zod schema in `src/types/environment.ts`. I
 ├── app/                          # Next.js App Router
 │   ├── (frontend)/               # Public website routes, layouts, and API routes
 │   │   ├── [slug]/               # CMS-driven pages
-│   │   ├── api/                  # Route handlers (preview, sse, health, icons/png)
+│   │   ├── 404/                  # Target of the proxy's not-found rewrite
+│   │   ├── api/                  # Route handlers (preview, preview-resume, og-image, revalidate, sse, health, icons/png)
 │   │   ├── blog/                 # Blog listing, topics, posts, and the RSS feed (feed.xml)
-│   │   ├── download/             # /download/resume.pdf redirect
 │   │   ├── resume/               # Resume documents by slug
 │   │   ├── sitemap.ts            # Sitemap
 │   │   └── layout.tsx            # Frontend root layout
@@ -303,7 +304,7 @@ The source of truth is declared as a Zod schema in `src/types/environment.ts`. I
 │   └── global-error.tsx          # Root error boundary     ┘
 ├── src/                          # Application source code
 │   ├── blocks/                   # Payload blocks (rich text, code, feature cards, resume sections, etc.)
-│   ├── collections/              # Payload collections (Media*, Pages, BlogPosts, BlogTopics, Resume*, Redirects, References, Users)
+│   ├── collections/              # Payload collections (Media*, Pages, NavMenus, BlogPosts, BlogTopics, Resume*, Redirects, References, Users)
 │   ├── components/               # React UI components
 │   ├── emails/                   # React Email templates
 │   ├── fields/                   # Reusable Payload field factories (Slug, HeroSlides, Link, etc.)
@@ -312,9 +313,9 @@ The source of truth is declared as a Zod schema in `src/types/environment.ts`. I
 │   ├── jobs-queue/               # Payload job tasks, workflows, their handlers, and health checks
 │   ├── lib/                      # Utilities, grouped by domain: access/, hooks/, payloadHooks/, actions/,
 │   │                             #   fetchers/, sse/, seed/, redirects/, references/, anthropic/, etc.
-│   ├── migrations/               # Baseline (protected pages, their content, navigation), then data reshapes
+│   ├── migrations/               # One migration per scope for a fresh database (fixtures/), then data reshapes
 │   ├── pdf/                      # PDF resume generator components (@react-pdf/renderer)
-│   ├── plugins/                  # Custom Payload plugins (redirects, references)
+│   ├── plugins/                  # Custom Payload plugins (redirects, references, documentTasks)
 │   ├── styles/                   # CSS and Tailwind 4 stylesheets
 │   ├── types/                    # TypeScript declarations, environment schema, generated types
 │   └── widgets/                  # Custom Payload dashboard widgets
@@ -329,9 +330,9 @@ The source of truth is declared as a Zod schema in `src/types/environment.ts`. I
 ├── docker-compose.yml            # Local development infrastructure (MongoDB, Redis, RustFS)
 ├── next.config.ts                # Next.js configuration, env validation & Payload integration
 ├── payload.config.ts             # Payload CMS master configuration
-├── proxy.ts                      # Next.js request proxy (blog URL canonicalization)
+├── proxy.ts                      # Next.js request proxy (redirects, blog URL canonicalization, 404s)
 ├── instrumentation.ts            # Next.js server instrumentation hook
-├── instrumentation-client.ts     # First-pageview Umami tracking
+├── instrumentation-client.ts     # Browser Sentry init and first-pageview Umami tracking
 ├── llms.txt                      # Entry points of this repository for AI coding agents
 ├── oxlint.config.ts              # Oxlint rules
 ├── oxfmt.config.ts               # Oxfmt formatting and import order
@@ -425,8 +426,8 @@ Everything is built in CI; Docker images only `COPY` finished output (no package
   3. **Unit Tests**: `vitest run --coverage`, with the coverage report uploaded as an artifact.
   4. **E2E**: currently disabled (the job is commented out in the workflow).
 - **Pushes to `develop` / `main`** (`build-and-deploy.yml`, also runnable through `workflow_dispatch` on those two branches):
-  1. **Bump version**: semver bump, tag and changelog via `semantic-release` (`release.config.mjs`), committed as a GitHub App so the push passes `main`'s ruleset. `main` cuts releases (`vX.Y.Z`, images also tagged `latest`), `develop` cuts release candidates (`vX.Y.Z-rc.N`, images also tagged `edge`). After a `main` release, `develop` is fast-forwarded to `main` when it has no commits of its own; otherwise it has to be brought up to date by hand, since `develop` only cuts release candidates while it contains every `main` release.
-  2. **Deploy** (environment `Production` on `main`, `Development` on `develop`): connects to the tailnet, runs `bun run migrate` against the target database, runs one `next build --webpack` with that environment's values, builds Storybook, assembles `out/{web,worker,storybook}` (`scripts/assemble-images.mjs`), builds the COPY-only images (`app`, `worker`, `storybook` in `Dockerfile`) for `linux/amd64`, boot-checks each one as a real container (`/api/health` on 3000, `/health` on 3010, Storybook on 3020), pushes them to `ghcr.io/danielheene/website/*` and triggers the Dokploy redeploy webhooks. The lint and test jobs are not re-run here; the merged commit already passed them as PR checks.
+  1. **Bump version**: semver bump, tag and changelog via `semantic-release` (`release.config.mjs`), committed as a GitHub App so the push passes `main`'s ruleset. `main` cuts releases (`vX.Y.Z`, images also tagged `latest`), `develop` cuts release candidates (`vX.Y.Z-rc.N`, images also tagged `edge`). Release PRs from `develop` into `main` are merged with a merge commit (`main`'s ruleset allows no other method): a squash would leave `main`'s release tags outside `develop`'s history, and `develop` would keep counting release candidates of an old version. After a `main` release, `scripts/sync-develop-with-main.sh` brings `develop` up to date with `main`: it fast-forwards `develop` when it has no commits of its own, otherwise it adds a merge commit. If that fails (a merge conflict), resolve it and run the **Sync develop with main** workflow (`sync-develop.yml`).
+  2. **Deploy** (environment `Production` on `main`, `Development` on `develop`): connects to the tailnet, runs `bun run migrate` against the target database, runs one `next build` (Turbopack) with that environment's values, builds Storybook, assembles `out/{web,worker,storybook}` (`scripts/assemble-images.mjs`), builds the COPY-only images (`app`, `worker`, `storybook` in `Dockerfile`) for `linux/amd64`, pushes them to `ghcr.io/danielheene/website/*` and triggers the Dokploy redeploy webhooks. The lint and test jobs are not re-run here; the merged commit already passed them as PR checks.
 
 Each push to `main`/`develop` builds and deploys against that environment's real secrets, so environment-specific values the browser needs (site URL, status page, Umami, the Iconify API) are ordinary `NEXT_PUBLIC_*` environment variables read via `process.env.NEXT_PUBLIC_*`.
 

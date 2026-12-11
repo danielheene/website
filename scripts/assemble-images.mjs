@@ -83,6 +83,9 @@ const assemblers = {
       copy(entry)
     }
 
+    // the résumé PDF (`generateResumeFile`) registers its fonts from these files on disk
+    copy('public/fonts')
+
     // --ignore-scripts: the root `prepare` script (lefthook) is a devDependency,
     // and every runtime dependency here ships prebuilt binaries.
     run('bun', ['install', '--production', '--frozen-lockfile', '--ignore-scripts'], {

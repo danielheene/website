@@ -58,7 +58,7 @@ const getPublishedEntries = async (collection: ListedCollection): Promise<Listed
 export async function GET() {
   await connection()
 
-  const [{ general }, user, skillTags, pages, posts, topics] = await Promise.all([
+  const [{ siteName, description }, user, skillTags, pages, posts, topics] = await Promise.all([
     fetchSiteSettingsCached(),
     fetchGlobalUserSettingsCached(),
     fetchResumeSkillTagsCached(),
@@ -71,8 +71,8 @@ export async function GET() {
   const legalNotice = pages.find(({ slug }) => slug === LEGAL_NOTICE_SLUG)
 
   const body = renderLlmsTxt({
-    siteName: general.siteName,
-    description: general.description,
+    siteName,
+    description,
     author: {
       name: user.name,
       jobTitle: user.jobTitle,

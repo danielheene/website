@@ -1,0 +1,10 @@
+.enqueue-generate-modal {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--base) * 0.75);
+  text-align: left;
+}
+
+.enqueue-generate-modal p {
+  margin: 0;
+}

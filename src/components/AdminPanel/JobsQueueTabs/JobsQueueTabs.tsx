@@ -99,5 +99,3 @@ export const JobsQueueTabs = () => {
     </div>
   )
 }
-
-export default JobsQueueTabs

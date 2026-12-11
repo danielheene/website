@@ -11,7 +11,7 @@ import { cn } from 'tailwind-variants'
 
 import { ResumeDownloadButton } from '@/blocks/ResumeDownloadsBlock/Renderer/ResumeDownloadButton'
 import { PageFallback } from '@/components/PageFallback'
-import { ResumeChecksumValidator } from '@/components/ResumeCheckumValidatior/ResumeChecksumValidator'
+import { ResumeChecksumValidator } from '@/components/ResumeChecksumValidator/ResumeChecksumValidator'
 import { ResumeNewerVersionsChecker } from '@/components/ResumeNewerVersionsChecker'
 import { fetchGlobalUserSettingsCached, fetchSiteSettingsCached } from '@/lib/fetchers'
 import { fetchDocumentBySlug } from '@/lib/fetchers/fetchDocumentBySlug'
@@ -273,9 +273,7 @@ export async function generateMetadata({ params }: PageProps<'/resume/[slug]'>):
 
   const resume = await fetchDocumentBySlug({ slug })
 
-  const {
-    general: { siteName },
-  } = await fetchSiteSettingsCached()
+  const { siteName } = await fetchSiteSettingsCached()
 
   const { name, url } = await fetchGlobalUserSettingsCached()
 

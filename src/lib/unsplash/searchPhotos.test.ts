@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+// signed in: sessionGuard.test.ts covers the rejection
+vi.mock('@/lib/actions/requireSession', () => ({
+  requireSession: vi.fn(async () => undefined),
+}))
+
 import type { UnsplashApiSearchResponse } from './types'
 
 const fetchMock = vi.fn()

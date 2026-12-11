@@ -3,7 +3,6 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import { reduceDataToBilingualLanguage } from '@/lib/i18n'
-import { revalidateCache } from '@/lib/revalidation/revalidateCache'
 import type { BilingualLanguage } from '@/types/bilingualLanguage'
 import { type GlobalData, GlobalSlug } from '@/types/globals'
 
@@ -28,10 +27,4 @@ export const fetchPDFGeneratorSettingsCached = async (locale: BilingualLanguage 
   cacheTag(GlobalSlug.PDFGeneratorSettings)
 
   return await fetchPDFGeneratorSettings(locale)
-}
-
-export const revalidatePDFGeneratorSettings = async (): Promise<void> => {
-  await revalidateCache({
-    tags: [GlobalSlug.PDFGeneratorSettings],
-  })
 }

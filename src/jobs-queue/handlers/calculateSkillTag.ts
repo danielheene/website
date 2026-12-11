@@ -1,6 +1,7 @@
 import type { BasePayload, TaskHandler } from 'payload'
 
 import { loadLatestDocument, latestWriteOptions } from '@/jobs-queue/lib/documentTaskHandler'
+import { PUBLISHED_WHERE } from '@/lib/access/publishedWhere'
 import { Interval } from '@/lib/date'
 import { resolveDocumentTaskSteps } from '@/lib/documentTasks/definitions'
 import { resolveSkillTagType } from '@/lib/resolveSkillTagType'
@@ -57,11 +58,7 @@ const calculateType = async (payload: BasePayload, skillTagId: string) => {
             contains: skillTagId,
           },
         },
-        {
-          _status: {
-            equals: 'published',
-          },
-        },
+        PUBLISHED_WHERE,
       ],
     },
   })

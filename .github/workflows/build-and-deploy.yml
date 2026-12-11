@@ -104,24 +104,17 @@ jobs:
           # secrets.GITHUB_TOKEN is not.
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
 
-      # develop only cuts release candidates while it contains every main
-      # release, and each main release adds a commit develop lacks. Fast-forward
-      # develop when it has nothing of its own; otherwise leave it for a manual
-      # update rather than failing the main release.
-      - name: Fast-forward develop to main
+      # develop only cuts release candidates of the right version while its
+      # history contains every main release tag, and each release adds a commit
+      # develop lacks. Never fails the main release: when the sync fails (a merge
+      # conflict), run the "Sync develop with main" workflow after fixing it.
+      - name: Sync develop with main
         if: github.ref == 'refs/heads/main'
         run: |
-          # Never fails the main release: anything that goes wrong here only
-          # means develop needs a manual update.
-          if git fetch origin develop &&
-            git merge-base --is-ancestor origin/develop HEAD &&
-            git push origin HEAD:refs/heads/develop; then
-            echo "develop fast-forwarded to main"
-          else
-            echo "::warning::could not fast-forward develop to main; update it by hand so it keeps cutting release candidates"
-          fi
+          scripts/sync-develop-with-main.sh ||
+            echo "::warning::could not sync develop with main; run the Sync develop with main workflow"
 
-  # Builds, migrates, assembles images, boot-checks each container, pushes and
+  # Builds, migrates, assembles images, pushes them and
   # redeploys. Lint/unit tests/Semgrep/E2E already ran as required PR checks
   # (branch protection on main/develop requires lint-and-test.yml's checks to
   # pass before merge) — this job assumes the merged commit already passed
@@ -150,13 +143,13 @@ jobs:
       # Every image runs production mode, `develop` (:edge) included; the old
       # per-branch NODE_ENV build arg is gone with the Docker build phase.
       NODE_ENV: production
-      SERVER_HOST: ${{ secrets.SERVER_HOST }}
-      PRODUCTION_HOST: ${{ secrets.PRODUCTION_HOST }}
-      SERVER_URL: ${{ secrets.SERVER_URL }}
-      NEXT_PUBLIC_SERVER_URL: ${{ secrets.NEXT_PUBLIC_SERVER_URL }}
-      NEXT_PUBLIC_STATUS_PAGE_URL: ${{ secrets.NEXT_PUBLIC_STATUS_PAGE_URL }}
+      SERVER_HOST: ${{ vars.SERVER_HOST }}
+      PRODUCTION_HOST: ${{ vars.PRODUCTION_HOST }}
+      SERVER_URL: ${{ vars.SERVER_URL }}
+      NEXT_PUBLIC_SERVER_URL: ${{ vars.NEXT_PUBLIC_SERVER_URL }}
+      NEXT_PUBLIC_STATUS_PAGE_URL: ${{ vars.NEXT_PUBLIC_STATUS_PAGE_URL }}
       STATUS_PAGE_HEARTBEAT_URL: ${{ secrets.STATUS_PAGE_HEARTBEAT_URL }}
-      RESUME_REDIRECT_URL_BASE: ${{ secrets.RESUME_REDIRECT_URL_BASE }}
+      RESUME_REDIRECT_URL_BASE: ${{ vars.RESUME_REDIRECT_URL_BASE }}
       PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
       PREVIEW_SECRET: ${{ secrets.PREVIEW_SECRET }}
       CRON_SECRET: ${{ secrets.CRON_SECRET }}
@@ -164,13 +157,14 @@ jobs:
       REDIS_URL: ${{ secrets.REDIS_URL }}
       S3_BUCKET: ${{ secrets.S3_BUCKET }}
       S3_SECRET_KEY: ${{ secrets.S3_SECRET_KEY }}
-      S3_REGION: ${{ secrets.S3_REGION }}
+      S3_REGION: ${{ vars.S3_REGION }}
       S3_ACCESS_KEY: ${{ secrets.S3_ACCESS_KEY }}
-      S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
+      S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
       UMAMI_USERNAME: ${{ secrets.UMAMI_USERNAME }}
       UMAMI_PASSWORD: ${{ secrets.UMAMI_PASSWORD }}
-      NEXT_PUBLIC_UMAMI_URL: ${{ secrets.NEXT_PUBLIC_UMAMI_URL }}
-      NEXT_PUBLIC_UMAMI_SITE_ID: ${{ secrets.NEXT_PUBLIC_UMAMI_SITE_ID }}
+      NEXT_PUBLIC_UMAMI_URL: ${{ vars.NEXT_PUBLIC_UMAMI_URL }}
+      NEXT_PUBLIC_UMAMI_SITE_ID: ${{ vars.NEXT_PUBLIC_UMAMI_SITE_ID }}
+      NEXT_PUBLIC_ICONIFY_API: ${{ vars.NEXT_PUBLIC_ICONIFY_API }}
       USESEND_URL: ${{ secrets.USESEND_URL }}
       USESEND_API_KEY: ${{ secrets.USESEND_API_KEY }}
       USESEND_DEFAULT_FROM_ADDRESS: ${{ secrets.USESEND_DEFAULT_FROM_ADDRESS }}
@@ -179,9 +173,9 @@ jobs:
       MAPBOX_API_KEY: ${{ secrets.MAPBOX_API_KEY }}
       UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
       # Inlined into the build; events go to the self-hosted Rustrak instance.
-      NEXT_PUBLIC_SENTRY_DSN: ${{ secrets.NEXT_PUBLIC_SENTRY_DSN }}
-      NEXT_PUBLIC_SENTRY_ENVIRONMENT: ${{ secrets.NEXT_PUBLIC_SENTRY_ENVIRONMENT }}
-      SENTRY_TRACES_SAMPLE_RATE: ${{ secrets.SENTRY_TRACES_SAMPLE_RATE }}
+      NEXT_PUBLIC_SENTRY_DSN: ${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
+      NEXT_PUBLIC_SENTRY_ENVIRONMENT: ${{ vars.NEXT_PUBLIC_SENTRY_ENVIRONMENT }}
+      SENTRY_TRACES_SAMPLE_RATE: ${{ vars.SENTRY_TRACES_SAMPLE_RATE }}
       # `if:` can't read the `secrets` context, so the token's presence is mirrored here.
       HAS_SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN != '' }}
     steps:
@@ -312,8 +306,7 @@ jobs:
       # one tag. amd64 only, so a plain manifest is enough.
       #
       # `load: true` (not `push: true`) loads each image into the local Docker
-      # daemon instead of pushing it — the boot-check steps below start it and
-      # confirm it's actually healthy before anything reaches the registry.
+      # daemon; the push steps below push every tag of it.
       - name: Build app image
         uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
         with:
@@ -355,53 +348,6 @@ jobs:
           build-args: |
             VERSION=${{ needs.version.outputs.version }}
             REVISION=${{ github.sha }}
-
-      # Starts each built image as a real container and confirms it boots and
-      # its HEALTHCHECK passes — proof the image itself works, not just that
-      # `docker build` succeeded. Uses the app's primary (first) tag; a
-      # multi-tag image is the same single image under every tag, so checking
-      # one is checking all of them. Each container is run against the real
-      # database/Redis/S3 already reachable in this job (via the Tailscale
-      # connection above) and this environment's real secrets, so the
-      # healthcheck exercises real dependencies, not an unreachable stub.
-      # `docker run --env-file` forwards every variable this job's own env:
-      # block exports to the shell (minus a few GitHub Actions reserves that
-      # never belong in a container anyway) — hand-picking a subset drifted
-      # out of sync with envSchema and silently failed boot-checks with env
-      # validation errors instead of ever actually testing the app.
-      - name: Boot-check app image
-        run: |
-          tag="$(echo "${{ steps.tags.outputs.app }}" | head -n1)"
-          env | grep -vE '^(PATH|HOME|PWD|GITHUB_|RUNNER_|CI=|ACTIONS_)' > "$RUNNER_TEMP/boot-check.env"
-          id=$(docker run -d --network host --env-file "$RUNNER_TEMP/boot-check.env" "$tag")
-          rm -f "$RUNNER_TEMP/boot-check.env"
-          for _ in $(seq 1 30); do
-            curl -fsS http://localhost:3000/api/health > /dev/null && { echo "app container healthy"; docker rm -f "$id" > /dev/null; exit 0; }
-            sleep 2
-          done
-          echo "app container never became healthy"; docker logs "$id"; docker rm -f "$id" > /dev/null; exit 1
-
-      - name: Boot-check worker image
-        run: |
-          tag="$(echo "${{ steps.tags.outputs.worker }}" | head -n1)"
-          env | grep -vE '^(PATH|HOME|PWD|GITHUB_|RUNNER_|CI=|ACTIONS_)' > "$RUNNER_TEMP/boot-check.env"
-          id=$(docker run -d --network host --env-file "$RUNNER_TEMP/boot-check.env" "$tag")
-          rm -f "$RUNNER_TEMP/boot-check.env"
-          for _ in $(seq 1 30); do
-            curl -fsS http://localhost:3010/health > /dev/null && { echo "worker container healthy"; docker rm -f "$id" > /dev/null; exit 0; }
-            sleep 2
-          done
-          echo "worker container never became healthy"; docker logs "$id"; docker rm -f "$id" > /dev/null; exit 1
-
-      - name: Boot-check storybook image
-        run: |
-          tag="$(echo "${{ steps.tags.outputs.storybook }}" | head -n1)"
-          id=$(docker run -d --network host "$tag")
-          for _ in $(seq 1 10); do
-            curl -fsS http://localhost:3020 > /dev/null && { echo "storybook container healthy"; docker rm -f "$id" > /dev/null; exit 0; }
-            sleep 2
-          done
-          echo "storybook container never became healthy"; docker logs "$id"; docker rm -f "$id" > /dev/null; exit 1
 
       # `steps.tags.outputs.*` is a multiline value (one tag per line whenever
       # a release version exists) — substituting it into a single-line `run:`

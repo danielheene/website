@@ -2,7 +2,6 @@ import type { AccessArgs, CollectionConfig } from 'payload'
 
 import { PAGE_BLOCK_SLUGS, PAGE_RESUME_BLOCK_SLUGS } from '@/blocks'
 import { RESUME_PAGE_SLUG } from '@/collections/Pages/constants'
-import { revalidatePage } from '@/collections/Pages/hooks/revalidatePage'
 import { sanitizePageDataByLayout } from '@/collections/Pages/hooks/sanitizeDataByLayout'
 import {
   hideVersionsTabForSingleVersion,
@@ -21,6 +20,7 @@ import { authenticated } from '@/lib/access/authenticated'
 import { authenticatedOrPublished } from '@/lib/access/authenticatedOrPublished'
 import { generatePreviewPath } from '@/lib/generatePreviewPath'
 import { enqueueGenerateMeta } from '@/lib/payloadHooks/enqueueGenerateMeta'
+import { revalidateContentHooks } from '@/lib/payloadHooks/revalidateContentHooks'
 import { routeIndexHooks } from '@/lib/payloadHooks/routeIndexHooks'
 import { seedActionsMenuItems } from '@/lib/seed/seedActionsMenuItems'
 import { AdminGroup } from '@/types/admin-panel'
@@ -34,6 +34,7 @@ const isRichTextLayout = (data: Partial<Page>) => data?.layout === PAGE_LAYOUT.R
 const isSectionsLayout = (data: Partial<Page>) => data?.layout === PAGE_LAYOUT.SECTIONS
 
 const routeIndexHook = routeIndexHooks(CollectionSlug.Pages)
+const revalidateHooks = revalidateContentHooks(CollectionSlug.Pages)
 
 export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
   slug: CollectionSlug.Pages,
@@ -253,11 +254,11 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
   hooks: {
     beforeValidate: [sanitizePageDataByLayout],
     afterChange: [
-      revalidatePage,
+      revalidateHooks.afterChange,
       enqueueGenerateMeta(CollectionSlug.Pages),
       routeIndexHook.afterChange,
     ],
-    afterDelete: [routeIndexHook.afterDelete],
+    afterDelete: [revalidateHooks.afterDelete, routeIndexHook.afterDelete],
   },
   trash: true,
   versions: SINGLE_VERSION_DRAFTS,

@@ -68,5 +68,3 @@ export const linkConverter: JSXConverters<SerializedLinkNode>['link'] = ({ node,
     </a>
   )
 }
-
-export default linkConverter
