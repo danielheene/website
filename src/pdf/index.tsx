@@ -121,7 +121,7 @@ export const ResumeDocument = ({
                   <Section.Headline bookmark="Introduction" withoutLine>
                     {headline}
                   </Section.Headline>
-                  <Introduction>{content}</Introduction>
+                  <Introduction content={content} />
                 </Section.Container>
               )
             }

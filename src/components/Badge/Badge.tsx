@@ -1,4 +1,4 @@
-import { forwardRef, ReactNode } from 'react'
+import { ReactNode, Ref } from 'react'
 
 import * as Slot from '@radix-ui/react-slot'
 import { cn, tv, VariantProps } from 'tailwind-variants'
@@ -81,27 +81,35 @@ export interface BadgeProps extends VariantProps<typeof badgeStyles> {
    * Mirrors Button's `asChild`.
    */
   asChild?: boolean
+  ref?: Ref<HTMLSpanElement>
 }
 
 const BadgeSlot = Slot.createSlot<HTMLSpanElement, BadgeProps>('Badge.Slot')
 
-export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
-  ({ color, style, size, children, className, asChild, ...props }, ref) => {
-    const Component = asChild ? BadgeSlot : 'span'
+export const Badge = ({
+  color,
+  style,
+  size,
+  children,
+  className,
+  asChild,
+  ref,
+  ...props
+}: BadgeProps) => {
+  const Component = asChild ? BadgeSlot : 'span'
 
-    return (
-      <Component
-        ref={ref}
-        className={badgeStyles({
-          color,
-          style,
-          size,
-          class: className,
-        })}
-        {...props}
-      >
-        {children}
-      </Component>
-    )
-  },
-)
+  return (
+    <Component
+      ref={ref}
+      className={badgeStyles({
+        color,
+        style,
+        size,
+        class: className,
+      })}
+      {...props}
+    >
+      {children}
+    </Component>
+  )
+}

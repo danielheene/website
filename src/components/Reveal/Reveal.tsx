@@ -48,9 +48,9 @@ export type RevealProps = HTMLAttributes<HTMLDivElement> & RevealOptions
  */
 export const Reveal = ({
   rootMargin = '0px 0px -25% 0px',
-  transform = 'translateY(1rem)',
+  transform = 'translateY(3rem)',
   duration = '600ms',
-  stagger = '60ms',
+  stagger = '120ms',
   children,
   ...props
 }: RevealProps): JSX.Element => {

@@ -2,6 +2,11 @@ import { getPayload } from 'payload'
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+// signed in: sessionGuard.test.ts covers the rejection
+vi.mock('@/lib/actions/requireSession', () => ({
+  requireSession: vi.fn(async () => undefined),
+}))
+
 import { scheduledJobChannel } from '@/lib/sse/channels'
 
 vi.mock('@payload-config', () => ({

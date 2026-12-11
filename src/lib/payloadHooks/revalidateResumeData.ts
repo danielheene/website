@@ -1,14 +1,15 @@
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'payload'
 
 import { RESUME_PAGE_SLUG } from '@/collections/Pages/constants'
-import { toPagePath } from '@/collections/Pages/hooks/revalidatePage'
+import { generateContentPath } from '@/lib/generateContentPath'
 import { revalidateCache } from '@/lib/revalidation/revalidateCache'
 import { RESUME_TAGS } from '@/lib/revalidation/tags'
+import { CollectionSlug } from '@/types/collections'
 
 const revalidateResumeData = () =>
   revalidateCache({
     tags: RESUME_TAGS,
-    paths: [toPagePath(RESUME_PAGE_SLUG)],
+    paths: [generateContentPath(CollectionSlug.Pages, RESUME_PAGE_SLUG)],
     profile: 'immediate',
   })
 

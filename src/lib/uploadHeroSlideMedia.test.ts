@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+// signed in: sessionGuard.test.ts covers the rejection
+vi.mock('@/lib/actions/requireSession', () => ({
+  requireSession: vi.fn(async () => undefined),
+}))
+
 const payloadCreateMock = vi.fn()
 
 const getPayloadMock = vi.fn(async () => ({

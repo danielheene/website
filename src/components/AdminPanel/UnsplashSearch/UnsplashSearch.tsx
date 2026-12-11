@@ -222,5 +222,3 @@ export const UnsplashSearch = () => {
     </>
   )
 }
-
-export default UnsplashSearch

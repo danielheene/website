@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from 'next/cache'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { PUBLISHED_OR_UNVERSIONED_WHERE } from '@/lib/access/publishedWhere'
 import { extractErrorMessage } from '@/lib/extractErrorMessage'
 import { reduceDataToBilingualLanguage } from '@/lib/i18n'
 import { resolveRelations } from '@/lib/resolveRelation'
@@ -34,24 +35,7 @@ async function fetchPostBySlugRaw(
           },
           // Preview reads the newest version whatever its status: a published
           // document without a pending draft has no 'draft' version to match.
-          ...(draft
-            ? []
-            : [
-                {
-                  or: [
-                    {
-                      _status: {
-                        equals: 'published' as const,
-                      },
-                    },
-                    {
-                      _status: {
-                        exists: false,
-                      },
-                    },
-                  ],
-                },
-              ]),
+          ...(draft ? [] : [PUBLISHED_OR_UNVERSIONED_WHERE]),
         ],
       },
     })
@@ -72,7 +56,7 @@ async function fetchPostBySlugCached(
 ): Promise<CollectionData<CollectionSlug['BlogPosts']> | null> {
   'use cache'
   cacheLife('max')
-  cacheTag(CollectionSlug.BlogPosts, `${CollectionSlug.BlogPosts}:${slug}`)
+  cacheTag(CollectionSlug.BlogPosts)
 
   return fetchPostBySlugRaw(slug, false, locale)
 }

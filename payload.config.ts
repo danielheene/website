@@ -2,7 +2,7 @@ import path from 'node:path'
 import * as process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
-import { buildConfig } from 'payload'
+import { buildConfig, defaultLoggerOptions } from 'payload'
 import { mongooseAdapter } from '@payloadcms/db-mongodb'
 import { redisKVAdapter } from '@payloadcms/kv-redis'
 import { sentryPlugin } from '@payloadcms/plugin-sentry'
@@ -22,6 +22,7 @@ import { TASKS } from '@/jobs-queue/tasks'
 import { WORKFLOWS } from '@/jobs-queue/workflows'
 import { authenticated } from '@/lib/access/authenticated'
 import { SENTRY_ENABLED, sharedSentryOptions } from '@/lib/sentry/options'
+import { reportJobErrors } from '@/lib/sentry/reportJobErrors'
 import { useSendAdapter } from '@/lib/useSendAdapter'
 import { documentTasksPlugin } from '@/plugins/documentTasks'
 import { redirectsPlugin } from '@/plugins/redirects'
@@ -233,6 +234,15 @@ export const config = buildConfig({
       },
     }),
   },
+  // Payload's default pretty output, plus failed job attempts reported to Sentry
+  logger: {
+    options: {
+      hooks: {
+        logMethod: reportJobErrors,
+      },
+    },
+    destination: defaultLoggerOptions,
+  },
   kv: redisKVAdapter({
     redisURL: process.env.REDIS_URL,
   }),
@@ -270,11 +280,6 @@ export const config = buildConfig({
         }),
       },
     }),
-    // nestedDocsPlugin({
-    //   collections: [CollectionSlug['ResumeSkills']],
-    //
-    // }),
-
     s3Storage({
       enabled: true,
       collections: {
@@ -285,8 +290,7 @@ export const config = buildConfig({
           prefix: CollectionSlug.MediaVideos,
         },
         [CollectionSlug.MediaFiles]: {
-          // the collection was named `documents`; its stored objects stay under that key prefix
-          prefix: 'documents',
+          prefix: CollectionSlug.MediaFiles,
         },
         [CollectionSlug.MediaAudios]: {
           prefix: CollectionSlug.MediaAudios,

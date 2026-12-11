@@ -5,6 +5,7 @@ import { getPayload } from 'payload'
 
 import { cn } from 'tailwind-variants'
 
+import { PUBLISHED_WHERE } from '@/lib/access/publishedWhere'
 import { FEATURED_TOPICS_TAG } from '@/lib/blog/featuredTopics'
 import { generateContentPath } from '@/lib/generateContentPath'
 import { CollectionSlug } from '@/types/collections'
@@ -44,11 +45,7 @@ const fetchFeaturedTopics = async () => {
       relatedPosts: {
         count: true,
         limit: 1,
-        where: {
-          _status: {
-            equals: 'published',
-          },
-        },
+        where: PUBLISHED_WHERE,
       },
     },
   })

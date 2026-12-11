@@ -1,6 +1,7 @@
 import { Heading, Link, Section, Text } from 'react-email'
 
 import { EmailLayout } from '@/emails/components/EmailLayout'
+import { LineBreaks } from '@/emails/components/LineBreaks'
 import { PREVIEW_SITE, type EmailSite } from '@/emails/site'
 
 export type ContactFormNotificationEmailProps = {
@@ -54,7 +55,9 @@ export const ContactFormNotificationEmail = ({
       <Text className="dark:text-muted-foreground-dark m-0 mb-1 font-mono text-xs text-muted-foreground uppercase">
         Message
       </Text>
-      <Text className="m-0 text-sm whitespace-pre-line">{message}</Text>
+      <Text className="m-0 text-sm">
+        <LineBreaks text={message} />
+      </Text>
     </Section>
   </EmailLayout>
 )

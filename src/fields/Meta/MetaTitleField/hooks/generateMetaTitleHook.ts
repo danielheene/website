@@ -2,7 +2,7 @@ import type { FieldHook } from 'payload'
 
 import { isString } from 'lodash-es'
 
-import { generateMetaTitle } from '@/lib/generateMetaTitle'
+import { generateMetaTitleCore } from '@/lib/generateMetaTitle.core'
 
 export const generateMetaTitleHook =
   (titlePath: string): FieldHook =>
@@ -11,7 +11,7 @@ export const generateMetaTitleHook =
       const fieldData: unknown = data?.[titlePath]
 
       if (isString(fieldData) && fieldData.length > 0) {
-        return await generateMetaTitle(fieldData)
+        return await generateMetaTitleCore(fieldData)
       }
     }
 

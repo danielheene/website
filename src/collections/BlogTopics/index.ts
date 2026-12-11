@@ -17,6 +17,7 @@ import { authenticated } from '@/lib/access/authenticated'
 import { authenticatedOrPublished } from '@/lib/access/authenticatedOrPublished'
 import { generatePreviewPath } from '@/lib/generatePreviewPath'
 import { enqueueGenerateMeta } from '@/lib/payloadHooks/enqueueGenerateMeta'
+import { revalidateContentHooks } from '@/lib/payloadHooks/revalidateContentHooks'
 import { routeIndexHooks } from '@/lib/payloadHooks/routeIndexHooks'
 import { seedActionsMenuItems } from '@/lib/seed/seedActionsMenuItems'
 import { AdminGroup } from '@/types/admin-panel'
@@ -24,9 +25,8 @@ import { RESERVED_TOPIC_SLUGS } from '@/types/blog'
 import { CollectionData, CollectionSlug } from '@/types/collections'
 import { Topic } from '@/types/payload'
 
-import { revalidateBlogTopic } from './hooks/revalidateBlogTopic'
-
 const routeIndexHook = routeIndexHooks(CollectionSlug.BlogTopics)
+const revalidateHooks = revalidateContentHooks(CollectionSlug.BlogTopics)
 
 export const BlogTopics: CollectionConfig<CollectionSlug['BlogTopics']> = {
   slug: CollectionSlug.BlogTopics,
@@ -105,11 +105,11 @@ export const BlogTopics: CollectionConfig<CollectionSlug['BlogTopics']> = {
   },
   hooks: {
     afterChange: [
-      revalidateBlogTopic,
+      revalidateHooks.afterChange,
       enqueueGenerateMeta(CollectionSlug.BlogTopics),
       routeIndexHook.afterChange,
     ],
-    afterDelete: [routeIndexHook.afterDelete],
+    afterDelete: [revalidateHooks.afterDelete, routeIndexHook.afterDelete],
   },
   fields: [
     /* -------------- Main  Content -------------- */

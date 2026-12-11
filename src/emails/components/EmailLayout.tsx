@@ -63,7 +63,8 @@ export const EmailLayout = ({ children, previewText, context, site }: EmailLayou
           overrides, so the page background and type sit on a full-width Section instead */}
       <Body className="dark:bg-muted-dark m-0 bg-muted p-0">
         <Preview>{previewText}</Preview>
-        <Section className="dark:bg-muted-dark dark:text-foreground-dark m-0! bg-muted p-0! font-sans text-sm text-foreground">
+        {/* the page background frames the content; phones get it edge to edge */}
+        <Section className="dark:bg-muted-dark dark:text-foreground-dark mobile:p-0 m-0! bg-muted px-4 py-10 font-sans text-sm text-foreground">
           <Container className="dark:bg-background-dark dark:text-foreground-dark mx-auto max-w-[640px] bg-background text-foreground">
             <Section className="mobile:px-4 p-6">
               <Link href={site.url} className="inline-block">

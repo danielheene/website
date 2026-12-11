@@ -318,11 +318,9 @@ describe('generateWebSiteSchema', () => {
   const site = (overrides: Record<string, unknown> = {}) =>
     generateWebSiteSchema(
       {
-        general: {
-          siteName: 'Site',
-          siteURL: SITE,
-          ...overrides,
-        },
+        siteName: 'Site',
+        siteURL: SITE,
+        ...overrides,
       } as never,
       SITE,
     )

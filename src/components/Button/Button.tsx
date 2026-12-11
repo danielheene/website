@@ -1,6 +1,6 @@
 'use client'
 
-import { ButtonHTMLAttributes, forwardRef, ReactNode } from 'react'
+import { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 
 import { createSlot, createSlottable } from '@radix-ui/react-slot'
 import { tv, VariantProps } from 'tailwind-variants'
@@ -105,33 +105,40 @@ export interface ButtonProps
   startIcon?: string
   endIcon?: string
   asChild?: boolean
+  ref?: Ref<HTMLButtonElement>
 }
 
 const ButtonSlot = createSlot<HTMLButtonElement, ButtonProps>('Button.Slot')
 const ButtonSlottable = createSlottable('Button.Slottable')
 
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  (
-    { variant, size, fullWidth, startIcon, endIcon, className, asChild, children, ...props },
-    ref,
-  ) => {
-    const Component = asChild ? ButtonSlot : 'button'
+export const Button = ({
+  variant,
+  size,
+  fullWidth,
+  startIcon,
+  endIcon,
+  className,
+  asChild,
+  children,
+  ref,
+  ...props
+}: ButtonProps) => {
+  const Component = asChild ? ButtonSlot : 'button'
 
-    return (
-      <Component
-        ref={ref}
-        className={buttonStyles({
-          variant,
-          size,
-          fullWidth,
-          class: className,
-        })}
-        {...props}
-      >
-        {startIcon && <Icon name={startIcon} data-icon="inline-start" />}
-        {asChild ? <ButtonSlottable>{children}</ButtonSlottable> : children}
-        {endIcon && <Icon name={endIcon} data-icon="inline-end" />}
-      </Component>
-    )
-  },
-)
+  return (
+    <Component
+      ref={ref}
+      className={buttonStyles({
+        variant,
+        size,
+        fullWidth,
+        class: className,
+      })}
+      {...props}
+    >
+      {startIcon && <Icon name={startIcon} data-icon="inline-start" />}
+      {asChild ? <ButtonSlottable>{children}</ButtonSlottable> : children}
+      {endIcon && <Icon name={endIcon} data-icon="inline-end" />}
+    </Component>
+  )
+}

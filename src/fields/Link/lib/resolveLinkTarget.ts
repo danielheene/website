@@ -63,11 +63,11 @@ export type LinkGroupEntry = {
 }
 
 /**
- * An entry as stored in a `NavEntries` array (`SiteSettings`'s Header nav and
- * Footer nav/legal columns) — {@link LinkFieldDataLean}'s recursion problem,
- * one level up, for the *other* shape.
+ * An entry as stored in a `NavEntries` array (a `NavMenus` document's
+ * entries) — {@link LinkFieldDataLean}'s recursion problem, one level up, for
+ * the *other* shape.
  *
- * Unlike {@link LinkGroupEntry}, `NavEntries()` (see `SiteSettings/index.ts`)
+ * Unlike {@link LinkGroupEntry}, `NavEntries` (see `NavMenus/index.ts`)
  * spreads `LinkField().fields` directly into the array row rather than
  * nesting a `link` sub-group, so each entry's link fields (`linkType`, `doc`,
  * `url`, `label`, …) sit flat alongside `id` — there is no nested `link` key

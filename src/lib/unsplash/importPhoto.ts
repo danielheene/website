@@ -3,6 +3,7 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { requireSession } from '@/lib/actions/requireSession'
 import { CollectionSlug } from '@/types/collections'
 
 import { buildUnsplashAttribution } from './buildAttribution'
@@ -98,6 +99,8 @@ export const importPhoto = async ({
 }: {
   photoId: string
 }): Promise<UnsplashImportResult> => {
+  await requireSession()
+
   const accessKey = process.env.UNSPLASH_ACCESS_KEY
 
   if (!accessKey) {

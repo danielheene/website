@@ -56,6 +56,7 @@ import { GroupByHeaderBadges as GroupByHeaderBadges_ff1dc17fea8e3507af5452096af3
 import { ForceGroupBySkillType as ForceGroupBySkillType_19da1e13afc1255c00379678224e5507 } from '@/fields/SkillType/components/ForceGroupBySkillType'
 import { default as default_6abfbdc3466373553cbf5f8485b78c82 } from '@/collections/ResumeSkills/components/AdjustListViewColumnWIdths'
 import { TitleCell as TitleCell_eab0adc6b2c3bb5719752856cbc2ffde } from '@/collections/ResumeSkillTags/components/TitleCell'
+import { RebuildReferenceIndexAction as RebuildReferenceIndexAction_73334c0b3cf635ea89bcc593b7aa7857 } from '@/components/AdminPanel/RebuildReferenceIndexAction'
 import { JobsQueueTabs as JobsQueueTabs_507e78068112f224b6312ac61b483f9c } from '@/components/AdminPanel/JobsQueueTabs'
 import { default as default_eab0cf681484e45124c7c61673362c49 } from '@/fields/Template/Components/FieldComponent'
 import { default as default_184096423d48b3396fdb451647a008e7 } from '@/fields/Duration/components/FieldComponent'
@@ -138,6 +139,7 @@ export const importMap = {
   "@/fields/SkillType/components/ForceGroupBySkillType#ForceGroupBySkillType": ForceGroupBySkillType_19da1e13afc1255c00379678224e5507,
   "@/collections/ResumeSkills/components/AdjustListViewColumnWIdths#default": default_6abfbdc3466373553cbf5f8485b78c82,
   "@/collections/ResumeSkillTags/components/TitleCell#TitleCell": TitleCell_eab0adc6b2c3bb5719752856cbc2ffde,
+  "@/components/AdminPanel/RebuildReferenceIndexAction#RebuildReferenceIndexAction": RebuildReferenceIndexAction_73334c0b3cf635ea89bcc593b7aa7857,
   "@/components/AdminPanel/JobsQueueTabs#JobsQueueTabs": JobsQueueTabs_507e78068112f224b6312ac61b483f9c,
   "@/fields/Template/Components/FieldComponent#default": default_eab0cf681484e45124c7c61673362c49,
   "@/fields/Duration/components/FieldComponent#default": default_184096423d48b3396fdb451647a008e7,

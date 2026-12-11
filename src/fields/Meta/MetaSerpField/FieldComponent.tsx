@@ -18,9 +18,7 @@ export const FieldComponent = async ({
   path,
   slugPath,
 }: FieldComponentProps) => {
-  const {
-    general: { siteName },
-  } = await fetchSiteSettings()
+  const { siteName } = await fetchSiteSettings()
 
   const slug: unknown = get(data, slugPath)
 

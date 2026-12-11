@@ -1,6 +1,7 @@
 import { Heading, Section, Text } from 'react-email'
 
 import { EmailLayout } from '@/emails/components/EmailLayout'
+import { LineBreaks } from '@/emails/components/LineBreaks'
 import { PREVIEW_SITE, type EmailSite } from '@/emails/site'
 
 export type ContactFormConfirmationEmailProps = {
@@ -41,7 +42,7 @@ export const ContactFormConfirmationEmail = ({
     {/* the prose blockquote (`frontend.css`): primary bar, muted italic text */}
     <Section className="my-6 border-0 border-l-2 border-solid border-primary pl-4">
       <Text className="dark:text-muted-foreground-dark m-0 text-base text-muted-foreground italic">
-        {message}
+        <LineBreaks text={message} />
       </Text>
     </Section>
     <Text className="dark:text-muted-foreground-dark m-0 text-sm text-muted-foreground">

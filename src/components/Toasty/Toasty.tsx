@@ -352,11 +352,12 @@ const imageContents = [
   'UClTKj4a/BmsqLsnwAAA==',
 ]
 
+const IMAGE_DATA_URL = `data:image/webp;base64,${imageContents.join('')}`
+
 enum ActionType {
   KeyUp = 'Toasty/KeyUp',
   Reset = 'Toasty/Reset',
   SetAudioBuffer = 'Toasty/SetAudioBuffer',
-  SetImageBlob = 'Toasty/SetImageBlob',
 }
 
 type Action =
@@ -371,16 +372,11 @@ type Action =
       type: `${ActionType.SetAudioBuffer}`
       payload: AudioBuffer
     }
-  | {
-      type: `${ActionType.SetImageBlob}`
-      payload: Blob
-    }
 
 type State = {
   success: boolean
   code: string[]
   audioBuffer?: AudioBuffer
-  imageBlob?: Blob
 }
 
 const keySequence: KeyboardEvent['key'][] = [
@@ -400,7 +396,6 @@ const keySequence: KeyboardEvent['key'][] = [
 export const initialState: State = Object.freeze<State>({
   success: false,
   code: [...keySequence],
-  imageBlob: undefined,
   audioBuffer: undefined,
 })
 
@@ -434,12 +429,6 @@ export const reducer = (state: State, action: Action): State => {
         audioBuffer: action.payload,
       }
 
-    case ActionType.SetImageBlob:
-      return {
-        ...state,
-        imageBlob: action.payload,
-      }
-
     default:
       return state
   }
@@ -467,7 +456,7 @@ const printHintMessage = (): void => {
 export const Toasty = function Toasty(): React.JSX.Element | null {
   const audioContextRef = React.useRef<AudioContext>(null)
   const keyEventBoundRef = React.useRef<boolean>(false)
-  const [{ success, imageBlob, audioBuffer }, dispatch] = React.useReducer(reducer, initialState)
+  const [{ success, audioBuffer }, dispatch] = React.useReducer(reducer, initialState)
 
   const handleKeyUpEvent = React.useCallback((event: KeyboardEvent): void => {
     dispatch({
@@ -521,34 +510,10 @@ export const Toasty = function Toasty(): React.JSX.Element | null {
     }
   }, [audioBuffer, success])
 
-  /**
-   *
-   */
-  React.useEffect((): void => {
-    if (success && !imageBlob) {
-      const imageData = `data:image/webp;base64,${imageContents.join('')}`
-
-      fetch(imageData)
-        .then((response) => response.blob())
-        .then((imageBlob) => {
-          dispatch({
-            type: ActionType.SetImageBlob,
-            payload: imageBlob,
-          })
-        })
-        .catch((error: Error) => {
-          console.error('failed to load easter egg image 😔\n', error.message)
-        })
-    }
-  }, [imageBlob, success])
-
-  /**
-   *
-   */
   React.useEffect(() => {
     const audioContext = audioContextRef.current
 
-    if (audioContext && audioBuffer && imageBlob && success) {
+    if (audioContext && audioBuffer && success) {
       track(UmamiEvent.Toasty)
 
       const audioBufferNode = audioContext.createBufferSource()
@@ -563,18 +528,15 @@ export const Toasty = function Toasty(): React.JSX.Element | null {
       audioBufferNode.connect(audioContext.destination)
       audioBufferNode.start(0)
     }
-  }, [audioBuffer, imageBlob, success])
+  }, [audioBuffer, success])
 
-  /**
-   *
-   */
-  if (!audioBuffer || !imageBlob || !success) return null
+  if (!audioBuffer || !success) return null
 
   return ReactDOM.createPortal(
     <React.Fragment>
       <div className="toasty" aria-hidden={true} tabIndex={-1}>
-        {/* oxlint-disable-next-line nextjs/no-img-element -- a blob URL next/image cannot optimize */}
-        <img src={URL.createObjectURL(imageBlob)} alt="toasty" />
+        {/* oxlint-disable-next-line nextjs/no-img-element -- an inline data URL next/image cannot optimize */}
+        <img src={IMAGE_DATA_URL} alt="toasty" />
       </div>
       <style jsx>
         {`

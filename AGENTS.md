@@ -109,8 +109,9 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
 
 ### Conventions to follow (not currently enforced by tooling — please don't add new inconsistencies)
 
-- **Enum-like access**: prefer dot notation (`CollectionSlug.Pages`) over bracket notation
-  (`CollectionSlug['Pages']`). Bracket notation is widespread in older code; don't add more of it.
+- **Enum-like access**: in values, prefer dot notation (`CollectionSlug.Pages`) over bracket
+  notation (`CollectionSlug['Pages']`); don't add more of the bracket form. In type positions
+  bracket notation is the only form (`GlobalSlug['PDFGeneratorSettings']` as a type).
 - **Exports**: prefer named exports (`export const X = ...`) over default exports for components;
   this is the dominant pattern in `src/components/`.
 - **Barrel files**: existing `index.ts`/`index.tsx` files use either `export * from './X'` or
@@ -125,8 +126,8 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   has an `XField` suffix (`SlugField`, `TitleField`). Keep this pattern for new fields.
 - **Globals**: naming is currently inconsistent (`SiteSettings`, `SettingsGlobalUser`,
   `PDFGeneratorSettings`). When adding a new global, prefer the `XSettings` suffix pattern.
-- Avoid leftover `console.log` debug statements and large commented-out code blocks — several
-  exist in the codebase (see Known Issues) but should not be added to.
+- Avoid leftover `console.log` debug statements and large commented-out code blocks (see Known
+  Issues for the one left).
 - Avoid `any`; if you must use it, add an `// oxlint-disable-next-line typescript/no-explicit-any -- <reason>` comment with a real
   justification (see
   `src/lib/resolveRelation.ts` for a good example), not a placeholder like `<TODO>`.
@@ -150,10 +151,10 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
 - **`src/lib/` layout**: domain subfolders group related code — `access/` (Payload `Access`
   functions), `hooks/` (React hooks), `payloadHooks/` (Payload collection/global lifecycle hooks —
   distinct from `hooks/`, don't conflate the two), `anthropic/` and `mapbox/` (external API
-  clients, same shape as `unsplash/`), plus `actions/`, `fetchers/`, `date/`, `i18n/`, `jsonLd/`,
-  `blog/`, `documentTasks/`, `lexical/`, `migrations/`, `redirects/`, `references/`, `seed/`,
-  `sentry/`, `shiki/`, `sse/`,
-  `umami/`, `unsplash/`. A new external API client or hook goes in the matching subfolder; a
+  clients, same shape as `unsplash/`, as is `openai/`), plus `actions/`, `fetchers/`, `date/`,
+  `i18n/`, `jsonLd/`, `audio/`, `blog/`, `documentTasks/`, `lexical/`, `llmsTxt/`, `og/`,
+  `redirects/`, `references/`, `revalidation/`, `routeIndex/`, `seed/`, `sentry/`, `shiki/`,
+  `sse/`, `umami/`, `unsplash/`. A new external API client or hook goes in the matching subfolder; a
   handful of genuinely standalone utilities stay flat at the top of `src/lib/`.
 - **Collections/Blocks/Fields/Globals** are factory-function based — most fields (e.g.
   `TitleField()`, `SlugField()`) accept an `overrides` object rather than being edited in place.
@@ -161,9 +162,13 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
 - **Redis** (`src/lib/RedisHandler.ts`) exposes `get`/`set`/`invalidate` (cache) and
   `publish`/`subscribe` (pub/sub, used by the SSE route). Keys/channels are plain strings — no
   namespacing helper exists yet; be consistent with existing key formats when adding new ones.
-- **Revalidation**: Payload collection hooks call `revalidate*` helpers (e.g.
-  `src/collections/Pages/hooks/revalidatePage.ts`) to invalidate Next.js cache tags after content
-  changes — follow this pattern for any new collection that's rendered on the frontend.
+- **Revalidation**: Payload hooks invalidate Next.js cache tags after content changes — pages,
+  posts and topics through `revalidateContentHooks(collection)` (`afterChange` + `afterDelete`,
+  `src/lib/payloadHooks/revalidateContentHooks.ts`; it skips saves of a document that neither is
+  nor was published, so draft autosaves clear nothing), the settings globals through
+  `revalidateGlobal(slug)`. Follow this pattern for any new collection that's rendered on the
+  frontend; the `revalidateDocument` task reads the same mapping from `cacheEntriesFor`
+  (`src/lib/revalidation/cacheEntries.ts`).
   Go through `revalidateCache` (`src/lib/revalidation/`), never `next/cache` directly: hooks also
   fire in the jobs worker, where Next's revalidation APIs throw, and `revalidateCache` then falls
   back to the app's `POST /api/revalidate` (bearer token derived from `PAYLOAD_SECRET`).
@@ -205,8 +210,8 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   only inside the grid's Suspense boundary so the shell still prerenders. `src/lib/blog/listing.ts`
   owns the params (sort options, parsing, href building); `proxy.ts` uses it to redirect
   non-canonical forms (legacy `/page/<n>` segments, `page=1`, unknown sorts) and to mark non-default
-  sorts `noindex`. The RSS feed (`/blog/feed.xml`) caches under the `posts` tag, which `revalidateBlogPost`
-  invalidates; the sitemap reads the route index (below).
+  sorts `noindex`. The RSS feed (`/blog/feed.xml`) caches under the `posts` tag, which the
+  post hooks (`revalidateContentHooks`) invalidate; the sitemap reads the route index (below).
 - **Résumé documents** (`/resume/[slug]`): two slugs are reserved, `latest` (the newest document)
   and `validate` (`RESUME_VALIDATE_SLUG`), which renders the checksum validator in the same route
   instead of a document.
@@ -254,8 +259,10 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   `instrumentation.ts` (server, with `defaultIntegrations: false`: their `require()` patching
   crashes Turbopack builds on boot), `instrumentation-client.ts` (browser and admin) and
   `payload.config.ts` (job worker, outside Next). Errors arrive through `onRequestError`,
-  `app/global-error.tsx`, `ErrorBoundary` (tagged with its `name`) and `@payloadcms/plugin-sentry`
-  (hooks, access, jobs). Don't use `withSentryConfig`; source maps are uploaded by a `sentry-cli`
+  `app/global-error.tsx`, `ErrorBoundary` (tagged with its `name`), `@payloadcms/plugin-sentry`
+  (errors of API requests, through `afterError`) and the logger hook `reportJobErrors`: the job
+  runner catches task and workflow errors and only logs them, so that hook reports each failed
+  attempt (tagged `source: payload-jobs`). Don't use `withSentryConfig`; source maps are uploaded by a `sentry-cli`
   step in `build-and-deploy.yml` against the assembled `out/web`, which then deletes the client maps.
 - **Media attribution**: every media collection carries the `attribution` group
   (`AttributionField`, `src/fields/Attribution/`: author, studio/platform, license, notes).
@@ -267,7 +274,8 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   outbound, feed and file links are tracked by one delegated listener (`UmamiLinkTracking`), so
   links need no handlers of their own; give a link `download` when it sends its own event.
 - **Plugins** (`src/plugins/`): `redirects` and `references` are local Payload plugins that add the
-  `Redirects` and `References` collections; `bun run refs:backfill` rebuilds the reference index.
+  `Redirects` and `References` collections; the Document References list menu (the
+  `rebuildReferenceIndex` task) or `bun run refs:rebuild` rebuilds the reference index.
   `documentTasks` adds the document-task entries to each applicable collection's ⋯ menus.
 - **Document tasks** (`src/lib/documentTasks/`): every field derived from a document after a save
   (meta title/description, excerpt, reading time, audio version, image sizes/blur/alt, video and
@@ -351,10 +359,12 @@ only when `PAYLOAD_JOBS_ENABLE_APP_WORKERS=true` (default `false`).
   `secrets`) and fails the check on any finding. A reviewed, accepted finding is marked on its own
   line with `// nosemgrep: <rule> -- <reason>` (see `src/lib/jsonLd/JsonLd.tsx`).
 - New authenticated API routes and server actions need a real `payload.auth()` session check, as
-  in the SSE route's per-job branch and `src/lib/actions/enqueueBilingualTranslation.ts` — a Server
-  Action is its own reachable endpoint, whichever page renders the button. Inline `'use server'`
-  functions in admin field components call `requireSession()` (`src/lib/actions/requireSession.ts`)
-  first. A server-side fetch of an uploaded file goes through `resolveOwnMediaUrl()`
+  in the SSE route's per-job branch — a Server Action is its own reachable endpoint, whichever
+  page renders the button. Every `'use server'` export that reads or changes anything non-public
+  calls `requireSession()` (`src/lib/actions/requireSession.ts`) first, inline actions in admin
+  field components included; `src/lib/actions/sessionGuard.test.ts` lists them. When hooks or
+  jobs need the same logic without a session, split it into a plain `.core.ts` module and keep the
+  `'use server'` file a thin guarded wrapper (`generateMetaTitle`, `renderTemplate`). A server-side fetch of an uploaded file goes through `resolveOwnMediaUrl()`
   (`src/lib/resolveOwnMediaUrl.ts`), which rejects any other origin. Compare shared secrets
   with `crypto.timingSafeEqual` and accept only same-site relative redirect targets, as
   `app/(frontend)/api/preview/route.ts` does (that route checks `PREVIEW_SECRET` only, no session).
@@ -366,10 +376,10 @@ only when `PAYLOAD_JOBS_ENABLE_APP_WORKERS=true` (default `false`).
 
 ## Known Issues / Tech Debt (baseline, not blocking, but don't add more)
 
-- A leftover debug `console.log` (`src/components/VideoMedia/VideoMedia.tsx`) and commented-out dead
-  code (e.g. `src/collections/ResumeSkills/index.ts`,
-  `src/components/ResumeRenderer/sections/Hero/Hero.tsx`) exist and should be cleaned up
-  opportunistically.
+- Commented-out dead code (the `defaultPopulate` block in `src/collections/ResumeSkills/index.ts`)
+  exists and should be cleaned up opportunistically.
+- `payload.config.ts` sets `defaultDepth: 10`, so a query without `depth` or `select` populates
+  ten levels deep; give new queries an explicit `depth` or `select`.
 - `package.json` `overrides` pins `pdfjs-dist` to `5.4.296` because `patches/pdfjs-dist@5.4.296.patch`
   targets that exact version (it gives the fake-worker import a default `workerSrc`, see
   vercel/next.js#65406). Bumping `pdfjs-dist` means regenerating the patch.

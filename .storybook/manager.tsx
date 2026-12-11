@@ -5,7 +5,9 @@ import { ContrastIcon, MoonIcon } from '@storybook/icons'
 import { ToggleButton } from 'storybook/internal/components'
 import { STORY_PREPARED } from 'storybook/internal/core-events'
 import { addons, types, useGlobals, type State } from 'storybook/manager-api'
+import { create } from 'storybook/theming'
 
+import { LOGO_INLINE } from '../src/components/Logo/logoPaths'
 import { DARK_MODE_GLOBAL, DUO_TONE_GLOBAL } from './toolbarGlobals'
 
 type ToggleToolProps = {
@@ -61,7 +63,22 @@ const writePanelHidden = (hidden: boolean) => {
   }
 }
 
+const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+
+// `--color-primary` (src/styles/theme/_colors.css); white on the dark sidebar, where it lacks contrast
+const LOGO_FILL = prefersDark ? '#fff' : 'oklch(0.462 0.282 266.79)'
+
+const logoSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${LOGO_INLINE.width} ${LOGO_INLINE.height}" fill="${LOGO_FILL}"><path d="${LOGO_INLINE.bar}"/><path d="${LOGO_INLINE.mark}"/></svg>`
+
 addons.setConfig({
+  // the base follows the system scheme, as Storybook's default theme does
+  theme: create({
+    base: prefersDark ? 'dark' : 'light',
+    brandTitle: 'Daniel Heene',
+    brandUrl: process.env.NEXT_PUBLIC_SERVER_URL || undefined,
+    brandImage: `data:image/svg+xml,${encodeURIComponent(logoSvg)}`,
+    brandTarget: '_self',
+  }),
   layoutCustomisations: {
     showToolbar: (state, defaultValue) => (isPreviewOnly(state) ? false : defaultValue),
   },

@@ -49,7 +49,7 @@ export const introductionSectionSchema = z.strictObject({
   type: z.literal(DocumentSectionType.Introduction),
   data: z.object({
     headline: z.string(),
-    content: z.string(),
+    content: serializedEditorStateSchema,
   }),
 })
 

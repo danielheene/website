@@ -1,5 +1,11 @@
+import { FEATURED_TOPICS_TAG } from '@/lib/blog/featuredTopics'
 import { CollectionSlug } from '@/types/collections'
 import { GlobalSlug } from '@/types/globals'
+
+export type ContentCollection =
+  | CollectionSlug['Pages']
+  | CollectionSlug['BlogPosts']
+  | CollectionSlug['BlogTopics']
 
 /**
  * Pages, posts, topics and menus cache each other populated: link fields reach all three content
@@ -11,6 +17,10 @@ export const CONTENT_TAGS: string[] = [
   CollectionSlug.BlogTopics,
   CollectionSlug.NavMenus,
 ]
+
+/** Topics also feed the featured-topics navigation. */
+export const contentTags = (collection: ContentCollection): string[] =>
+  collection === CollectionSlug.BlogTopics ? [...CONTENT_TAGS, FEATURED_TOPICS_TAG] : CONTENT_TAGS
 
 /** The résumé collections populate each other (jobs and projects list skills, skills carry tags). */
 export const RESUME_TAGS: string[] = [

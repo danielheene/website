@@ -1,5 +1,6 @@
 import { deepMerge, GroupField } from 'payload'
 
+import { cn } from 'tailwind-variants'
 import { OmitDeep } from 'type-fest'
 
 type SectionGroupFieldOverrides = Partial<
@@ -20,6 +21,7 @@ type SectionGroupFieldArgs = {
   fields: GroupField['fields']
   name?: string
   hideGutter?: boolean
+  hideMargin?: boolean
   description?: string
   overrides?: SectionGroupFieldOverrides
 }
@@ -29,10 +31,11 @@ export const SectionGroupField = ({
   fields,
   name,
   hideGutter = true,
+  hideMargin = false,
   description = '',
   overrides = {},
 }: SectionGroupFieldArgs): GroupField => {
-  const fieldConfig = deepMerge<GroupField, Partial<GroupField>>(
+  const merged = deepMerge<GroupField, Partial<GroupField>>(
     {
       type: 'group',
       label,
@@ -47,6 +50,15 @@ export const SectionGroupField = ({
     },
     overrides,
   )
+
+  // set after the merge: an override's className is added to the margin class, not swapped in
+  const fieldConfig: GroupField = {
+    ...merged,
+    admin: {
+      ...merged.admin,
+      className: cn([!hideMargin && '[&]:py-4', overrides.admin?.className]),
+    },
+  }
 
   return name
     ? {

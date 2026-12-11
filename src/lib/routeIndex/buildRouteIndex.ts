@@ -1,5 +1,6 @@
 import type { Payload } from 'payload'
 
+import { PUBLISHED_WHERE } from '@/lib/access/publishedWhere'
 import { BLOG_PATH } from '@/lib/blog/listing'
 import { latestTimestamp as latest } from '@/lib/latestTimestamp'
 import { RESERVED_TOPIC_SLUGS } from '@/types/blog'
@@ -28,12 +29,6 @@ const entry = (indexable: boolean, ...dates: (string | null | undefined)[]): Rou
   return lastModified ? { indexable, lastModified } : { indexable }
 }
 
-const published = {
-  _status: {
-    equals: 'published',
-  },
-} as const
-
 /**
  * Every path the frontend serves outside its static files: published pages,
  * topics and posts, every résumé document, and the routes without a document
@@ -48,21 +43,21 @@ export const buildRouteIndex = async (payload: Payload): Promise<RouteIndex> => 
       collection: CollectionSlug.Pages,
       ...query,
       draft: false,
-      where: published,
+      where: PUBLISHED_WHERE,
       select: { slug: true, updatedAt: true },
     }),
     payload.find({
       collection: CollectionSlug.BlogPosts,
       ...query,
       draft: false,
-      where: published,
+      where: PUBLISHED_WHERE,
       select: { slug: true, updatedAt: true, topics: true },
     }),
     payload.find({
       collection: CollectionSlug.BlogTopics,
       ...query,
       draft: false,
-      where: published,
+      where: PUBLISHED_WHERE,
       select: { slug: true, updatedAt: true },
     }),
     payload.find({

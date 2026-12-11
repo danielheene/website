@@ -21,7 +21,11 @@ const blockNode = (blockType: string) => ({
 type ResumeSection = {
   blockType: string
   title: string
-  caption: ReturnType<typeof root> | null
+  // About Me stores its caption per language (`bilingualCaption`)
+  caption:
+    | ReturnType<typeof root>
+    | { en: ReturnType<typeof root>; de: ReturnType<typeof root> }
+    | null
 }
 
 const caption = (value: string) => root([paragraph([text(value)])])
@@ -80,7 +84,12 @@ export async function up({ payload, req, session: _session }: MigrateUpArgs): Pr
         {
           blockType: BlockSlug.ResumeAboutMe,
           title: 'About Me',
-          caption: caption('A short introduction: who I am, what I work on and what drives me.'),
+          caption: {
+            en: caption('A short introduction: who I am, what I work on and what drives me.'),
+            de: caption(
+              'Eine kurze Vorstellung: wer ich bin, woran ich arbeite und was mich antreibt.',
+            ),
+          },
         },
         {
           blockType: BlockSlug.ResumeExperience,

@@ -8,10 +8,10 @@ import { TemplateField } from '@/fields/Template'
 import { authenticated } from '@/lib/access/authenticated'
 import { UNSAFE_generateResumeId } from '@/lib/generateResumeId.unsafe'
 import { generateResumeDocumentHook } from '@/lib/payloadHooks/global'
+import { revalidateGlobal } from '@/lib/payloadHooks/revalidateGlobal'
 import { AdminGroup } from '@/types/admin-panel'
 import { GlobalSlug } from '@/types/globals'
 
-import { revalidateDocument } from './hooks/revalidateDocument'
 import { sanitizeSkillSorting } from './hooks/sanitizeSkillSorting'
 import { skillSortingKeys } from './skillSorting'
 
@@ -28,7 +28,7 @@ export const PDFGeneratorSettings: GlobalConfig<GlobalSlug['PDFGeneratorSettings
     update: authenticated,
   },
   hooks: {
-    afterChange: [revalidateDocument, generateResumeDocumentHook],
+    afterChange: [revalidateGlobal(GlobalSlug.PDFGeneratorSettings), generateResumeDocumentHook],
   },
   admin: {
     group: AdminGroup.Settings,

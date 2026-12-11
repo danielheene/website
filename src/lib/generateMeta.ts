@@ -23,9 +23,7 @@ interface GenerateMetaArgs {
 }
 
 export const generateMeta = async ({ doc, collection }: GenerateMetaArgs): Promise<Metadata> => {
-  const {
-    general: { description, category, siteName },
-  } = await fetchSiteSettingsCached()
+  const { description, category, siteName } = await fetchSiteSettingsCached()
 
   const { name, url } = await fetchGlobalUserSettingsCached()
 

@@ -23,9 +23,7 @@ const FALLBACK_HERO = [
 ]
 
 export default async function NotFound() {
-  const {
-    general: { errorHero },
-  } = await fetchSiteSettingsCached()
+  const { errorHero } = await fetchSiteSettingsCached()
 
   return (
     <HeroMedia

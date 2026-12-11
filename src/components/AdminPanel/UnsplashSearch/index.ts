@@ -1,1 +1,1 @@
-export { default, UnsplashSearch } from './UnsplashSearch'
+export { UnsplashSearch } from './UnsplashSearch'

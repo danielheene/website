@@ -3,6 +3,7 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { requireSession } from '@/lib/actions/requireSession'
 import { extractErrorMessage } from '@/lib/extractErrorMessage'
 import { publish } from '@/lib/RedisHandler'
 import { type ScheduledJobActionProgress, scheduledJobChannel } from '@/lib/sse/channels'
@@ -13,6 +14,8 @@ import { CollectionSlug } from '@/types/collections'
  * in the web process.
  */
 export const runScheduledJobNow = async (jobId: string): Promise<void> => {
+  await requireSession()
+
   const payload = await getPayload({
     config,
   })

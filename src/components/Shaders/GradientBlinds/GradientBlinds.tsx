@@ -720,5 +720,3 @@ export const GradientBlinds = ({
     </div>
   )
 }
-
-export default GradientBlinds

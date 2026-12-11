@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from 'next/cache'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { PUBLISHED_WHERE } from '@/lib/access/publishedWhere'
 import { BLOG_FEED_PATH, BLOG_FEED_SIZE } from '@/lib/blog/feed'
 import { BLOG_PATH, BLOG_SORT_OPTIONS } from '@/lib/blog/listing'
 import { postContentToHtml } from '@/lib/blog/postContentToHtml'
@@ -15,14 +16,14 @@ import { CollectionSlug } from '@/types/collections'
 
 /**
  * Builds the whole document once, with its validators, and caches it under
- * the posts tag, which `revalidateBlogPost` invalidates on every post change.
+ * the posts tag, which `revalidateContentHooks` clears when a published post changes.
  */
 const buildBlogFeed = async (): Promise<Validators & { xml: string }> => {
   'use cache'
   cacheLife('max')
   cacheTag(CollectionSlug.BlogPosts)
 
-  const [payload, { general }, { name: author }] = await Promise.all([
+  const [payload, { siteName, description }, { name: author }] = await Promise.all([
     getPayload({
       config,
     }),
@@ -38,11 +39,7 @@ const buildBlogFeed = async (): Promise<Validators & { xml: string }> => {
     sort: [...BLOG_SORT_OPTIONS.newest.sort],
     // populates topics, uploads and internal links inside the content
     depth: 2,
-    where: {
-      _status: {
-        equals: 'published',
-      },
-    },
+    where: PUBLISHED_WHERE,
   })
 
   const posts = docs
@@ -68,11 +65,11 @@ const buildBlogFeed = async (): Promise<Validators & { xml: string }> => {
 
   const xml = buildRssFeed(
     {
-      title: general?.siteName ? `${general.siteName} — Blog` : 'Blog',
+      title: siteName ? `${siteName} — Blog` : 'Blog',
       link: generateContentURL({
         path: BLOG_PATH,
       }),
-      description: general?.description || 'Latest posts from the blog.',
+      description: description || 'Latest posts from the blog.',
       selfUrl: generateContentURL({
         path: BLOG_FEED_PATH,
       }),

@@ -1185,5 +1185,3 @@ export const PixelBlast = ({
     </div>
   )
 }
-
-export default PixelBlast

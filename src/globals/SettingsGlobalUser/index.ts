@@ -6,13 +6,13 @@ import { SectionGroupField } from '@/fields/SectionGroup'
 import { authenticated } from '@/lib/access/authenticated'
 import { translate } from '@/lib/i18n'
 import { generateResumeDocumentHook } from '@/lib/payloadHooks/global'
+import { revalidateGlobal } from '@/lib/payloadHooks/revalidateGlobal'
 import { AdminGroup } from '@/types/admin-panel'
 import { CollectionSlug } from '@/types/collections'
 import { type GlobalData, GlobalSlug } from '@/types/globals'
 import type { GlobalUserSettings as GlobalUserSettingsType, PhoneNumberData } from '@/types/payload'
 import { LANGUAGE_CODE, LANGUAGE_PROFICIENCY } from '@/types/select-options'
 
-import { revalidateDocument } from './hooks/revalidateDocument'
 import { trimValueBeforeValidate } from './hooks/trimValueBeforeValidate'
 import {
   formatPhoneNumber,
@@ -29,7 +29,7 @@ export const GlobalUserSettings: GlobalConfig<GlobalSlug['GlobalUserSettings']> 
     update: authenticated,
   },
   hooks: {
-    afterChange: [revalidateDocument, generateResumeDocumentHook],
+    afterChange: [revalidateGlobal(GlobalSlug.GlobalUserSettings), generateResumeDocumentHook],
   },
   admin: {
     group: AdminGroup.Settings,

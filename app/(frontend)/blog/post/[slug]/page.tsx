@@ -12,6 +12,7 @@ import { ArticleLayout } from '@/components/ArticleLayout'
 import { HeroMedia } from '@/components/HeroMedia'
 import { PageFallback } from '@/components/PageFallback'
 import { postAudioSection } from '@/components/PostAudio'
+import { PUBLISHED_OR_UNVERSIONED_WHERE } from '@/lib/access/publishedWhere'
 import { fetchPostBySlug } from '@/lib/fetchers/fetchPostBySlug'
 import { generateMeta } from '@/lib/generateMeta'
 import { isNonNullObject } from '@/lib/isNonNullObject'
@@ -32,20 +33,7 @@ export async function generateStaticParams() {
     limit: 1000,
     overrideAccess: false,
     pagination: false,
-    where: {
-      or: [
-        {
-          _status: {
-            equals: 'published',
-          },
-        },
-        {
-          _status: {
-            exists: false,
-          },
-        },
-      ],
-    },
+    where: PUBLISHED_OR_UNVERSIONED_WHERE,
     select: {
       slug: true,
     },

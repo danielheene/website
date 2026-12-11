@@ -29,6 +29,7 @@ export const TaskSlug = {
   SyncSkillSorting: 'syncSkillSorting',
   BuildRouteIndex: 'buildRouteIndex',
   Regenerate: 'regenerate',
+  RebuildReferenceIndex: 'rebuildReferenceIndex',
 } as const
 
 export type TaskSlug = typeof TaskSlug

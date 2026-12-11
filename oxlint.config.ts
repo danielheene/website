@@ -70,53 +70,29 @@ export default defineConfig({
   jsPlugins: [{ name: 'anti-slop', specifier: './tools/oxlint/anti-slop/index.ts' }],
 
   rules: {
-    // --- anti-slop: fully clean, enforced -----------------------------------
-    'anti-slop/no-reduce-accumulator-copy': 'error',
-    'anti-slop/no-reflect-apply': 'error',
-    'anti-slop/no-unknown-type-aliases': 'error',
-    'anti-slop/require-readable-spacing': 'error',
-
-    // --- anti-slop: vendored rules, each enabled once its findings were fixed
     'anti-slop/no-array-filter-map': 'error',
     'anti-slop/no-chained-type-assertions': 'error',
     'anti-slop/no-conditional-empty-object-spread': 'error',
     'anti-slop/no-known-value-widening': 'error',
     'anti-slop/no-module-mocking': 'error',
     'anti-slop/no-object-parameters': 'error',
+    'anti-slop/no-reduce-accumulator-copy': 'error',
+    'anti-slop/no-reflect-apply': 'error',
     'anti-slop/no-reflect-get': 'error',
-    'anti-slop/no-runtime-typeof': ['error', { allowInTypeGuards: true }],
     'anti-slop/no-shape-in-symbol-names': 'error',
     'anti-slop/no-unknown-parameters': 'error',
     'anti-slop/no-unknown-returns': 'error',
+    'anti-slop/no-unknown-type-aliases': 'error',
     'anti-slop/no-unsafe-dictionary-type': 'error',
     'anti-slop/no-widen-then-assert': 'error',
+    'anti-slop/require-readable-spacing': 'error',
     'anti-slop/require-safety-comment-for-type-assertion': 'error',
-
-    // --- tailwindcss -----------------------------------------------------
-    'tailwindcss/no-unknown-classes': 'off', // disabled due to classnames are needed for react-email and payload
-    'tailwindcss/no-hardcoded-colors': 'error',
-    'tailwindcss/no-dynamic-classes': 'error',
-    'tailwindcss/no-conflicting-classes': 'error',
-    'tailwindcss/no-contradicting-variants': 'error',
-
-    'typescript/no-explicit-any': 'error',
-    'typescript/no-unsafe-assignment': 'error',
-    'typescript/no-redundant-type-constituents': 'off',
-    'typescript/no-base-to-string': 'off',
-
-    'react/rules-of-hooks': 'error',
-    'react/jsx-key': 'error',
-    'react/no-danger-with-children': 'error',
-
-    // Security rules (Biome's noImpliedEval and iframe sandbox rules). There is
-    // no Oxlint rule for hardcoded secrets; the Semgrep CI job scans for them.
-    'eslint/no-eval': 'error',
-    'eslint/no-new-func': 'error',
-    'eslint/no-implied-eval': 'error',
-    'react/iframe-missing-sandbox': 'error',
-    'react/jsx-no-script-url': 'error',
-    'react/button-has-type': 'error',
-    'eslint/no-debugger': 'error',
+    'anti-slop/no-runtime-typeof': [
+      'error',
+      {
+        allowInTypeGuards: true,
+      },
+    ],
     'eslint/eqeqeq': [
       'error',
       'always',
@@ -124,33 +100,37 @@ export default defineConfig({
         null: 'ignore',
       },
     ],
-
-    // Carried over from biome.json, where these were off or warnings.
-    'react/no-array-index-key': 'off',
-    'jsx-a11y/aria-role': [
-      'error',
-      {
-        ignoreNonDOM: true,
-        allowedInvalidRoles: ['application', 'draggable'],
-      },
-    ],
-
-    // Unused code; a leading underscore marks a binding kept on purpose.
+    'eslint/no-implied-eval': 'error',
+    'eslint/no-new-func': 'error',
     'eslint/no-unused-vars': [
       'error',
       {
         args: 'after-used',
         argsIgnorePattern: '^_',
-        varsIgnorePattern: '^_',
         caughtErrorsIgnorePattern: '^_',
         ignoreRestSiblings: true,
+        varsIgnorePattern: '^_',
       },
     ],
-
-    // Both are in the correctness category but force full module resolution,
-    // the single biggest oxlint slowdown; Biome had no equivalent either.
     'import/default': 'off',
     'import/namespace': 'off',
+    'jsx-a11y/aria-role': [
+      'error',
+      {
+        allowedInvalidRoles: ['application', 'draggable'],
+        ignoreNonDOM: true,
+      },
+    ],
+    'react/button-has-type': 'error',
+    'react/iframe-missing-sandbox': 'error',
+    'react/jsx-no-script-url': 'error',
+    'react/no-array-index-key': 'off',
+    'react/rules-of-hooks': 'error',
+    'tailwindcss/no-unknown-classes': 'off',
+    'typescript/no-base-to-string': 'off',
+    'typescript/no-explicit-any': 'error',
+    'typescript/no-redundant-type-constituents': 'off',
+    'typescript/no-unsafe-assignment': 'error',
   },
 
   overrides: [

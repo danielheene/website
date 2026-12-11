@@ -1,6 +1,6 @@
 'use client'
 
-import { type ComponentPropsWithoutRef, forwardRef, type JSX } from 'react'
+import { type ComponentPropsWithoutRef, type JSX, type Ref } from 'react'
 
 import { addAPIProvider, Icon as IconifyIconComponent } from '@iconify/react'
 
@@ -24,6 +24,7 @@ export type IconProps = Omit<
   'icon' | 'width' | 'height' | 'size' | 'name'
 > & {
   name: IconName | string
+  ref?: Ref<SVGSVGElement>
 }
 
 /** The `data-*` and `aria-*` props, which Iconify forwards onto its rendered `<svg>`. */
@@ -33,35 +34,33 @@ const pickDomAttributes = (props: Record<string, unknown>) =>
     Object.entries(props).filter(([key]) => key.startsWith('data-') || key.startsWith('aria-')),
   )
 
-export const Icon = forwardRef<SVGSVGElement, IconProps>(
-  ({ name, className, style, ...iconBaseProps }, ref): JSX.Element => {
-    const aliases: Record<string, string | undefined> = ICON
-    const icon = aliases[name] ?? name
+export const Icon = ({ name, className, style, ref, ...iconBaseProps }: IconProps): JSX.Element => {
+  const aliases: Record<string, string | undefined> = ICON
+  const icon = aliases[name] ?? name
 
-    return (
-      <IconifyIconComponent
-        ref={ref}
-        icon={icon}
-        className={className}
-        style={style}
-        // Icon data loads from the API after hydration; until then Iconify
-        // renders an empty span, and the icon pushes its surroundings aside
-        // when it arrives (layout shift). The placeholder is the same empty
-        // 1em <svg> Iconify renders once loaded, with the same classes and
-        // data/aria attributes, so parent selectors such as Button's
-        // `[&>svg]` sizing and `has-data-[icon=…]` padding match it too.
-        fallback={
-          <svg
-            aria-hidden="true"
-            width="1em"
-            height="1em"
-            className={className}
-            style={style}
-            {...pickDomAttributes(iconBaseProps)}
-          />
-        }
-        {...iconBaseProps}
-      />
-    )
-  },
-)
+  return (
+    <IconifyIconComponent
+      ref={ref}
+      icon={icon}
+      className={className}
+      style={style}
+      // Icon data loads from the API after hydration; until then Iconify
+      // renders an empty span, and the icon pushes its surroundings aside
+      // when it arrives (layout shift). The placeholder is the same empty
+      // 1em <svg> Iconify renders once loaded, with the same classes and
+      // data/aria attributes, so parent selectors such as Button's
+      // `[&>svg]` sizing and `has-data-[icon=…]` padding match it too.
+      fallback={
+        <svg
+          aria-hidden="true"
+          width="1em"
+          height="1em"
+          className={className}
+          style={style}
+          {...pickDomAttributes(iconBaseProps)}
+        />
+      }
+      {...iconBaseProps}
+    />
+  )
+}

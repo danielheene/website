@@ -3,6 +3,7 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { requireSession } from '@/lib/actions/requireSession'
 import { CollectionSlug } from '@/types/collections'
 import type { MediaImage, MediaVideo } from '@/types/payload'
 
@@ -28,6 +29,8 @@ export interface UploadHeroSlideMediaResult {
 export const uploadHeroSlideMedia = async (
   formData: FormData,
 ): Promise<UploadHeroSlideMediaResult> => {
+  await requireSession()
+
   const file = formData.get('file')
   const kind = formData.get('kind')
 
