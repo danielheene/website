@@ -2,7 +2,7 @@ import type { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-mongodb'
 
 import { describe, expect, it, vi } from 'vitest'
 
-import { down, up } from './00000010_bilingual_about_me_caption'
+import { down, up } from '../00000010_bilingual_about_me_caption'
 
 const caption = { root: { type: 'root', children: [{ type: 'paragraph', children: [] }] } }
 const session = { id: 'session' }
