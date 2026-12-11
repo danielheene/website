@@ -40,7 +40,7 @@ bun run lint             # oxlint + oxfmt --check (does NOT auto-fix)
 bun run lint:fix         # oxlint --fix + oxfmt (auto-fixes what it can)
 bun run test             # unit tests (Vitest)
 bun run test:stories     # every story rendered, played and axe-checked in light and dark (Vitest browser)
-bun run packages:lint    # syncpack: dependency version groups
+bun run packages:lint    # syncpack: package.json format and version consistency
 bun run test:e2e         # Playwright E2E (needs docker compose up -d)
 bun run migrate          # run pending Payload migrations (src/migrations/)
 bun run start:worker     # job worker: Payload jobs:run + health server (scripts/start-worker.mjs)
@@ -66,12 +66,14 @@ The type-aware rules need Next's gitignored `next-env.d.ts` and `.next/types`: o
 run `bun run generate:next-types` before linting, or image imports and route props resolve to
 error types and fail that rule.
 
-`syncpack.config.mjs` pins each package family (Payload, Storybook, Vitest, Playwright, React) to
-one version with `pinVersion`; to upgrade a family, change its pin and run `bun run packages:fix`
-(`packages:update` skips pinned families). Pins rather than `sameRange`: syncpack only compares
-one dependency across packages, so in this single-package repo no policy catches `react` and
-`react-dom` drifting apart. `scripts/e2e-docker.sh` derives its image tag from the installed
-`@playwright/test`.
+`syncpack.config.mjs` sets how far `bun run packages:update` moves each dependency: the package
+families (Payload, Sentry, Storybook, Vitest, Playwright, React) and dev dependencies up to the
+latest minor version, production dependencies only to the latest patch. `@react-pdf/*`, peer
+dependencies and overrides are never updated (the `pdfjs-dist` override must match its patch, see
+Known Issues). Families are no longer pinned to one shared version, and syncpack only compares one
+dependency across packages, so in this single-package repo nothing catches `react` and `react-dom`
+(or two Payload packages) drifting apart: update a family's packages together.
+`scripts/e2e-docker.sh` derives its image tag from the installed `@playwright/test`.
 
 Always spell scripts `bun run <script>`: bare `bun test` and `bun build` run Bun's own test runner
 and bundler, not the package scripts.
