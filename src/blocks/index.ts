@@ -6,6 +6,7 @@ import { HighlightBoxBlock } from './HighlightBoxBlock'
 import { LegalAttributionsBlock } from './LegalAttributionsBlock'
 import { LegalPublisherInformationBlock } from './LegalPublisherInformationBlock'
 import { LinkGroupBlock } from './LinkGroupBlock'
+import { PostNavigationBlock } from './PostNavigationBlock'
 import { ResumeAboutMeBlock } from './ResumeAboutMeBlock'
 import { ResumeContactBlock } from './ResumeContactBlock'
 import { ResumeCustomersBlock } from './ResumeCustomersBlock'
@@ -14,6 +15,8 @@ import { ResumeExperienceBlock } from './ResumeExperienceBlock'
 import { ResumeFeatureCardsBlock } from './ResumeFeatureCardsBlock'
 import { ResumeProjectsBlock } from './ResumeProjectsBlock'
 import { RichTextBlock } from './RichTextBlock'
+import { SidebarLinksBlock } from './SidebarLinksBlock'
+import { SidebarNavMenuBlock } from './SidebarNavMenuBlock'
 import { TrendingBlogPostsBlock } from './TrendingBlogPostsBlock'
 import { TwoColumnContentBlock } from './TwoColumnContentBlock'
 
@@ -41,6 +44,11 @@ export const BLOCKS = [
 
   /* blog related blocks */
   TrendingBlogPostsBlock,
+  PostNavigationBlock,
+
+  /* article sidebar blocks */
+  SidebarLinksBlock,
+  SidebarNavMenuBlock,
 ]
 
 /**

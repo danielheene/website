@@ -1,6 +1,7 @@
 import { expect } from 'storybook/test'
 
 import { ArticleSidebar, TableOfContents } from '@/components/ArticleSidebar'
+import { LinkList } from '@/components/ArticleSidebar/LinkList'
 import { PostAudio } from '@/components/PostAudio'
 import type { ExtractedHeading } from '@/lib/extractHeadings'
 
@@ -79,6 +80,70 @@ export const TabletLayout = meta.story({
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText('Listen')).toBeVisible()
+  },
+})
+
+const SERIES = 'https://example.com/blog/post'
+
+const customLink = (id: string, text: string, url: string, newTab = false) => ({
+  id,
+  link: { linkType: 'custom' as const, text, url, newTab },
+})
+
+/**
+ * The `sidebar` blocks below the table of contents: the post's own links and a shared series
+ * menu, which marks the post being read with the table of contents' left border.
+ */
+export const WithSidebarBlocks = meta.story({
+  name: 'With sidebar blocks',
+  args: {
+    sections: [
+      {
+        title: 'On This Page',
+        children: <TableOfContents headings={HEADINGS} />,
+      },
+      {
+        title: 'Building This Site',
+        children: (
+          <nav aria-label="Building This Site">
+            <LinkList
+              currentHref={`${SERIES}/caching-every-route`}
+              links={[
+                customLink(
+                  'part-1',
+                  'Part 1: Modelling the content',
+                  `${SERIES}/modelling-the-content`,
+                ),
+                // a relative URL with a trailing slash still matches the absolute current URL
+                customLink(
+                  'part-2',
+                  'Part 2: Caching every route',
+                  '/blog/post/caching-every-route/',
+                ),
+                customLink('part-3', 'Part 3: Shipping it', `${SERIES}/shipping-it`),
+              ]}
+            />
+          </nav>
+        ),
+      },
+      {
+        title: 'Links',
+        children: (
+          <LinkList links={[customLink('repo', 'Source on GitHub', 'https://github.com', true)]} />
+        ),
+      },
+    ],
+  },
+  play: async ({ canvas }) => {
+    const series = canvas.getByRole('navigation', { name: 'Building This Site' })
+
+    await expect(series).toBeVisible()
+    const current = canvas.getByRole('link', { current: 'page' })
+
+    await expect(current).toHaveTextContent('Part 2: Caching every route')
+    // the marker is the left border, so it has to be drawn
+    await expect(getComputedStyle(current).borderLeftStyle).toBe('solid')
+    await expect(canvas.getByRole('link', { name: 'Source on GitHub' })).toBeVisible()
   },
 })
 

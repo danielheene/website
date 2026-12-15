@@ -1,4 +1,4 @@
-import React, { JSX } from 'react'
+import React, { type AriaAttributes, JSX } from 'react'
 import Link from 'next/link'
 
 import { cn } from 'tailwind-variants'
@@ -16,12 +16,15 @@ export interface CMSLinkProps extends LinkFieldDataLean {
    */
   children?: React.ReactNode
   className?: string
+  /** Set on the link itself, e.g. `page` for the current document in a menu. */
+  'aria-current'?: AriaAttributes['aria-current']
   size?: ButtonProps['size']
   variant?: ButtonProps['variant']
 }
 
 export const CMSLink = (props: CMSLinkProps): JSX.Element | null => {
   const {
+    'aria-current': ariaCurrent,
     children,
     className,
     iconAfter,
@@ -45,7 +48,7 @@ export const CMSLink = (props: CMSLinkProps): JSX.Element | null => {
       endIcon={!iconOnly && iconAfter ? iconAfter : undefined}
       asChild
     >
-      <Link {...linkProps}>
+      <Link {...linkProps} aria-current={ariaCurrent}>
         <span className={cn([iconOnly && 'sr-only'])}>{children ?? text}</span>
       </Link>
     </Button>

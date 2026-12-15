@@ -27,7 +27,7 @@ export const ArticleSidebar = ({
     <aside
       className={cn([
         'order-first grid h-fit shrink-0 gap-8 border-b border-border pb-8 md:grid-cols-2',
-        'lg:sticky lg:top-24 lg:order-0 lg:flex lg:w-64 lg:flex-col lg:border-b-0 lg:pb-0',
+        'lg:sticky lg:top-24 lg:order-0 lg:flex lg:flex-col lg:border-b-0 lg:pb-0',
         className,
       ])}
     >

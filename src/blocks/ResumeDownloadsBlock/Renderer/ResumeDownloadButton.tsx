@@ -34,10 +34,10 @@ export const ResumeDownloadButton = ({
       asChild
     >
       {/* A file download, not a route: next/link would prefetch it and throws without an href. */}
+      {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- named by its label and subline below, which the rule can't read from expressions */}
       <a
         href={url}
         download={fileName}
-        aria-label={`${label}: ${subline}`}
         onClick={() =>
           track(resumeDownloadEvent(locale), {
             slug,

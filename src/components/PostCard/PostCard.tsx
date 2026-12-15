@@ -14,7 +14,10 @@ import type { PostCardMedia } from './postCardMedia'
 const postCardStyles = tv({
   slots: {
     root: 'group relative isolate block overflow-hidden rounded-lg',
-    media: 'absolute inset-0 size-full object-cover',
+    media: [
+      'absolute inset-0 size-full object-cover',
+      'transition-transform duration-300 ease-in-out group-hover:scale-110',
+    ],
     title: 'font-mono font-medium text-balance',
   },
   variants: {
@@ -30,7 +33,6 @@ const postCardStyles = tv({
           'flex flex-col border-2 border-border bg-card text-card-foreground',
           'transition-colors hover:border-primary focus-visible:border-primary',
         ],
-        media: 'transition-transform duration-300 ease-in-out group-hover:scale-105',
         title: 'p-4 text-xl leading-snug',
       },
     },
@@ -103,16 +105,14 @@ export const PostCard = ({
             dateTime={date}
             className={cn([
               'block px-6 pt-3 pb-10 text-right font-mono text-sm',
-              'bg-linear-to-b from-primary/95 to-primary/0',
+              // 'bg-linear-to-b from-primary/95 to-primary/0',
             ])}
           >
             {format(date, 'MMMM d, yyyy')}
           </time>
         )}
         <div className="mt-auto bg-linear-to-b from-primary/0 to-primary/95 px-6 pt-16 pb-4">
-          <Heading className={cn([styles.title(), 'h-[calc(var(--tw-leading)*2)]'])}>
-            {title}
-          </Heading>
+          <Heading className={cn([styles.title(), 'h-[lh2]'])}>{title}</Heading>
           {excerpt && (
             <div className="mt-1 line-clamp-2 text-sm text-primary-foreground/80">{excerpt}</div>
           )}
@@ -122,7 +122,7 @@ export const PostCard = ({
   )
 }
 
-type PostCardPictureProps = {
+export type PostCardPictureProps = {
   media: PostCardMedia
   title: string
   sizes: string
@@ -130,7 +130,14 @@ type PostCardPictureProps = {
   className: string
 }
 
-const PostCardPicture = ({ media, title, sizes, eager, className }: PostCardPictureProps) => {
+/** A card's picture: a static asset through `next/image`, an uploaded image through `ImageMedia`. */
+export const PostCardPicture = ({
+  media,
+  title,
+  sizes,
+  eager,
+  className,
+}: PostCardPictureProps) => {
   const loading = eager ? 'eager' : 'lazy'
 
   if (media.kind === 'static') {

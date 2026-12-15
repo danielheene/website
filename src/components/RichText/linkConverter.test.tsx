@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { convertLexicalNodesToJSX, defaultJSXConverters } from '@payloadcms/richtext-lexical/react'
 
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { linkConverter } from './linkConverter'
 
@@ -12,11 +12,6 @@ import { linkConverter } from './linkConverter'
  * fields — `{ linkType: 'internal' | 'custom', doc, url, newTab }` — so this
  * exercises `node.fields` in that shape, same as what a human-authored link
  * actually produces.
- *
- * Imports only `linkConverter`, not `RichText/index.tsx` itself — that
- * module's `blocks.CodeBlock` converter transitively pulls in
- * `@payloadcms/ui`'s `CopyIcon` (via `CodeBlockShell` -> `CopyButton`),
- * which ships a `.scss` import Vitest's Node transform can't load.
  */
 
 // oxlint-disable-next-line typescript/no-explicit-any -- converter args are structurally typed against internal Lexical node unions
@@ -106,5 +101,25 @@ describe('linkConverter', () => {
 
     expect(html).toBe('Nowhere')
     expect(html).not.toContain('<a')
+  })
+
+  // the converter also runs in the browser, where `SERVER_URL` is undefined: an absolute URL threw
+  it('links a populated internal document by its site-relative path, without SERVER_URL', () => {
+    vi.stubEnv('SERVER_URL', undefined)
+
+    const html = renderNode(
+      linkNode(
+        {
+          linkType: 'internal',
+          doc: { relationTo: 'posts', value: { id: 'post-1', slug: 'hello-world' } },
+          newTab: false,
+        },
+        'Hello',
+      ),
+    )
+
+    vi.unstubAllEnvs()
+
+    expect(html).toBe('<a href="/blog/post/hello-world">Hello</a>')
   })
 })

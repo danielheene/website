@@ -1,9 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import { CopyIcon } from '@payloadcms/ui/icons/Copy'
 
 import { Button } from '@/components/Button'
+import { Icon } from '@/components/Icon'
 import { UmamiEvent } from '@/lib/umami/events'
 import { track } from '@/lib/umami/track'
 
@@ -26,13 +26,15 @@ export function CopyButton({ code, language }: { code: string; language?: string
         size="sm"
         type="button"
         className="flex gap-1"
+        // icon-only: the label names the action, and says when the code was copied
+        aria-label={text === 'Copy' ? 'Copy code' : 'Code copied'}
         onClick={async () => {
           await navigator.clipboard.writeText(code)
           updateCopyStatus()
           track(UmamiEvent.CodeCopy, { language: language ?? 'plain' })
         }}
       >
-        <CopyIcon />
+        <Icon name={text === 'Copy' ? 'copy' : 'success'} aria-hidden="true" />
       </Button>
     </div>
   )

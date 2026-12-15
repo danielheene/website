@@ -20,6 +20,11 @@ export default defineMain({
     ],
   },
   stories: [
+    // the start page: `storySort` in `preview.tsx` puts it first
+    {
+      directory: '.',
+      files: 'Introduction.mdx',
+    },
     {
       directory: './foundations',
       titlePrefix: 'Foundations',
@@ -28,6 +33,26 @@ export default defineMain({
     {
       directory: './components',
       titlePrefix: 'UI Components',
+      files: '*.stories.tsx',
+    },
+    {
+      directory: './blocks',
+      titlePrefix: 'Blocks',
+      files: '*.stories.tsx',
+    },
+    {
+      directory: './richtext',
+      titlePrefix: 'Rich Text',
+      files: '*.stories.tsx',
+    },
+    {
+      directory: './og',
+      titlePrefix: 'OG Images',
+      files: '*.@(mdx|tsx)',
+    },
+    {
+      directory: './admin',
+      titlePrefix: 'Payload Admin',
       files: '*.stories.tsx',
     },
     {

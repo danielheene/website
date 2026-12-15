@@ -438,6 +438,40 @@ describe('generateBlogPosting', () => {
       timeRequired: 'PT6M',
     })
   })
+
+  it('describes the narration as an audio object', () => {
+    expect(
+      generateBlogPosting({
+        siteUrl: SITE,
+        url: `${SITE}/blog/post/a`,
+        headline: 'A',
+        datePublished: '2026-01-01',
+        audio: {
+          url: `${SITE}/api/media-audios/file/a.mp3`,
+          mimeType: 'audio/mpeg',
+          bytes: 2048,
+        },
+      }).audio,
+    ).toEqual({
+      '@type': 'AudioObject',
+      name: 'A (read aloud)',
+      contentUrl: 'https://x.test/api/media-audios/file/a.mp3',
+      inLanguage: 'en',
+      encodingFormat: 'audio/mpeg',
+      contentSize: '2048 B',
+    })
+  })
+
+  it('leaves the audio out without a narration', () => {
+    expect(
+      generateBlogPosting({
+        siteUrl: SITE,
+        url: `${SITE}/blog/post/a`,
+        headline: 'A',
+        datePublished: '2026-01-01',
+      }),
+    ).not.toHaveProperty('audio')
+  })
 })
 
 describe('generateOccupation', () => {
@@ -708,6 +742,44 @@ describe('postGraph', () => {
         },
       ],
     })
+  })
+
+  it('adds the populated narration with an absolute url', () => {
+    const [, posting] = postGraph({
+      siteUrl: SITE,
+      slug: 'a',
+      title: 'A',
+      createdAt: '2026-01-01',
+      ogImage,
+      audio: {
+        id: 'audio-1',
+        url: '/api/media-audios/file/a.mp3',
+        mimeType: 'audio/mpeg',
+        filesize: 2048,
+        updatedAt: '2026-01-01',
+        createdAt: '2026-01-01',
+      },
+    })
+
+    expect(posting).toMatchObject({
+      audio: {
+        '@type': 'AudioObject',
+        contentUrl: 'https://x.test/api/media-audios/file/a.mp3',
+      },
+    })
+  })
+
+  it('skips a narration that is only an id', () => {
+    const [, posting] = postGraph({
+      siteUrl: SITE,
+      slug: 'a',
+      title: 'A',
+      createdAt: '2026-01-01',
+      ogImage,
+      audio: 'audio-1',
+    })
+
+    expect(posting).not.toHaveProperty('audio')
   })
 
   it('prefers the meta description over the excerpt', () => {

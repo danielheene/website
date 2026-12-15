@@ -37,6 +37,7 @@ export const FooterSocialLinksView = ({ links, className }: FooterSocialLinksVie
             variant="inverse"
             size="icon"
             className={cn([
+              'bg-primary text-white',
               'hover:[--button-text-color:var(--color-primary)]',
               'rounded-full border-none transition-colors duration-100',
             ])}

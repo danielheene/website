@@ -1,35 +1,95 @@
-import { IconGallery, Meta } from '@storybook/addon-docs/blocks'
-import { BRAND_ICON, Icon, UI_ICON } from '@/components/Icon'
-import { IconItem } from './components/IconGallery'
+import { Meta, Source, Unstyled } from '@storybook/addon-docs/blocks'
+
+import { Button } from '@/components/Button'
+import { BRAND_ICON, Icon, ICONIFY_API, UI_ICON } from '@/components/Icon'
+import { AliasTable } from './components/AliasTable.tsx'
+import { SpecimenGallery, SpecimenItem } from './components/Specimen.tsx'
 
 <Meta title="Icons" />
 
 # Icons
 
-<div style={{ padding: '3rem 0' }}>
-  ## UI Icons
+Every icon is an [Iconify](https://iconify.design) icon rendered by `Icon`
+(`src/components/Icon`). Its `name` is either a **house alias** from
+`src/components/Icon/aliases.ts` or any **full Iconify name** (`prefix:name`), so a new icon
+needs no code change: pick it on [icon-sets.iconify.design](https://icon-sets.iconify.design)
+and pass its name.
 
-  <div style={{ paddingTop: '1rem' }}>
-    <IconGallery>
-      {Object.values(UI_ICON).map(icon => (
-        <IconItem name={icon}>
-          <Icon name={icon} />
-        </IconItem>
-      ))}
-    </IconGallery>
-  </div>
-</div>
+<Source
+  language="tsx"
+  dark
+  code={`import { Icon } from '@/components/Icon'
 
-<div style={{ padding: '3rem 0' }}>
-  ## Brand Icons
+<Icon name="github" />                       // brand alias → simple-icons:github
+<Icon name="arrow-right" />                  // UI alias → material-symbols:keyboard-arrow-right
+<Icon name="material-symbols:rocket-launch" /> // any Iconify name
+<Icon name="info" className="size-6 text-primary" />
+<Button startIcon="mail" endIcon="arrow-right">Contact</Button>`}
+/>
 
-  <div style={{ paddingTop: '1rem' }}>
-    <IconGallery>
-      {Object.values(BRAND_ICON).map(icon => (
-        <IconItem key={icon} name={icon}>
-          <Icon name={icon} />
-        </IconItem>
-      ))}
-    </IconGallery>
-  </div>
-</div>
+## How an icon loads
+
+- **Resolution:** `Icon` looks the name up in `ICON` (`UI_ICON` and `BRAND_ICON` merged) and
+  falls back to the name itself.
+- **Data:** the icon's SVG comes from the self-hosted Iconify API at <code>{ICONIFY_API}</code>
+  (`NEXT_PUBLIC_ICONIFY_API`), not from a bundled set, so only the icons a page shows load.
+- **No layout shift:** until the data arrives, `Icon` renders an empty `1em × 1em` `<svg>` with
+  the same classes and `data-*`/`aria-*` attributes, so its space is reserved and parent selectors
+  such as Button's `[&>svg]` sizing already match.
+- **Server code** imports the aliases from `@/components/Icon/aliases` and the API URL from
+  `@/components/Icon/api`: `Icon.tsx` is a Client Component, so values exported from it reach the
+  server as client references.
+
+## Size and color
+
+An icon is `1em` square and filled with `currentColor`: it takes the font size and the text color
+of its parent, or `size-*` and `text-*` on itself. Decorative icons next to a label get
+`aria-hidden="true"`; an icon-only button gets an `aria-label`.
+
+<Unstyled>
+  <SpecimenGallery>
+    <SpecimenItem title="text-base" subtitle="inherits 1em">
+      <Icon name="info" className="text-base text-foreground" />
+    </SpecimenItem>
+    <SpecimenItem title="text-4xl" subtitle="font size">
+      <Icon name="info" className="text-4xl text-foreground" />
+    </SpecimenItem>
+    <SpecimenItem title="size-16 text-primary" subtitle="size + color">
+      <Icon name="info" className="size-16 text-primary" />
+    </SpecimenItem>
+    <SpecimenItem title="Button" subtitle="startIcon / endIcon">
+      <Button startIcon="mail" endIcon="arrow-right">
+        Contact
+      </Button>
+    </SpecimenItem>
+    <SpecimenItem title="Inline" subtitle="align-[-0.15em]">
+      <p className="px-4 text-sm text-foreground">
+        Built with <Icon name="next-js" className="inline-block size-[1.1em] align-[-0.15em]" />{' '}
+        Next.js
+      </p>
+    </SpecimenItem>
+  </SpecimenGallery>
+</Unstyled>
+
+## In the CMS
+
+- The **Icon field** (`src/fields/Icon`) stores an alias or an Iconify name and offers a picker
+  over the API; links use it for `iconBefore`/`iconAfter`.
+- The **IconPicker** rich-text feature inserts an inline `icon` node, which `RichText` renders at
+  `1.1em`, aligned with the text around it.
+
+## UI aliases
+
+Interface glyphs, all from Material Symbols. Click an icon to copy its alias.
+
+<Unstyled>
+  <AliasTable aliases={UI_ICON} />
+</Unstyled>
+
+## Brand aliases
+
+Logos of tools, platforms and contact channels, mostly from Simple Icons.
+
+<Unstyled>
+  <AliasTable aliases={BRAND_ICON} />
+</Unstyled>

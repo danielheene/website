@@ -88,7 +88,7 @@ describe('scopeMediaAssets', () => {
     ).toEqual(scopeMediaAssets(withScope()))
   })
 
-  it("does not classify 'unsplash-import' as generated — imported photos stay in the Uploaded scope", () => {
+  it('does not classify stock imports as generated — imported media stays in the Uploaded scope', () => {
     const generated = scopeMediaAssets(withScope(MediaScope.Generated)) as Where
 
     const inList = (
@@ -98,6 +98,7 @@ describe('scopeMediaAssets', () => {
     ).in
 
     expect(inList).not.toContain('unsplash-import')
+    expect(inList).not.toContain('pixabay-import')
   })
 })
 

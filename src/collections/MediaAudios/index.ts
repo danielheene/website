@@ -7,7 +7,7 @@ import { anyone } from '@/lib/access/anyone'
 import { authenticated } from '@/lib/access/authenticated'
 import { generateChecksum } from '@/lib/payloadHooks/collection'
 import { revalidateMediaUsageHooks } from '@/lib/payloadHooks/revalidateMediaUsage'
-import { AdminGroup } from '@/types/admin-panel'
+import { AdminGroup, type AdminNavCustom } from '@/types/admin-panel'
 import { CollectionSlug } from '@/types/collections'
 
 import { generatePeaks } from './hooks/generatePeaks'
@@ -16,6 +16,10 @@ const mediaUsageHooks = revalidateMediaUsageHooks(CollectionSlug.MediaAudios)
 
 export const MediaAudios: CollectionConfig<CollectionSlug['MediaAudios']> = {
   slug: CollectionSlug.MediaAudios,
+  custom: {
+    navIcon:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M16 8v2h-3v4.5a2.5 2.5 0 1 1-2-2.45V8h4V4H5v16h14V8zM3 2.992C3 2.444 3.447 2 3.999 2H16l5 5v13.993A1 1 0 0 1 20.007 22H3.993A1 1 0 0 1 3 21.008z"/></svg>',
+  } satisfies AdminNavCustom,
   typescript: {
     interface: 'MediaAudio',
   },

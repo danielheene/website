@@ -22,6 +22,7 @@ const TOKENS = [
   { name: 'border', className: 'bg-border' },
   { name: 'input', className: 'bg-input' },
   { name: 'ring', className: 'bg-ring' },
+  { name: 'outline', className: 'bg-outline' },
 ] as const
 
 type TokenSwatchProps = (typeof TOKENS)[number]
@@ -100,7 +101,31 @@ const ThemeCard = ({ theme }: ThemeCardProps) => (
       </Button>
     </div>
 
-    <div className="grid grid-cols-4 gap-3">
+    {/* the focus styles drawn statically: `:focus-visible` can't be forced on a docs page */}
+    <div className="flex flex-col gap-3">
+      <span className="font-mono text-xs text-muted-foreground uppercase">Focus</span>
+      <div className="flex flex-wrap items-center gap-10 p-2">
+        <Button size="sm" className="outline-2 outline-offset-8 outline-outline outline-dotted">
+          Outline
+        </Button>
+        <span className="text-sm text-muted-foreground">
+          Links, buttons and cards: the dotted <code>outline</code> color.
+        </span>
+      </div>
+      <div className="flex flex-wrap items-center gap-10 p-2">
+        <input
+          aria-label={`Focused field, ${theme} theme`}
+          className="rounded border-2 border-border bg-transparent p-2 text-base ring-2 ring-ring ring-offset-2 ring-offset-background outline-none"
+          defaultValue="Ring"
+          readOnly
+        />
+        <span className="text-sm text-muted-foreground">
+          Inputs, text areas, selects and switches: the <code>ring</code> color.
+        </span>
+      </div>
+    </div>
+
+    <div className="grid grid-cols-4 gap-3 sm:grid-cols-7">
       {TOKENS.map((token) => (
         <TokenSwatch key={token.name} {...token} />
       ))}
@@ -108,10 +133,10 @@ const ThemeCard = ({ theme }: ThemeCardProps) => (
   </section>
 )
 
-/** The light and dark theme side by side, independent of the Storybook theme toggle. */
+/** The light theme above the dark one, each full width, independent of the Storybook theme toggle. */
 export const ThemePreview: FC = () => (
   <TooltipProvider>
-    <div className="my-6 grid gap-6 md:grid-cols-2">
+    <div className="my-6 flex flex-col gap-6">
       <ThemeCard theme="light" />
       <ThemeCard theme="dark" />
     </div>

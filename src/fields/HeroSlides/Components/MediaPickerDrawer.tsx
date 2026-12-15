@@ -69,7 +69,9 @@ export const MediaPickerDrawer = ({
             aria-pressed={item.selected}
             className={cn([
               'flex flex-col gap-2 rounded-md border border-input p-2 text-left transition-colors',
-              'hover:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+              'hover:border-primary',
+              // Payload's own focus outline, as on the admin's other buttons
+              'focus-visible:[outline:var(--accessibility-outline)] focus-visible:outline-offset-(--accessibility-outline-offset)',
               'aria-pressed:border-primary',
               'disabled:cursor-not-allowed disabled:opacity-60',
             ])}

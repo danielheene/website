@@ -1,1 +1,3 @@
-export { ResumeAboutMeBlockRenderer } from './Renderer'
+export { ResumeAboutMeBlockRenderer } from './Fetcher'
+
+export { ResumeAboutMeBlockView } from './View'

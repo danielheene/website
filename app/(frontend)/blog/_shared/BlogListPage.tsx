@@ -162,10 +162,10 @@ const PostsGrid = async ({
             !isEmptyValue(post.excerpt) && (
               <RichText
                 data={post.excerpt}
-                enableGutter={false}
                 enableProse={false}
-                // paragraphs run on as one text, so the two-line clamp applies across all of them
-                className="[&_p]:inline [&_p:not(:last-child)]:after:content-['_']"
+                // clamped here, not by the card: a clamp stops at RichText's `flow-root` box.
+                // The paragraphs run inline, so the two lines span all of them.
+                className="line-clamp-2 [&_p]:inline [&_p:not(:last-child)]:after:content-['_']"
               />
             )
           }
@@ -217,7 +217,7 @@ export const BlogListPage = async ({ topic, searchParams }: BlogListPageProps) =
           >
             <TopicIntro title={topic ? topic.title : 'All Posts'}>
               {topic?.content && !isEmptyValue(topic.content) && (
-                <RichText data={topic.content} enableGutter={false} enableProse={false} />
+                <RichText data={topic.content} enableProse={false} />
               )}
             </TopicIntro>
             <div

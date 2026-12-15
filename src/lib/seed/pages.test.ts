@@ -224,7 +224,8 @@ describe('seedPages', () => {
         } else {
           expect(data.sections).toBeUndefined()
           expect(data.richText.root.children.length).toBeGreaterThan(0)
-          expect(data.links.length).toBeGreaterThan(0)
+          expect(data.sidebar[0].blockType).toBe('SidebarLinksBlock')
+          expect(data.sidebar[0].links.length).toBeGreaterThan(0)
         }
 
         expect(data._status).toBe('published')

@@ -16,31 +16,40 @@ describe('preserveProtected', () => {
     ).toBe(true)
   })
 
-  it('does not let an update protect an unprotected document', () => {
+  it('keeps a protected document protected when an update leaves the value out', () => {
+    expect(
+      run({
+        operation: 'update',
+        previousValue: true,
+        value: undefined,
+      }),
+    ).toBe(true)
+  })
+
+  it('lets an update protect an unprotected document', () => {
     expect(
       run({
         operation: 'update',
         previousValue: false,
         value: true,
       }),
-    ).toBe(false)
+    ).toBe(true)
   })
 
-  it('treats a missing previous value as unprotected on update', () => {
+  it('keeps an unprotected document unprotected without an incoming value', () => {
     expect(
       run({
         operation: 'update',
-        previousValue: undefined,
-        value: true,
+        previousValue: false,
+        value: undefined,
       }),
     ).toBe(false)
   })
 
-  it('ignores the incoming value on update even when it matches', () => {
+  it('lets a create request protect a new document', () => {
     expect(
       run({
-        operation: 'update',
-        previousValue: true,
+        operation: 'create',
         value: true,
       }),
     ).toBe(true)
@@ -51,25 +60,6 @@ describe('preserveProtected', () => {
       run({
         operation: 'create',
         value: undefined,
-      }),
-    ).toBe(false)
-  })
-
-  it('does not let a create request protect a new document', () => {
-    expect(
-      run({
-        operation: 'create',
-        value: true,
-      }),
-    ).toBe(false)
-  })
-
-  it('does not carry the flag onto a duplicated document', () => {
-    expect(
-      run({
-        operation: 'create',
-        previousValue: true,
-        value: true,
       }),
     ).toBe(false)
   })

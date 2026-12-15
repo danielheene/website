@@ -3,16 +3,21 @@ import Link from 'next/link'
 
 import { cn } from 'tailwind-variants'
 
-import type { FeatureCardColor, FeatureCardSize } from '@/blocks/FeatureCardsBlock'
+import type { FeatureCardColor, FeatureCardSize } from '@/blocks/FeatureCardsBlock/constants'
 import { Button } from '@/components/Button'
 import { Headline } from '@/components/Headline'
 import { ImageMedia } from '@/components/ImageMedia'
 import { Reveal } from '@/components/Reveal'
 import { resolveLinkProps } from '@/fields/Link/lib/resolveLinkProps'
 import { isNonNullObject } from '@/lib/isNonNullObject'
+import type { BlockData, BlockSlug } from '@/types/blocks'
 import type { FeatureCardsBlock } from '@/types/payload'
 
-type FeatureCard = NonNullable<FeatureCardsBlock['cards']>[number]
+type SectionFeatureCard = NonNullable<FeatureCardsBlock['cards']>[number]
+
+type RichTextFeatureCard = NonNullable<BlockData<BlockSlug['FeatureCards']>['cards']>[number]
+
+type FeatureCard = SectionFeatureCard | RichTextFeatureCard
 
 /** Column spans on the 2-column (md) and 6-column (lg) grid. */
 const SIZE_CLASSES: Record<FeatureCardSize, string> = {
@@ -137,20 +142,37 @@ const FeatureCardItem = ({ size, color, title, text, image, link }: FeatureCard)
   )
 }
 
+type FeatureCardsBlockRendererProps = Pick<FeatureCardsBlock, 'heading'> & {
+  cards?: FeatureCard[] | null
+  blockType?: string
+  className?: string
+  /** A page section in its own container; inside rich text the column sets the width. */
+  contained?: boolean
+}
+
 /**
- * Bento grid of gradient cards (see `FeatureCardsBlock`). Server Component;
- * only `Reveal` and `ImageMedia` hydrate.
+ * Bento grid of gradient cards (see `FeatureCardsBlock`). Synchronous, so it also serves as a
+ * `RichText` block converter; only `Reveal` and `ImageMedia` hydrate.
  */
 export const FeatureCardsBlockRenderer = ({
   heading,
   cards,
-}: FeatureCardsBlock): JSX.Element | null => {
+  className,
+  contained = true,
+}: FeatureCardsBlockRendererProps): JSX.Element | null => {
   if (!cards?.length) return null
 
   return (
-    <section className="container py-16 sm:py-20">
+    <section
+      className={cn([contained ? 'container py-16 sm:py-20' : 'not-prose my-10', className])}
+    >
       {heading && (
-        <Headline variant="section" className="mb-8">
+        // inside rich text the heading ranks as the article's h3, not a page section
+        <Headline
+          variant={contained ? 'section' : 'default'}
+          as={contained ? undefined : 'h3'}
+          className={contained ? 'mb-8' : 'mb-4 font-bold'}
+        >
           {heading}
         </Headline>
       )}

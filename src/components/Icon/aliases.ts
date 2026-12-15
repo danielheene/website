@@ -62,6 +62,7 @@ export const UI_ICON = {
   repeat: 'material-symbols:repeat',
   replay: 'material-symbols:replay',
   attach: 'material-symbols:attach-file',
+  copy: 'material-symbols:content-copy',
   settings: 'material-symbols:settings',
   calendar: 'material-symbols:calendar-month',
   'arrow-down': 'material-symbols:keyboard-arrow-down',

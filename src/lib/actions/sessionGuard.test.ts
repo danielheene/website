@@ -29,6 +29,7 @@ beforeEach(() => {
   fetchMock.mockClear()
   vi.stubGlobal('fetch', fetchMock)
   vi.stubEnv('UNSPLASH_ACCESS_KEY', 'test-access-key')
+  vi.stubEnv('PIXABAY_API_KEY', 'test-api-key')
 })
 
 const formData = new FormData()
@@ -57,6 +58,24 @@ const ACTIONS: Array<[name: string, call: () => Promise<unknown>]> = [
     'searchPhotos',
     async () =>
       (await import('@/lib/unsplash/searchPhotos')).searchPhotos({ query: 'sea', page: 1 }),
+  ],
+  [
+    'searchPixabayImages',
+    async () =>
+      (await import('@/lib/pixabay/search')).searchPixabayImages({ query: 'sea', page: 1 }),
+  ],
+  [
+    'searchPixabayVideos',
+    async () =>
+      (await import('@/lib/pixabay/search')).searchPixabayVideos({ query: 'sea', page: 1 }),
+  ],
+  [
+    'importPixabayImage',
+    async () => (await import('@/lib/pixabay/import')).importPixabayImage({ id: '1' }),
+  ],
+  [
+    'importPixabayVideo',
+    async () => (await import('@/lib/pixabay/import')).importPixabayVideo({ id: '1' }),
   ],
   [
     'renderTemplate',

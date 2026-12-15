@@ -1,4 +1,4 @@
-import type { BlogPostingLeaf, ImageObjectLeaf } from 'schema-dts'
+import type { AudioObjectLeaf, BlogPostingLeaf, ImageObjectLeaf } from 'schema-dts'
 
 import { jsonLdIds } from './ids'
 
@@ -16,6 +16,14 @@ export interface BlogPostingData {
   wordCount?: number | null
   /** Minutes. */
   readingTime?: number | null
+  /** The post read aloud, with an absolute URL. */
+  audio?: BlogPostingAudio | null
+}
+
+export interface BlogPostingAudio {
+  url: string
+  mimeType?: string | null
+  bytes?: number | null
 }
 
 /** A post by the site owner, in the site's blog. */
@@ -58,6 +66,21 @@ export function generateBlogPosting(data: BlogPostingData): BlogPostingLeaf {
   if (data.wordCount) posting.wordCount = data.wordCount
 
   if (data.readingTime) posting.timeRequired = `PT${Math.max(1, Math.round(data.readingTime))}M`
+
+  if (data.audio) {
+    const audio: AudioObjectLeaf = {
+      '@type': 'AudioObject',
+      name: `${data.headline} (read aloud)`,
+      contentUrl: data.audio.url,
+      inLanguage: 'en',
+    }
+
+    if (data.audio.mimeType) audio.encodingFormat = data.audio.mimeType
+
+    if (data.audio.bytes) audio.contentSize = `${data.audio.bytes} B`
+
+    posting.audio = audio
+  }
 
   return posting
 }

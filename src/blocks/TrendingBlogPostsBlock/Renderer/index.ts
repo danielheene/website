@@ -1,1 +1,3 @@
-export { TrendingBlogPostsBlockRenderer } from './Renderer'
+export { TrendingBlogPostsBlockRenderer } from './Fetcher'
+
+export { TrendingBlogPostsBlockView } from './View'

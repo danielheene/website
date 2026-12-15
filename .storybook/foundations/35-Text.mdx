@@ -1,0 +1,67 @@
+import { Meta, Unstyled } from '@storybook/addon-docs/blocks'
+
+import { SpecimenGallery, SpecimenItem } from './components/Specimen.tsx'
+import { TextScale } from './components/TextScale.tsx'
+
+<Meta title="Text" />
+
+# Text
+
+The type scale and text utilities: `_text.css` and `_text-shadows.css` in `src/styles/theme/`,
+and the writing-mode utilities in `frontend.css`. The typefaces are on the **Typography** pages.
+
+## Scale
+
+Tailwind's sizes, each with a line height of its own; `8xl` is `6.1rem` instead of Tailwind's
+`6rem`. Set a size with `text-*` and override its line height with `text-*/<leading>`.
+
+<Unstyled>
+  <TextScale />
+</Unstyled>
+
+## Text shadows
+
+Black at a low alpha, for text over imagery that needs a little lift.
+
+<Unstyled>
+  <SpecimenGallery>
+    <SpecimenItem title="sm" subtitle="0 0 2px black/10%">
+      <div className="flex size-full items-center justify-center bg-primary-200">
+        <span className="font-mono text-4xl font-bold text-white text-shadow-sm">Aa</span>
+      </div>
+    </SpecimenItem>
+    <SpecimenItem title="md" subtitle="0 0 4px black/10%">
+      <div className="flex size-full items-center justify-center bg-primary-200">
+        <span className="font-mono text-4xl font-bold text-white text-shadow-md">Aa</span>
+      </div>
+    </SpecimenItem>
+    <SpecimenItem title="lg" subtitle="0 0 0.3em black/25%">
+      <div className="flex size-full items-center justify-center bg-primary-200">
+        <span className="font-mono text-4xl font-bold text-white text-shadow-lg">Aa</span>
+      </div>
+    </SpecimenItem>
+  </SpecimenGallery>
+</Unstyled>
+
+## Writing mode and orientation
+
+For vertical labels such as the résumé's side navigation.
+
+<Unstyled>
+  <SpecimenGallery>
+    <SpecimenItem title="vertical-writing-lr" subtitle="writing-mode: vertical-lr">
+      <span className="vertical-writing-lr font-mono text-sm text-foreground">Experience</span>
+    </SpecimenItem>
+    <SpecimenItem title="vertical-writing-rl" subtitle="writing-mode: vertical-rl">
+      <span className="vertical-writing-rl font-mono text-sm text-foreground">Experience</span>
+    </SpecimenItem>
+    <SpecimenItem title="orientation-upright" subtitle="+ vertical-writing-lr">
+      <span className="vertical-writing-lr orientation-upright font-mono text-sm text-foreground">
+        CV
+      </span>
+    </SpecimenItem>
+    <SpecimenItem title="horizontal-writing-tb" subtitle="writing-mode: horizontal-tb">
+      <span className="horizontal-writing-tb font-mono text-sm text-foreground">Experience</span>
+    </SpecimenItem>
+  </SpecimenGallery>
+</Unstyled>

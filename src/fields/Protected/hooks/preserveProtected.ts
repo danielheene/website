@@ -1,19 +1,19 @@
 import type { FieldHook, TypeWithID } from 'payload'
 
 /**
- * Makes `protected` unwritable through the application entirely.
+ * Makes `protected` one-way: a document can be created protected or become protected, but a
+ * protected document stays protected. The field `access` rules only filter the REST/GraphQL
+ * surface and the Local API bypasses them, so the guarantee has to live in this hook.
  *
- * Create always stores `false`; update always writes back the stored value. An
- * incoming `protected` is therefore discarded no matter which API it arrived
- * through. The `access` rules only filter the REST/GraphQL surface — the Local
- * API bypasses field access, so the guarantee has to live here.
- *
- * Consequence: the flag can only be set out-of-band, by writing to the database
- * directly. That is deliberate — it is a guard against deleting a handful of
- * structural pages, not user-facing state.
+ * Clearing the flag takes a direct database write. Pages and menus disable duplication, so a
+ * create never copies the flag from a protected document.
  */
-export const preserveProtected: FieldHook<TypeWithID, boolean> = ({ operation, previousValue }) => {
-  if (operation === 'update') return previousValue !== undefined ? previousValue : false
+export const preserveProtected: FieldHook<TypeWithID, boolean> = ({
+  operation,
+  previousValue,
+  value,
+}) => {
+  if (operation === 'update' && previousValue === true) return true
 
-  return false
+  return value === true
 }

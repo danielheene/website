@@ -37,10 +37,10 @@ const onProgress = ({ step, current, total }: { step: string; current: number; t
 
 if (clean) {
   const { deleted, deletedMedia } = await cleanPosts(payload, onProgress)
-  console.info(`\nRemoved ${deleted} posts and ${deletedMedia} media documents.`)
+  console.info(`\nRemoved ${deleted} posts and ${deletedMedia} images and videos.`)
 } else {
-  const { created } = await seedPosts(payload, count, onProgress)
-  console.info(`\nCreated ${created} posts.`)
+  const { created, kitchenSink } = await seedPosts(payload, count, onProgress)
+  console.info(`\nCreated ${created} posts; Kitchen Sink ${kitchenSink}.`)
 }
 
 process.exit(0)

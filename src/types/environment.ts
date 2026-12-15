@@ -83,6 +83,8 @@ export const envSchema = z.object({
   ANTHROPIC_API_KEY: z.string(),
   MAPBOX_API_KEY: z.string(),
   UNSPLASH_ACCESS_KEY: emptyAsUndefined(z.string()),
+  /** Pixabay image and video search in the admin (`src/lib/pixabay/`); hidden without it. */
+  PIXABAY_API_KEY: emptyAsUndefined(z.string()),
 
   /** Narrates published blog posts (`generateBlogPostAudio`); without it the task skips. */
   OPENAI_API_KEY: emptyAsUndefined(z.string()),

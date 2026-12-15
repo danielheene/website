@@ -29,7 +29,7 @@ export interface ContactFormViewProps {
 const inputStyles = cn([
   'w-full rounded border-2 border-border bg-transparent p-2',
   'text-base placeholder:text-muted-foreground',
-  'transition-colors outline-none',
+  'transition-colors',
   'focus-visible:border-primary aria-invalid:border-destructive',
   'disabled:cursor-not-allowed disabled:opacity-60',
 ])

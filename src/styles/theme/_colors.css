@@ -356,6 +356,7 @@
   --color-input: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 15%));
 
   --color-ring: light-dark(oklch(0.546 0.245 262.881), oklch(0.623 0.214 259.815));
+  --color-outline: light-dark(oklch(0.635 0.249 355), oklch(0.635 0.249 355));
 
   --color-chart-1: light-dark(oklch(0.87 0 0), oklch(0.87 0 0));
   --color-chart-2: light-dark(oklch(0.556 0 0), oklch(0.556 0 0));

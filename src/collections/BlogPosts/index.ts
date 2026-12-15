@@ -6,9 +6,9 @@ import {
 } from '@/collections/shared/singleVersionDrafts'
 import { GeneratorFlagsField } from '@/fields/GeneratorFlags'
 import { HeroSlidesField } from '@/fields/HeroSlides'
-import { LinkGroupField } from '@/fields/LinkGroup'
 import { MetaField } from '@/fields/Meta'
 import { RichTextField } from '@/fields/RichText'
+import { SidebarField } from '@/fields/Sidebar'
 import { SlugField } from '@/fields/Slug'
 import { TitleField } from '@/fields/Title'
 import { authenticated } from '@/lib/access/authenticated'
@@ -18,7 +18,7 @@ import { enqueueGenerateMeta } from '@/lib/payloadHooks/enqueueGenerateMeta'
 import { revalidateContentHooks } from '@/lib/payloadHooks/revalidateContentHooks'
 import { routeIndexHooks } from '@/lib/payloadHooks/routeIndexHooks'
 import { seedActionsMenuItems } from '@/lib/seed/seedActionsMenuItems'
-import { AdminGroup } from '@/types/admin-panel'
+import { AdminGroup, type AdminNavCustom } from '@/types/admin-panel'
 import { CollectionSlug } from '@/types/collections'
 import { BlogPostData } from '@/types/payload'
 
@@ -31,6 +31,10 @@ const revalidateHooks = revalidateContentHooks(CollectionSlug.BlogPosts)
 
 export const BlogPosts: CollectionConfig<CollectionSlug['BlogPosts']> = {
   slug: CollectionSlug.BlogPosts,
+  custom: {
+    navIcon:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M3 21V3h18v18zm15-4H6v1.5h12zM6 15.5h12V14H6zM6 12h12V6H6zm0 5v1.5zm0-1.5V14zM6 12V6zm0 2v-2zm0 3v-1.5z"/></svg>',
+  } satisfies AdminNavCustom,
   typescript: {
     interface: `BlogPostData`,
   },
@@ -159,11 +163,10 @@ export const BlogPosts: CollectionConfig<CollectionSlug['BlogPosts']> = {
       label: 'Audio Version',
       admin: {
         position: 'sidebar',
-        description:
-          'Read aloud by OpenAI text-to-speech whenever a published post’s title or text changes.',
         disableListColumn: true,
         disableListFilter: true,
         disableGroupBy: true,
+        condition: ({ value }) => value?.file?.id,
       },
       fields: [
         {
@@ -203,7 +206,7 @@ export const BlogPosts: CollectionConfig<CollectionSlug['BlogPosts']> = {
           ],
         },
         {
-          label: 'Excerpt & Links',
+          label: 'Excerpt',
           fields: [
             RichTextField({
               name: 'excerpt',
@@ -216,8 +219,12 @@ export const BlogPosts: CollectionConfig<CollectionSlug['BlogPosts']> = {
                 },
               },
             }),
-            LinkGroupField(),
           ],
+        },
+        {
+          label: 'Sidebar',
+          description: 'Shown below the table of contents.',
+          fields: [SidebarField()],
         },
         {
           label: 'Search Preview',

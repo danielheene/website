@@ -62,7 +62,7 @@ const IconFieldComponent = ({
           disabled={readOnly}
           onClick={() => openModal(drawerSlug)}
           aria-label={accessibleName}
-          className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-md border border-input bg-(--theme-input-bg) transition-colors hover:border-primary hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-md border border-input bg-(--theme-input-bg) transition-colors hover:border-primary hover:bg-accent hover:text-accent-foreground focus-visible:[outline:var(--accessibility-outline)] focus-visible:outline-offset-(--accessibility-outline-offset) disabled:cursor-not-allowed disabled:opacity-50"
         >
           {value ? (
             <Icon name={value} className="size-6 text-[24px]" />
