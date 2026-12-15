@@ -1,7 +1,5 @@
 'use client'
 
-// import { MediaBlock } from '@/blocks/MediaBlock/Component'
-
 import { createContext, type HTMLAttributes, type ReactNode, useContext } from 'react'
 import type {
   DefaultNodeTypes,
@@ -11,6 +9,7 @@ import type {
 } from '@payloadcms/richtext-lexical'
 import {
   RichText as ConvertRichText,
+  type JSXConverters,
   type JSXConvertersFunction,
   LinkJSXConverter,
   ListJSXConverter,
@@ -19,13 +18,11 @@ import {
 import { isFunction, isString } from 'lodash-es'
 import { cn } from 'tailwind-variants'
 
-// import { CodeBlock, CodeBlockProps } from '@/blocks/Code/Component'
-// import type { BannerBlock as BannerBlockProps, CallToActionBlock as CTABlockProps, MediaBlock as MediaBlockProps } from '@/payload-types'
-// import { BannerBlock } from '@/blocks/Banner/Component'
-// import { CallToActionBlock } from '@/blocks/CallToAction/Component'
 import { CodeBlockShell } from '@/blocks/CodeBlock/Renderer/CodeBlockShell'
+import { FeatureCardsBlockRenderer } from '@/blocks/FeatureCardsBlock/Renderer'
 import { HighlightBox } from '@/blocks/HighlightBoxBlock/Renderer/HighlightBox'
 import { LinkGroupBlockRenderer } from '@/blocks/LinkGroupBlock/Renderer'
+import { ResumeFeatureCardsBlockRenderer } from '@/blocks/ResumeFeatureCardsBlock/Renderer'
 import { SERVER_RENDERED_BLOCK_SLUGS } from '@/blocks/serverRenderedBlockSlugs'
 import { Columns } from '@/blocks/TwoColumnContentBlock/Renderer/Columns'
 import { Icon } from '@/components/Icon'
@@ -38,15 +35,20 @@ import {
   type UploadSize,
 } from '@/fields/RichText/uploadDisplay'
 import { createHeadingIdGenerator, lexicalNodeText } from '@/lib/extractHeadings'
-import { generateContentURL } from '@/lib/generateContentURL'
+import { generateContentPath } from '@/lib/generateContentPath'
 import { isNonNullObject } from '@/lib/isNonNullObject'
 import { codeBlockKey, type HighlightedCodeMap } from '@/lib/shiki/codeBlockKey'
 import { type BlockData, BlockSlug } from '@/types/blocks'
 import { CollectionSlug } from '@/types/collections'
 
+import type { ClientRenderedBlockSlug } from './blockConverterSlugs'
 import { linkConverter } from './linkConverter'
+import { relationshipConverter } from './relationshipConverter'
+import { tableConverter } from './tableConverter'
 
 type NodeTypes = DefaultNodeTypes | SerializedBlockNode<BlockData>
+
+type BlockConverters = NonNullable<JSXConverters<NodeTypes>['blocks']>
 
 const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
   const { value, relationTo } = linkNode.fields.doc!
@@ -55,10 +57,11 @@ const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
     throw new Error('Expected value to be an object')
   }
 
-  return generateContentURL({
-    collection: relationTo,
-    slug: 'slug' in value && isString(value.slug) ? value.slug : undefined,
-  })
+  // site-relative: this converter also runs in the browser, where `SERVER_URL` is not defined
+  return generateContentPath(
+    relationTo,
+    'slug' in value && isString(value.slug) ? value.slug : undefined,
+  )
 }
 
 /** The upload's width; full width on phones, its chosen share of the column from `sm` up. */
@@ -129,12 +132,46 @@ const buildJsxConverters =
     // hydration; a counter is deterministic for the same document.
     let checklistItemIndex = 0
 
+    /**
+     * Every block `CLIENT_RENDERED_BLOCK_SLUGS` lists, checked by the type. Each renders its
+     * synchronous view: this runs on the client, where async Server Components can't render. The
+     * nested editors (columns, highlight box) use the `markdown` variant, which offers no blocks,
+     * so only the code block here needs highlighting ahead of time.
+     */
+    const clientBlocks: Pick<Required<BlockConverters>, ClientRenderedBlockSlug> = {
+      // Shiki is server-only, so highlighting is resolved ahead of render by
+      // `highlightRichText` and looked up here. A miss (a caller that did not
+      // pre-highlight) degrades to plain code rather than breaking the block.
+      [BlockSlug.Code]: ({ node }) => {
+        const code = node.fields.code ?? ''
+
+        return (
+          <CodeBlockShell
+            code={code}
+            html={highlightedCode[codeBlockKey(code, node.fields.language)]}
+            language={node.fields.language ?? undefined}
+          />
+        )
+      },
+      [BlockSlug.TwoColumnContent]: ({ node }) => <Columns {...node.fields} />,
+      [BlockSlug.LinkGroup]: ({ node }) => <LinkGroupBlockRenderer {...node.fields} />,
+      [BlockSlug.FeatureCards]: ({ node }) => (
+        <FeatureCardsBlockRenderer {...node.fields} contained={false} />
+      ),
+      [BlockSlug.HighlightBox]: ({ node }) => <HighlightBox {...node.fields} />,
+      // a page section inside a page's rich text, where the column sets its width
+      [BlockSlug.ResumeFeatureCards]: ({ node }) => (
+        <ResumeFeatureCardsBlockRenderer {...node.fields} contained={false} />
+      ),
+    }
+
     return {
       ...defaultConverters,
       ...LinkJSXConverter({
         internalDocToHref,
       }),
       ...ListJSXConverter,
+      ...tableConverter,
       listitem: (args) => {
         const { node, parent } = args
 
@@ -143,27 +180,24 @@ const buildJsxConverters =
           const hasSubLists = node.children.some((child) => child.type === 'list')
           const children = args.nodesToJSX({ nodes: node.children })
 
+          // A plain item holding a native, disabled checkbox: the checkbox announces its own
+          // state. Payload's `role="checkbox"` on the item nests one control in another.
           return (
             <li
-              aria-checked={node.checked ? 'true' : 'false'}
               className={cn([
                 'list-item-checkbox',
                 node.checked ? 'list-item-checkbox-checked' : 'list-item-checkbox-unchecked',
                 hasSubLists && 'nestedListItem',
               ])}
-              // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- matches Payload's own ListJSXConverter, which this overrides for stable hydration ids
-              role="checkbox"
               style={{ listStyleType: 'none' }}
-              tabIndex={-1}
               value={node.value}
             >
               {hasSubLists ? (
                 children
               ) : (
                 <>
-                  <input checked={node.checked} id={id} readOnly type="checkbox" />
+                  <input checked={node.checked} disabled id={id} readOnly type="checkbox" />
                   <label htmlFor={id}>{children}</label>
-                  <br />
                 </>
               )}
             </li>
@@ -175,6 +209,7 @@ const buildJsxConverters =
           : ListJSXConverter.listitem
       },
       link: linkConverter,
+      relationship: relationshipConverter,
       /**
        * The default upload converter only handles Payload's built-in `media`
        * collection, so this project's `images` / `videos` collections render as
@@ -305,31 +340,7 @@ const buildJsxConverters =
         )
       },
       blocks: {
-        // Shiki is server-only, so highlighting is resolved ahead of render by
-        // `highlightRichText` and looked up here. A miss (a caller that did not
-        // pre-highlight) degrades to plain code rather than breaking the block.
-        [BlockSlug.Code]: ({ node }) => {
-          const code = node.fields.code ?? ''
-
-          return (
-            <CodeBlockShell
-              code={code}
-              html={highlightedCode[codeBlockKey(code, node.fields.language)]}
-              language={node.fields.language ?? undefined}
-            />
-          )
-        },
-        // Uses the sync `Columns`, not the async Server Component wrapper —
-        // this converter runs on the client. Its columns use the `markdown`
-        // editor variant, which has no BlocksFeature and so cannot contain
-        // code blocks; nothing needs pre-highlighting here.
-        [BlockSlug.TwoColumnContent]: ({ node }) => <Columns {...node.fields} />,
-        [BlockSlug.LinkGroup]: ({ node }) => <LinkGroupBlockRenderer {...node.fields} />,
-        // Uses the sync `HighlightBox`, not an async Server Component — this
-        // converter runs on the client. Its content uses the `markdown`
-        // editor variant, which has no BlocksFeature and so cannot contain
-        // code blocks; nothing needs pre-highlighting here.
-        [BlockSlug.HighlightBox]: ({ node }) => <HighlightBox {...node.fields} />,
+        ...clientBlocks,
         // Async Server Components, rendered ahead of time by
         // `renderServerBlocks`; a block without an entry renders nothing.
         ...Object.fromEntries(
@@ -339,19 +350,6 @@ const buildJsxConverters =
               renderedBlocks[node.fields.id] ?? null,
           ]),
         ),
-        // banner: ({ node }) => <BannerBlock className="col-start-2 mb-4" {...node.fields} />,
-        // mediaBlock: ({ node }) => (
-        //   <MediaBlock
-        //     className="col-start-1 col-span-3"
-        //     imgClassName="m-0"
-        //     {...node.fields}
-        //     captionClassName="mx-auto max-w-[48rem]"
-        //     enableGutter={false}
-        //     disableInnerContainer={true}
-        //   />
-        // ),
-        // // [BlockSlug['Code']]: ({ node }) => <CodeBlockRenderer className="col-start-2" {...node.fields} />,
-        // cta: ({ node }) => <CallToActionBlock {...node.fields} />,
       },
     }
   }
@@ -359,7 +357,6 @@ const buildJsxConverters =
 type Props = {
   // Payload's rich-text fields are nullable; nothing renders for an empty value, as in Payload's own renderer
   data: DefaultTypedEditorState | null | undefined
-  enableGutter?: boolean
   enableProse?: boolean
   /**
    * Server-rendered Shiki markup from `highlightRichText`. Required for code
@@ -384,7 +381,6 @@ export function RichText(props: Props) {
   const {
     className,
     enableProse = true,
-    enableGutter = true,
     highlightedCode = {},
     headingIds,
     renderedBlocks,
@@ -404,9 +400,7 @@ export function RichText(props: Props) {
         converters={buildJsxConverters(highlightedCode, headingIds, renderedBlocks, eagerImages)}
         className={cn([
           // a new block formatting context, so floated (inline) uploads stay inside the text
-          'payload-richtext flow-root',
-          enableGutter && 'container',
-          !enableGutter && 'max-w-none',
+          'payload-richtext flow-root max-w-none',
           enableProse && 'prose mx-auto',
           className,
         ])}

@@ -29,7 +29,22 @@
 
 @layer base {
   * {
-    @apply border-border  outline-ring/50;
+    @apply border-border;
+  }
+
+  /* clickable elements (links, buttons, cards) show an outline when focused from the keyboard */
+  *:focus-visible {
+    @apply outline-2 outline-outline outline-offset-8 outline-dotted z-999 relative;
+  }
+
+  /* form fields show the ring instead, close around the field */
+  :where(
+    input:not([type='checkbox'], [type='radio']),
+    textarea,
+    select,
+    [role='switch']
+  ):focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
   }
 
   *:where([class*='rounded']):not(.rounded-full) {
@@ -38,7 +53,7 @@
 
   html,
   body {
-    @apply h-full min-h-full font-sans antialiased scroll-smooth;
+    @apply h-full min-h-full font-sans antialiased scroll-smooth bg-background text-foreground;
   }
 
   /*
@@ -50,10 +65,6 @@
     html {
       font-size: calc(100vw / 120);
     }
-  }
-
-  body {
-    @apply bg-background text-foreground;
   }
 
   button:not(:disabled),
@@ -300,7 +311,8 @@
       @apply border-b border-border;
     }
 
-    :where(thead th):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+    /* every header cell, the top row's and a header column's, reads the same */
+    :where(th):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
       @apply font-mono font-semibold text-foreground px-3 py-2 text-left;
     }
 
@@ -308,8 +320,13 @@
       @apply border-b border-border last:border-0;
     }
 
-    :where(tbody td):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+    :where(tbody td, tbody th):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
       @apply px-3 py-2 align-top;
+    }
+
+    /* Lexical wraps each cell's text in a paragraph: the cell's padding spaces it, not the margins */
+    :where(td > p, th > p):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+      margin-block: 0;
     }
 
     /* ── Lexical checklist ──────────────────────────────────────────────── */
@@ -321,8 +338,15 @@
     :where(.list-item-checkbox):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
       @apply my-1 flex items-center gap-2 leading-relaxed;
 
+      /* drawn by hand: the input is disabled (it isn't a control of its own), and browsers grey out
+         a disabled native checkbox */
       input[type='checkbox'] {
-        @apply h-4 w-4 shrink-0 cursor-default rounded-md accent-primary;
+        @apply size-4 shrink-0 cursor-default appearance-none rounded-sm border-2 border-primary bg-transparent bg-center bg-no-repeat;
+      }
+
+      input[type='checkbox']:checked {
+        @apply bg-primary;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='white' stroke-width='2.5' d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E");
       }
 
       label {
@@ -384,12 +408,130 @@
       @apply text-xs;
     }
 
+    /* marked, abbreviated, inserted and deleted text */
+    :where(mark):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+      @apply rounded-xs bg-primary/15 px-0.5 text-foreground;
+    }
+
+    :where(abbr[title]):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+      @apply cursor-help underline decoration-dotted underline-offset-4;
+    }
+
+    :where(del, s):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+      @apply text-muted-foreground line-through;
+    }
+
+    :where(ins):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+      @apply no-underline bg-success/15 px-0.5;
+    }
+
+    :where(small):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+      @apply text-sm text-muted-foreground;
+    }
+
+    /* code inside links and headings takes their color and size */
+    :where(a code, h1 code, h2 code, h3 code, h4 code, th code):not(
+      :where([class~='not-prose'], [class~='not-prose'] *)
+    ) {
+      @apply text-inherit;
+      font-size: 0.875em;
+    }
+
+    /* definition lists */
+    :where(dl):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+      @apply my-5;
+    }
+
+    :where(dt):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+      @apply mt-5 font-semibold text-foreground;
+    }
+
+    :where(dd):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+      @apply mt-2 pl-6;
+    }
+
+    /* paragraphs and lists inside list items */
+    :where(li > p):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+      @apply my-3;
+    }
+
+    :where(ul ul, ul ol, ol ul, ol ol):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+      @apply my-3;
+    }
+
+    /* blockquote attribution */
+    :where(blockquote cite, blockquote footer):not(
+      :where([class~='not-prose'], [class~='not-prose'] *)
+    ) {
+      @apply mt-2 block text-sm not-italic text-muted-foreground;
+    }
+
+    /* table edges line up with the text column; the footer reads like the header */
+    :where(thead th:first-child, tbody :is(td, th):first-child, tfoot td:first-child):not(
+      :where([class~='not-prose'], [class~='not-prose'] *)
+    ) {
+      padding-inline-start: 0;
+    }
+
+    :where(thead th:last-child, tbody :is(td, th):last-child, tfoot td:last-child):not(
+      :where([class~='not-prose'], [class~='not-prose'] *)
+    ) {
+      padding-inline-end: 0;
+    }
+
+    :where(tfoot):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+      @apply border-t border-border;
+    }
+
+    :where(tfoot td):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+      @apply px-3 py-2 align-top;
+    }
+
+    /* media */
+    :where(img, video, picture):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+      @apply my-8;
+    }
+
+    :where(picture > img, figure > *):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+      @apply my-0;
+    }
+
+    /* disclosure */
+    :where(details):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+      @apply my-5 rounded-md border border-border px-4 py-3;
+    }
+
+    :where(summary):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+      @apply cursor-pointer font-semibold text-foreground;
+    }
+
+    /* the element after a heading or a rule starts right below it */
+    :where(hr + *, h1 + *, h2 + *, h3 + *, h4 + *):not(
+      :where([class~='not-prose'], [class~='not-prose'] *)
+    ) {
+      margin-top: 0;
+    }
+
     /* first/last child spacing reset */
     :where(> :first-child):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
       margin-top: 0;
     }
 
     :where(> :last-child):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+      margin-bottom: 0;
+    }
+
+    /* blocks opt out of the prose styles (code, link groups, cards) but keep its rhythm;
+       their own margin utilities win */
+    > :where([class~='not-prose']) {
+      @apply my-6;
+    }
+
+    > :where([class~='not-prose']):first-child {
+      margin-top: 0;
+    }
+
+    > :where([class~='not-prose']):last-child {
       margin-bottom: 0;
     }
   }

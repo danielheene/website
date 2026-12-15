@@ -14,7 +14,7 @@ export const LinkGroupBlockRenderer = ({
   links,
 }: LinkGroupBlockRendererProps): JSX.Element => {
   return (
-    <ul className={cn(['flex gap-4', className])}>
+    <ul className={cn(['not-prose my-6 flex flex-wrap gap-x-6 gap-y-2', className])}>
       {(links ?? []).map(({ id, link }) => (
         <li key={id}>
           <CMSLink {...link} />

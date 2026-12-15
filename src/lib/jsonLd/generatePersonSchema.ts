@@ -1,5 +1,11 @@
 import type { PersonLeaf } from 'schema-dts'
 
+import {
+  dunsCodec,
+  normalizeBusinessId,
+  taxNumberCodec,
+  vatIdCodec,
+} from '@/lib/businessIdentifiers'
 import { translate } from '@/lib/i18n'
 import { GlobalData, GlobalSlug } from '@/types/globals'
 
@@ -43,11 +49,17 @@ export function generatePersonSchema(
 
   if (sameAs.length > 0) person.sameAs = sameAs
 
-  if (data.duns) person.duns = data.duns
+  const duns = normalizeBusinessId(dunsCodec, data.duns)
 
-  if (data.vatID) person.vatID = data.vatID
+  if (duns) person.duns = duns
 
-  if (data.taxID) person.taxID = data.taxID
+  const vatID = normalizeBusinessId(vatIdCodec, data.vatID)
+
+  if (vatID) person.vatID = vatID
+
+  const taxID = normalizeBusinessId(taxNumberCodec, data.taxID)
+
+  if (taxID) person.taxID = taxID
 
   const address = toPostalAddress(data.address)
 

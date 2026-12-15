@@ -111,7 +111,7 @@ export const EmailLayout = ({ children, previewText, context, site }: EmailLayou
                   {site.address.map((line, index) => (
                     <span
                       key={line}
-                      className={`block font-sans ${index === 0 ? 'font-medium text-base' : 'font-normal text-sm leading-tight'}`}
+                      className={`block font-sans ${index === 0 ? 'text-base font-medium' : 'text-sm leading-tight font-normal'}`}
                     >
                       {line}
                       <br />

@@ -48,7 +48,7 @@ export const HeroMedia = ({
       data-header-backdrop
       className={cn(
         // Fills the first desktop screen without trapping short viewports.
-        'relative flex min-h-svh w-full flex-col overflow-hidden rounded',
+        'relative flex min-h-svh w-full flex-col overflow-hidden',
         align === 'center' ? 'justify-center' : 'justify-end',
         // without media the hero is a plain brand surface, so its white text still reads
         !hasVisual && 'bg-primary',
@@ -83,14 +83,6 @@ export const HeroMedia = ({
             />
           )}
         </DuoTone>
-      )}
-
-      {hasVisual && (
-        // Keeps the white header readable over bright patches of the media.
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-60 bg-ease-to-b from-primary/70 to-transparent"
-        />
       )}
 
       {/* The visual is always the blue duotone or the brand surface, so text on it is white in both themes. */}

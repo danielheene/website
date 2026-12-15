@@ -1,6 +1,10 @@
-import type { AccessArgs, CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'payload'
 
-import { PAGE_BLOCK_SLUGS, PAGE_RESUME_BLOCK_SLUGS } from '@/blocks'
+import {
+  PAGE_BLOCK_SLUGS,
+  PAGE_RESUME_BLOCK_SLUGS,
+  PAGE_RICHTEXT_EXTRA_BLOCK_SLUGS,
+} from '@/blocks'
 import { RESUME_PAGE_SLUG } from '@/collections/Pages/constants'
 import { sanitizePageDataByLayout } from '@/collections/Pages/hooks/sanitizeDataByLayout'
 import {
@@ -9,21 +13,23 @@ import {
 } from '@/collections/shared/singleVersionDrafts'
 import { GeneratorFlagsField } from '@/fields/GeneratorFlags'
 import { HeroSlidesField } from '@/fields/HeroSlides'
-import { LinkGroupField } from '@/fields/LinkGroup'
 import { MetaField } from '@/fields/Meta'
 import { ProtectedField } from '@/fields/Protected'
 import { RichTextField } from '@/fields/RichText'
 import { SectionGroupField } from '@/fields/SectionGroup'
+import { SidebarField } from '@/fields/Sidebar'
 import { SlugField } from '@/fields/Slug'
 import { TitleField } from '@/fields/Title'
 import { authenticated } from '@/lib/access/authenticated'
 import { authenticatedOrPublished } from '@/lib/access/authenticatedOrPublished'
+import { authenticatedUnprotected } from '@/lib/access/authenticatedUnprotected'
 import { generatePreviewPath } from '@/lib/generatePreviewPath'
 import { enqueueGenerateMeta } from '@/lib/payloadHooks/enqueueGenerateMeta'
+import { protectedDocumentHooks } from '@/lib/payloadHooks/protectedDocumentHooks'
 import { revalidateContentHooks } from '@/lib/payloadHooks/revalidateContentHooks'
 import { routeIndexHooks } from '@/lib/payloadHooks/routeIndexHooks'
 import { seedActionsMenuItems } from '@/lib/seed/seedActionsMenuItems'
-import { AdminGroup } from '@/types/admin-panel'
+import { AdminGroup, type AdminNavCustom } from '@/types/admin-panel'
 import { BlockSlug } from '@/types/blocks'
 import { CollectionSlug } from '@/types/collections'
 import type { Page } from '@/types/payload'
@@ -35,9 +41,14 @@ const isSectionsLayout = (data: Partial<Page>) => data?.layout === PAGE_LAYOUT.S
 
 const routeIndexHook = routeIndexHooks(CollectionSlug.Pages)
 const revalidateHooks = revalidateContentHooks(CollectionSlug.Pages)
+const protectedHooks = protectedDocumentHooks(CollectionSlug.Pages)
 
 export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
   slug: CollectionSlug.Pages,
+  custom: {
+    navIcon:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M3 21V3h18v18zm2-2h14V5H5zM5 5v14zm4.075 11.25L12 14.475l2.925 1.775l-.775-3.325l2.6-2.25l-3.425-.275L12 7.25l-1.325 3.15l-3.425.275l2.6 2.25z"/></svg>',
+  } satisfies AdminNavCustom,
   labels: {
     singular: 'Page',
     plural: 'Pages',
@@ -50,15 +61,7 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
   disableDuplicate: true,
   access: {
     create: authenticated,
-    delete: async ({ req: { user } }: AccessArgs<Page>) => {
-      if (!user) return false
-
-      return {
-        protected: {
-          not_equals: true,
-        },
-      }
-    },
+    delete: authenticatedUnprotected,
     read: authenticatedOrPublished,
     update: authenticated,
   },
@@ -97,15 +100,7 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
     /* -------------- Sidebar Content -------------- */
     ProtectedField(),
 
-    SlugField({
-      overrides: {
-        access: {
-          update: ({ doc }) => {
-            return !(doc?.protected && doc?.slug)
-          },
-        },
-      },
-    }),
+    SlugField(),
 
     {
       type: 'select',
@@ -197,13 +192,7 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
             RichTextField({
               name: 'richText',
               editorVariant: 'post',
-              modifyBlocks: (blocks) => [
-                ...blocks,
-                BlockSlug.TwoColumnContent,
-                BlockSlug.LegalAttributions,
-                BlockSlug.LegalPublisherInformation,
-                BlockSlug.ResumeFeatureCards,
-              ],
+              modifyBlocks: (blocks) => [...blocks, ...PAGE_RICHTEXT_EXTRA_BLOCK_SLUGS],
               overrides: {
                 label: false,
                 admin: {
@@ -236,11 +225,12 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
           ],
         },
         {
-          label: 'Links',
+          label: 'Sidebar',
+          description: 'Shown below the table of contents.',
           admin: {
             condition: (data) => isRichTextLayout(data),
           },
-          fields: [LinkGroupField()],
+          fields: [SidebarField()],
         },
         {
           label: 'SEO',
@@ -253,6 +243,8 @@ export const Pages: CollectionConfig<CollectionSlug['Pages']> = {
   ],
   hooks: {
     beforeValidate: [sanitizePageDataByLayout],
+    beforeChange: [protectedHooks.beforeChange],
+    beforeDelete: [protectedHooks.beforeDelete],
     afterChange: [
       revalidateHooks.afterChange,
       enqueueGenerateMeta(CollectionSlug.Pages),

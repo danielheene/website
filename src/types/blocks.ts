@@ -17,6 +17,7 @@ export const BlockGroup = {
   Blog: 'Blog',
   Resume: 'Resume',
   Legal: 'Legal',
+  Sidebar: 'Sidebar',
 } as const
 
 export type BlockGroup = typeof BlockGroup
@@ -39,10 +40,15 @@ export const BlockSlug = {
 
   /* blog related blocks */
   TrendingBlogPosts: 'TrendingBlogPostsBlock',
+  PostNavigation: 'PostNavigationBlock',
 
   /* legal blocks */
   LegalPublisherInformation: 'LegalPublisherInformationBlock',
   LegalAttributions: 'LegalAttributionsBlock',
+
+  /* article sidebar blocks */
+  SidebarLinks: 'SidebarLinksBlock',
+  SidebarNavMenu: 'SidebarNavMenuBlock',
 
   /* resume related blocks */
   ResumeAboutMe: 'ResumeAboutMeBlock',

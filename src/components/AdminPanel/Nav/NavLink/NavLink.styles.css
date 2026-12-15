@@ -30,6 +30,7 @@
 
   .nav-link__icon {
     @apply shrink-0 grow-0 w-[20px] h-[20px] ml-0.5 mr-0;
+    @apply bg-current mask-contain mask-center mask-no-repeat;
   }
 
   .nav-link--open .nav-link__icon {

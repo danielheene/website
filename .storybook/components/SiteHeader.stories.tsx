@@ -17,7 +17,7 @@ const meta = preview.meta({
   },
   decorators: [
     (Story) => (
-      <div className="relative min-h-40">
+      <div className="relative min-h-40 w-screen">
         <Story />
       </div>
     ),

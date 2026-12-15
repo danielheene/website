@@ -9,6 +9,7 @@ import { FeatureCardsBlockRenderer } from './FeatureCardsBlock/Renderer'
 import { LegalAttributionsBlockRenderer } from './LegalAttributionsBlock/Renderer'
 import { LegalPublisherInformationBlockRenderer } from './LegalPublisherInformationBlock/Renderer'
 import { LinkGroupBlockRenderer } from './LinkGroupBlock/Renderer'
+import { PostNavigationBlockRenderer } from './PostNavigationBlock/Renderer'
 import { ResumeAboutMeBlockRenderer } from './ResumeAboutMeBlock/Renderer'
 import { ResumeContactBlockRenderer } from './ResumeContactBlock/Renderer'
 import { ResumeCustomersBlockRenderer } from './ResumeCustomersBlock/Renderer'
@@ -25,6 +26,7 @@ const blockComponentMap = {
   [BlockSlug.Code]: CodeBlockRenderer,
   [BlockSlug.FeatureCards]: FeatureCardsBlockRenderer,
   [BlockSlug.TrendingBlogPosts]: TrendingBlogPostsBlockRenderer,
+  [BlockSlug.PostNavigation]: PostNavigationBlockRenderer,
   [BlockSlug.LegalPublisherInformation]: LegalPublisherInformationBlockRenderer,
   [BlockSlug.LegalAttributions]: LegalAttributionsBlockRenderer,
   [BlockSlug.ResumeAboutMe]: ResumeAboutMeBlockRenderer,

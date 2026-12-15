@@ -17,7 +17,9 @@ vi.mock('@payloadcms/ui', () => ({
   ),
   useModal: () => ({
     closeModal: closeModalMock,
+    isModalOpen: () => true,
   }),
+  XIcon: () => null,
   Button: ({
     children,
     onClick,

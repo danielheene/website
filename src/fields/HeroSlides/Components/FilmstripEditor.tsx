@@ -38,6 +38,7 @@ export const FilmstripEditor = (props: ArrayFieldClientProps) => {
     importingId,
     pendingRowIndex,
     importUnsplashPhoto,
+    importPixabayMedia,
     uploadFile,
     insertImage,
     insertVideo,
@@ -98,7 +99,12 @@ export const FilmstripEditor = (props: ArrayFieldClientProps) => {
               isPending={importingId !== null && rowIndex === pendingRowIndex}
               key={row.id}
               menuId={`${path}.${rowIndex}-replace`}
-              onImportUnsplash={(result) => void importUnsplashPhoto(result.id, rowIndex)}
+              onImportPixabay={(kind, result) =>
+                void importPixabayMedia(kind, result.id, rowIndex, 'replace')
+              }
+              onImportUnsplash={(result) =>
+                void importUnsplashPhoto(result.id, rowIndex, 'replace')
+              }
               onMoveLeft={() => moveRow(rowIndex, rowIndex - 1)}
               onMoveRight={() => moveRow(rowIndex, rowIndex + 1)}
               onRemove={() =>
@@ -109,8 +115,8 @@ export const FilmstripEditor = (props: ArrayFieldClientProps) => {
               onReplaceWithImage={(doc) => replaceWithImage(rowIndex, doc)}
               onReplaceWithShader={(key) => replaceWithShader(rowIndex, key)}
               onReplaceWithVideo={(doc) => replaceWithVideo(rowIndex, doc)}
-              onUploadImage={(file) => void uploadFile('image', file, rowIndex)}
-              onUploadVideo={(file) => void uploadFile('video', file, rowIndex)}
+              onUploadImage={(file) => void uploadFile('image', file, rowIndex, 'replace')}
+              onUploadVideo={(file) => void uploadFile('video', file, rowIndex, 'replace')}
               rowPath={`${path}.${rowIndex}`}
               thumbnailCache={thumbnailCache}
             />
@@ -124,6 +130,9 @@ export const FilmstripEditor = (props: ArrayFieldClientProps) => {
                 menuId={`${path}-add`}
                 onSelectImage={(doc) => insertImage(rows.length, doc)}
                 onSelectShader={(key) => insertShader(rows.length, key)}
+                onSelectPixabay={(kind, result) =>
+                  void importPixabayMedia(kind, result.id, rows.length)
+                }
                 onSelectUnsplash={(result: UnsplashSearchResult) =>
                   void importUnsplashPhoto(result.id, rows.length)
                 }

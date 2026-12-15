@@ -1,4 +1,4 @@
-import { Meta } from '@storybook/addon-docs/blocks'
+import { Meta, Unstyled } from '@storybook/addon-docs/blocks'
 
 import { SpecimenGallery, SpecimenItem } from './components/Specimen.tsx'
 
@@ -6,78 +6,127 @@ import { SpecimenGallery, SpecimenItem } from './components/Specimen.tsx'
 
 # Effects
 
-Custom shadow, text-shadow, and aspect-ratio tokens from `_shadows.css`, `_text-shadows.css`, and
-`_aspects.css`. Tailwind's stock `shadow-*`/`drop-shadow-*` scale is left untouched and isn't
-repeated here.
+The custom shadow, aspect-ratio and surface utilities: `_shadows.css` and `_aspects.css` in
+`src/styles/theme/`, the `bg-grain` utility in `frontend.css`, and the two Tailwind plugins
+`frontend.css` loads (`tw-easing-gradients`, `@toolwind/corner-shape`). Tailwind's stock
+`shadow-*` and `drop-shadow-*` scales are untouched and not repeated here. The text shadows are on
+the **Text** page.
 
-<div style={{ padding: '3rem 0' }}>
-  ## Inset Shadow
+## Inset shadow
 
-  `--inset-shadow-vignette` is the one custom shadow token in `_shadows.css` — a double inset
-  shadow using `currentColor`, so it tints with whatever `text-*` color is set on the element.
+`inset-shadow-vignette` is a double inset shadow in `currentColor`, so it takes the element's
+text color: set a `text-*` color with it.
 
-  <div style={{ paddingTop: '1rem' }}>
-    <SpecimenGallery>
-      <SpecimenItem title="vignette" subtitle="inset-shadow-vignette">
-        <div className="size-32 bg-muted text-foreground inset-shadow-vignette" />
-      </SpecimenItem>
-    </SpecimenGallery>
-  </div>
-</div>
+<Unstyled>
+  <SpecimenGallery>
+    <SpecimenItem title="vignette" subtitle="inset-shadow-vignette text-primary">
+      <div className="size-32 bg-muted text-primary inset-shadow-vignette" />
+    </SpecimenItem>
+    <SpecimenItem title="vignette" subtitle="inset-shadow-vignette text-black/60">
+      <div className="size-32 bg-muted text-black/60 inset-shadow-vignette" />
+    </SpecimenItem>
+  </SpecimenGallery>
+</Unstyled>
 
-<div style={{ padding: '3rem 0' }}>
-  ## Text Shadows
+## Film grain
 
-  <div style={{ paddingTop: '1rem' }}>
-    <SpecimenGallery>
-      <SpecimenItem title="sm" subtitle="0 0 2px black/10%">
-        <span className="font-mono text-lg font-bold text-shadow-sm">Aa</span>
-      </SpecimenItem>
-      <SpecimenItem title="md" subtitle="0 0 4px black/10%">
-        <span className="font-mono text-lg font-bold text-shadow-md">Aa</span>
-      </SpecimenItem>
-      <SpecimenItem title="lg" subtitle="0 0 0.3em black/25%">
-        <span className="font-mono text-lg font-bold text-shadow-lg">Aa</span>
-      </SpecimenItem>
-    </SpecimenGallery>
-  </div>
-</div>
+`bg-grain` tiles an SVG fractal noise. Layered over a gradient with a blend mode and a low
+opacity, it gives a printed finish without banding, as the Feature Cards block does.
 
-<div style={{ padding: '3rem 0' }}>
-  ## Aspect Ratios
+<Unstyled>
+  <SpecimenGallery>
+    <SpecimenItem title="gradient" subtitle="bg-linear-to-tr">
+      <div className="size-32 rounded-md bg-linear-to-tr from-primary-400 via-primary-600 to-primary-950" />
+    </SpecimenItem>
+    <SpecimenItem title="+ grain" subtitle="bg-grain opacity-35 mix-blend-overlay">
+      <div className="relative isolate size-32 overflow-hidden rounded-md bg-linear-to-tr from-primary-400 via-primary-600 to-primary-950">
+        <div className="absolute inset-0 bg-grain opacity-35 mix-blend-overlay" />
+      </div>
+    </SpecimenItem>
+  </SpecimenGallery>
+</Unstyled>
 
-  `video`, `image`, and `square` are semantic aliases for `16/9`, `4/3`, and `1/1` respectively —
-  prefer them at call sites over the raw ratio where the intent matches.
+## Easing gradients
 
-  <div style={{ paddingTop: '1rem' }}>
-    <SpecimenGallery>
-      <SpecimenItem title="square" subtitle="1 / 1 (alias)">
-        <div className="aspect-square w-24 bg-primary" />
-      </SpecimenItem>
-      <SpecimenItem title="video" subtitle="16 / 9 (alias)">
-        <div className="aspect-video w-36 bg-primary" />
-      </SpecimenItem>
-      <SpecimenItem title="image" subtitle="4 / 3 (alias)">
-        <div className="aspect-image w-32 bg-primary" />
-      </SpecimenItem>
-      <SpecimenItem title="3-2">
-        <div className="aspect-3-2 w-32 bg-secondary" />
-      </SpecimenItem>
-      <SpecimenItem title="2-3">
-        <div className="aspect-2-3 w-20 bg-secondary" />
-      </SpecimenItem>
-      <SpecimenItem title="16-10">
-        <div className="aspect-16-10 w-36 bg-secondary" />
-      </SpecimenItem>
-      <SpecimenItem title="10-16">
-        <div className="aspect-10-16 w-20 bg-secondary" />
-      </SpecimenItem>
-      <SpecimenItem title="21-9">
-        <div className="aspect-21-9 w-44 bg-secondary" />
-      </SpecimenItem>
-      <SpecimenItem title="9-21">
-        <div className="aspect-9-21 w-14 bg-secondary" />
-      </SpecimenItem>
-    </SpecimenGallery>
-  </div>
-</div>
+`tw-easing-gradients` adds eased color stops to Tailwind's gradients, so a scrim fades out
+without the visible edge a linear gradient leaves. The hero scrims use it.
+
+<Unstyled>
+  <SpecimenGallery>
+    <SpecimenItem title="linear" subtitle="bg-linear-to-b from-primary">
+      <div className="h-32 w-24 bg-linear-to-b from-primary to-transparent" />
+    </SpecimenItem>
+    <SpecimenItem title="ease-in-out" subtitle="bg-ease-in-out-to-b from-primary">
+      <div className="h-32 w-24 bg-ease-in-out-to-b from-primary to-transparent" />
+    </SpecimenItem>
+  </SpecimenGallery>
+</Unstyled>
+
+## Corner shape
+
+`@toolwind/corner-shape` adds `corner-*` utilities. `frontend.css` applies `corner-squircle` to
+every element with a `rounded-*` class except `rounded-full`, so all corners on the site are
+squircles in browsers that support `corner-shape`, and plain round corners elsewhere.
+
+<Unstyled>
+  <SpecimenGallery>
+    <SpecimenItem title="squircle" subtitle="rounded-3xl (default)">
+      <div className="size-28 rounded-3xl bg-primary" />
+    </SpecimenItem>
+    <SpecimenItem title="round" subtitle="rounded-3xl corner-round">
+      <div className="size-28 rounded-3xl bg-primary corner-round" />
+    </SpecimenItem>
+    <SpecimenItem title="bevel" subtitle="rounded-3xl corner-bevel">
+      <div className="size-28 rounded-3xl bg-primary corner-bevel" />
+    </SpecimenItem>
+    <SpecimenItem title="scoop" subtitle="rounded-3xl corner-scoop">
+      <div className="size-28 rounded-3xl bg-primary corner-scoop" />
+    </SpecimenItem>
+    <SpecimenItem title="notch" subtitle="rounded-3xl corner-notch">
+      <div className="size-28 rounded-3xl bg-primary corner-notch" />
+    </SpecimenItem>
+  </SpecimenGallery>
+</Unstyled>
+
+## Aspect ratios
+
+`aspect-*` replaces Tailwind's scale with ratio tokens. `video`, `image` and `square` are aliases
+for `16-9`, `4-3` and `1-1`: prefer them where the intent matches.
+
+<Unstyled>
+  <SpecimenGallery>
+    <SpecimenItem title="square" subtitle="1 / 1 (alias of 1-1)">
+      <div className="aspect-square w-24 bg-primary" />
+    </SpecimenItem>
+    <SpecimenItem title="video" subtitle="16 / 9 (alias of 16-9)">
+      <div className="aspect-video w-36 bg-primary" />
+    </SpecimenItem>
+    <SpecimenItem title="image" subtitle="4 / 3 (alias of 4-3)">
+      <div className="aspect-image w-32 bg-primary" />
+    </SpecimenItem>
+    <SpecimenItem title="3-2" subtitle="3 / 2">
+      <div className="aspect-3-2 w-32 bg-primary/25" />
+    </SpecimenItem>
+    <SpecimenItem title="2-3" subtitle="2 / 3">
+      <div className="aspect-2-3 w-20 bg-primary/25" />
+    </SpecimenItem>
+    <SpecimenItem title="3-4" subtitle="3 / 4">
+      <div className="aspect-3-4 w-24 bg-primary/25" />
+    </SpecimenItem>
+    <SpecimenItem title="9-16" subtitle="9 / 16">
+      <div className="aspect-9-16 w-16 bg-primary/25" />
+    </SpecimenItem>
+    <SpecimenItem title="16-10" subtitle="16 / 10">
+      <div className="aspect-16-10 w-36 bg-primary/25" />
+    </SpecimenItem>
+    <SpecimenItem title="10-16" subtitle="10 / 16">
+      <div className="aspect-10-16 w-20 bg-primary/25" />
+    </SpecimenItem>
+    <SpecimenItem title="21-9" subtitle="21 / 9">
+      <div className="aspect-21-9 w-44 bg-primary/25" />
+    </SpecimenItem>
+    <SpecimenItem title="9-21" subtitle="9 / 21">
+      <div className="aspect-9-21 w-14 bg-primary/25" />
+    </SpecimenItem>
+  </SpecimenGallery>
+</Unstyled>

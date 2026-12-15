@@ -69,6 +69,26 @@ vi.mock('./SelectUnsplashDrawer', () => ({
   ),
 }))
 
+vi.mock('./SelectPixabayDrawer', () => ({
+  SelectPixabayDrawer: ({
+    kind,
+    slug,
+    onSelectAction,
+  }: {
+    kind: string
+    slug: string
+    onSelectAction: (result: { id: string }) => void
+  }) => (
+    <button
+      data-testid={`select-pixabay-drawer-${kind}`}
+      onClick={() => onSelectAction({ id: `${kind}-1` })}
+      type="button"
+    >
+      {slug}
+    </button>
+  ),
+}))
+
 vi.mock('./ShaderPickerDrawer', () => ({
   ShaderPickerDrawer: ({ slug }: { slug: string }) => (
     <div data-testid="shader-picker-drawer">{slug}</div>
@@ -80,12 +100,13 @@ const noop = () => {
 }
 
 describe('AddSlideMenu', () => {
-  it('renders all six actions, grouped, with dividers between groups', () => {
+  it('renders every action, grouped, with dividers between groups', () => {
     render(
       <AddSlideMenu
         menuId="test"
         onSelectImage={noop}
         onSelectShader={noop}
+        onSelectPixabay={noop}
         onSelectUnsplash={noop}
         onSelectVideo={noop}
         onUploadImage={noop}
@@ -99,9 +120,11 @@ describe('AddSlideMenu', () => {
     ;[
       'Select Image',
       'Upload Image',
+      'Import Pixabay Image',
+      'Import Unsplash Image',
       'Select Video',
       'Upload Video',
-      'Import Unsplash',
+      'Import Pixabay Video',
       'Select Shader',
     ].forEach((label) => {
       expect(
@@ -118,6 +141,7 @@ describe('AddSlideMenu', () => {
         menuId="filmstrip-0"
         onSelectImage={noop}
         onSelectShader={noop}
+        onSelectPixabay={noop}
         onSelectUnsplash={noop}
         onSelectVideo={noop}
         onUploadImage={noop}
@@ -140,6 +164,7 @@ describe('AddSlideMenu', () => {
         menuId="filmstrip-0"
         onSelectImage={noop}
         onSelectShader={noop}
+        onSelectPixabay={noop}
         onSelectUnsplash={noop}
         onSelectVideo={noop}
         onUploadImage={noop}
@@ -156,7 +181,7 @@ describe('AddSlideMenu', () => {
 
     fireEvent.click(
       screen.getByRole('button', {
-        name: 'Import Unsplash',
+        name: 'Import Unsplash Image',
       }),
     )
     expect(openModalMock).toHaveBeenCalledWith('hero-import-unsplash-filmstrip-0')
@@ -169,6 +194,32 @@ describe('AddSlideMenu', () => {
     expect(openModalMock).toHaveBeenCalledWith('hero-select-shader-filmstrip-0')
   })
 
+  it('opens the Pixabay image and video drawers and reports which kind was picked', () => {
+    const onSelectPixabay = vi.fn()
+
+    render(
+      <AddSlideMenu
+        menuId="filmstrip-0"
+        onSelectImage={noop}
+        onSelectPixabay={onSelectPixabay}
+        onSelectShader={noop}
+        onSelectUnsplash={noop}
+        onSelectVideo={noop}
+        onUploadImage={noop}
+        onUploadVideo={noop}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Import Pixabay Image' }))
+    expect(openModalMock).toHaveBeenCalledWith('hero-import-pixabay-image-filmstrip-0')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Import Pixabay Video' }))
+    expect(openModalMock).toHaveBeenCalledWith('hero-import-pixabay-video-filmstrip-0')
+
+    fireEvent.click(screen.getByTestId('select-pixabay-drawer-video'))
+    expect(onSelectPixabay).toHaveBeenCalledWith('video', { id: 'video-1' })
+  })
+
   it('triggers the hidden file input and forwards the picked file for Upload Image', () => {
     const onUploadImage = vi.fn()
 
@@ -177,6 +228,7 @@ describe('AddSlideMenu', () => {
         menuId="test"
         onSelectImage={noop}
         onSelectShader={noop}
+        onSelectPixabay={noop}
         onSelectUnsplash={noop}
         onSelectVideo={noop}
         onUploadImage={onUploadImage}
@@ -214,6 +266,7 @@ describe('AddSlideMenu', () => {
         menuId="test"
         onSelectImage={noop}
         onSelectShader={noop}
+        onSelectPixabay={noop}
         onSelectUnsplash={noop}
         onSelectVideo={noop}
         onUploadImage={noop}
@@ -244,6 +297,7 @@ describe('AddSlideMenu', () => {
         menuId="test"
         onSelectImage={noop}
         onSelectShader={noop}
+        onSelectPixabay={noop}
         onSelectUnsplash={noop}
         onSelectVideo={noop}
         onUploadImage={noop}
@@ -260,6 +314,7 @@ describe('AddSlideMenu', () => {
         menuId="filmstrip-2"
         onSelectImage={noop}
         onSelectShader={noop}
+        onSelectPixabay={noop}
         onSelectUnsplash={noop}
         onSelectVideo={noop}
         onUploadImage={noop}
@@ -287,6 +342,7 @@ describe('AddSlideMenu', () => {
         menuId="test"
         onSelectImage={noop}
         onSelectShader={noop}
+        onSelectPixabay={noop}
         onSelectUnsplash={noop}
         onSelectVideo={noop}
         onUploadImage={noop}
@@ -305,6 +361,7 @@ describe('AddSlideMenu', () => {
         menuId="test"
         onSelectImage={noop}
         onSelectShader={noop}
+        onSelectPixabay={noop}
         onSelectUnsplash={noop}
         onSelectVideo={noop}
         onUploadImage={noop}
@@ -327,6 +384,7 @@ describe('AddSlideMenu', () => {
         onOpenChange={onOpenChange}
         onSelectImage={onSelectImage}
         onSelectShader={noop}
+        onSelectPixabay={noop}
         onSelectUnsplash={noop}
         onSelectVideo={noop}
         onUploadImage={noop}

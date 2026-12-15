@@ -155,7 +155,7 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   clients, same shape as `unsplash/`, as is `openai/`), plus `actions/`, `fetchers/`, `date/`,
   `i18n/`, `jsonLd/`, `audio/`, `blog/`, `documentTasks/`, `lexical/`, `llmsTxt/`, `og/`,
   `redirects/`, `references/`, `revalidation/`, `routeIndex/`, `seed/`, `sentry/`, `shiki/`,
-  `sse/`, `umami/`, `unsplash/`. A new external API client or hook goes in the matching subfolder; a
+  `sse/`, `umami/`, `unsplash/`, `pixabay/`. A new external API client or hook goes in the matching subfolder; a
   handful of genuinely standalone utilities stay flat at the top of `src/lib/`.
 - **Collections/Blocks/Fields/Globals** are factory-function based — most fields (e.g.
   `TitleField()`, `SlugField()`) accept an `overrides` object rather than being edited in place.
@@ -202,7 +202,10 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
 - **Server-rendered rich-text blocks**: `RichText` is a Client Component, so a block whose
   renderer is an async Server Component (the legal blocks) is listed in
   `src/blocks/serverRenderedBlockSlugs.ts`, rendered ahead of time by `renderServerBlocks` and
-  passed to `RichText` as `renderedBlocks`, keyed by block id.
+  passed to `RichText` as `renderedBlocks`, keyed by block id. Every other block the editors
+  offer needs a converter in `RichText`, listed in `CLIENT_RENDERED_BLOCK_SLUGS`
+  (`blockConverterSlugs.test.ts` fails otherwise). A block that opts out of the prose styles
+  with `not-prose` still gets the prose block spacing (`my-6`) unless it sets its own margins.
 - **Shaders** (`src/components/Shaders/`) must not call `WEBGL_lose_context.loseContext()` in their
   effect cleanup: the canvas is React-owned, and a re-run on the same node (Strict Mode,
   `<Activity>`) then gets a dead context. The admin shows each preset's `thumbnail.png`
@@ -233,6 +236,12 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   which rebuilds the whole hash; a missing hash is built inline by the first request that needs
   it. A new routable collection or static route has to be added to `buildRouteIndex`, or the
   proxy 404s it.
+- **Admin nav** (`src/components/AdminPanel/Nav/`): built per request like Payload's default nav,
+  from the collections and globals the user can see and read, grouped by `admin.group`. Group order
+  and headings come from `ADMIN_NAV_GROUPS` (`src/types/admin-panel.ts`); within a group, entries
+  follow config order (`COLLECTIONS`, then plugin collections, then globals). Each entity's icon is
+  a whole SVG in its top-level `custom.navIcon` (`satisfies AdminNavCustom`), drawn in the link's
+  color as a CSS mask; give a new collection or global one.
 - **Dashboard widgets** (`src/widgets/`): async server components registered in `payload.config.ts`
   under `admin.dashboard.widgets`. Each widget has a `slug`, `Component` path, and optional
   `minWidth`/`maxWidth`. Run `bun run generate` after adding a new widget so its slug is included in
@@ -296,9 +305,15 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
 - **Large screens**: beyond 1920px the root font size grows with the viewport
   (`src/styles/frontend.css`), so rem-based layout scales up on large and smart screens. Size
   layout in rem (Tailwind's scale), not px, or it won't follow.
-- **Stories** live in `.storybook/components/*.stories.tsx`, not next to the components; the
-  design-foundation and shader docs are MDX under `.storybook/foundations/` and
-  `.storybook/shaders/`.
+- **Stories** live under `.storybook/`, not next to the components, one folder per sidebar
+  section (`main.ts` maps each to its title prefix): `components/` (UI Components), `blocks/`
+  (the blocks' views, with shared fixtures in `blocks/fixtures.ts`), `richtext/` (the Kitchen
+  Sink post), `og/` (the Open Graph cards, rendered by Takumi's WebAssembly build), `emails/`,
+  `shaders/` and `admin/` (Payload Admin). The design-foundation docs are MDX under
+  `.storybook/foundations/`; `.storybook/Introduction.mdx` is the start page. A block's
+  `Renderer/` splits into `Fetcher.tsx` (the async Server Component that loads data) and
+  `View.tsx` (synchronous, what a story renders); stories import the view's file, never the
+  fetcher.
 - **`app/global-error.tsx`, `app/robots.ts` and `app/manifest.ts`** have to stay at the root of
   `app/`: inside a route group Next silently ignores all three (no error, the URL just 404s).
   `sitemap.ts` is the exception and works from `app/(frontend)/`. `global-error.tsx` replaces the

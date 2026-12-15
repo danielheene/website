@@ -5,13 +5,12 @@ import { useNav } from '@payloadcms/ui'
 
 import { cn } from 'tailwind-variants'
 
-import { AdminNavigationGroup } from '@/types/admin-panel'
-
+import type { AdminNavGroup } from './buildNavGroups'
 import { NavGroup } from './NavGroup'
 import { NavHeader } from './NavHeader'
 
 interface NavClientProps {
-  navigationConfig: AdminNavigationGroup[]
+  groups: AdminNavGroup[]
   /**
    * Render the user-dependent footer slot
    *
@@ -21,8 +20,9 @@ interface NavClientProps {
   footer: React.ReactNode
 }
 
-export const NavClient = ({ navigationConfig, footer }: NavClientProps) => {
+export const NavClient = ({ groups, footer }: NavClientProps) => {
   const { hydrated, navOpen, navRef, shouldAnimate, setNavOpen } = useNav()
+  const firstPinned = groups.find(({ pinnedToBottom }) => pinnedToBottom)
 
   return (
     <aside
@@ -37,8 +37,13 @@ export const NavClient = ({ navigationConfig, footer }: NavClientProps) => {
         <NavHeader />
 
         <nav className="nav__scroller" ref={navRef}>
-          {navigationConfig.map((navGroup, index) => (
-            <NavGroup key={index} {...navGroup} />
+          {groups.map((group) => (
+            <NavGroup
+              key={group.key}
+              label={group.label}
+              entries={group.entries}
+              className={group === firstPinned ? 'mt-auto' : undefined}
+            />
           ))}
         </nav>
 

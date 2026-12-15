@@ -7,13 +7,21 @@ import { SlugField } from '@/fields/Slug'
 import { TitleField } from '@/fields/Title'
 import { authenticated } from '@/lib/access/authenticated'
 import { authenticatedOrPublished } from '@/lib/access/authenticatedOrPublished'
-import { AdminGroup } from '@/types/admin-panel'
+import { authenticatedUnprotected } from '@/lib/access/authenticatedUnprotected'
+import { protectedDocumentHooks } from '@/lib/payloadHooks/protectedDocumentHooks'
+import { AdminGroup, type AdminNavCustom } from '@/types/admin-panel'
 import { CollectionSlug } from '@/types/collections'
 
 import { revalidateDeletedNavMenu, revalidateNavMenu } from './hooks/revalidateNavMenu'
 
+const protectedHooks = protectedDocumentHooks(CollectionSlug.NavMenus)
+
 export const NavMenus: CollectionConfig<CollectionSlug['NavMenus']> = {
   slug: CollectionSlug.NavMenus,
+  custom: {
+    navIcon:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M3 18v-2h18v2zm0-5v-2h18v2zm0-5V6h18v2z"/></svg>',
+  } satisfies AdminNavCustom,
   labels: {
     singular: 'Navigation Menu',
     plural: 'Navigation Menus',
@@ -43,11 +51,13 @@ export const NavMenus: CollectionConfig<CollectionSlug['NavMenus']> = {
   },
   access: {
     create: authenticated,
-    delete: authenticated,
+    delete: authenticatedUnprotected,
     read: authenticatedOrPublished,
     update: authenticated,
   },
   hooks: {
+    beforeChange: [protectedHooks.beforeChange],
+    beforeDelete: [protectedHooks.beforeDelete],
     afterChange: [revalidateNavMenu],
     afterDelete: [revalidateDeletedNavMenu],
   },
@@ -58,11 +68,6 @@ export const NavMenus: CollectionConfig<CollectionSlug['NavMenus']> = {
       overrides: {
         admin: {
           readOnly: true,
-        },
-        access: {
-          update: ({ doc }) => {
-            return !doc?.protected
-          },
         },
       },
     }),

@@ -9,10 +9,10 @@ import { TextField } from 'payload'
  * siblings) on fixture documents, so they can be found and removed without
  * touching real content.
  *
- * `unsplash-import` marks a `MediaImages` document created via the in-admin
- * Unsplash search, so imported stock photos can be audited later — but unlike
- * the other flags it does *not* mean "generated" for scoping purposes: an
- * Unsplash import is conceptually a normal upload (the user picked it, same
+ * `unsplash-import` and `pixabay-import` mark a document created via the
+ * in-admin Unsplash or Pixabay search, so imported stock media can be audited
+ * later — but unlike the other flags they do *not* mean "generated" for
+ * scoping purposes: a stock import is conceptually a normal upload (the user picked it, same
  * as a hand-uploaded file), so it belongs in the default "Uploaded" media
  * list rather than being grouped with auto-generated thumbnails/documents.
  * See `GENERATED_ASSET_FLAGS`.
@@ -35,6 +35,7 @@ export const GENERATOR_FLAGS = [
   'video-thumbnail',
   'document-thumbnail',
   'unsplash-import',
+  'pixabay-import',
   'seeded-dummy',
 ] as const
 
@@ -43,9 +44,14 @@ export type GeneratorFlag = (typeof GENERATOR_FLAGS)[number]
 /**
  * The subset of `GENERATOR_FLAGS` that means "this asset was machine-
  * generated" for `scopeMediaAssets`' "Uploaded" vs. "Generated" split —
- * everything except `unsplash-import` (see its doc comment above).
+ * everything except the stock imports (see their doc comment above).
  */
-export const GENERATED_ASSET_FLAGS = GENERATOR_FLAGS.filter((flag) => flag !== 'unsplash-import')
+const STOCK_IMPORT_FLAGS: ReadonlySet<GeneratorFlag> = new Set([
+  'unsplash-import',
+  'pixabay-import',
+])
+
+export const GENERATED_ASSET_FLAGS = GENERATOR_FLAGS.filter((flag) => !STOCK_IMPORT_FLAGS.has(flag))
 
 type GeneratorFlags = Pick<
   NonNullable<TextField['admin']>,

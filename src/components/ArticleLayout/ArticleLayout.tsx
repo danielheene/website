@@ -7,18 +7,22 @@ import {
   type ArticleSidebarSection,
   TableOfContents,
 } from '@/components/ArticleSidebar'
-import { LinkList } from '@/components/ArticleSidebar/LinkList'
 import { RichText } from '@/components/RichText'
 import { extractHeadings } from '@/lib/extractHeadings'
 import { highlightRichText } from '@/lib/shiki/highlightRichText'
-import type { LinkGroupData } from '@/types/payload'
+
+import { resolveSidebarSections, type SidebarBlock } from './resolveSidebarSections'
 
 export interface ArticleLayoutProps {
   /** The document's `content` rich text — `BlogPost.content` or `Page.content`. */
   content?: DefaultTypedEditorState | null
-  /** The document's `links`, listed in the sidebar. */
-  links?: LinkGroupData | null
+  /** The document's `sidebar` blocks, listed below the table of contents. */
+  sidebar?: SidebarBlock[] | null
+  /** The document's own URL, so a sidebar menu can mark it as the current page. */
+  currentHref?: string
   emptyMessage?: string
+  /** Shown above the text, e.g. a post's date and reading time (`PostMeta`). */
+  meta?: ReactNode
   /** The sidebar's first section, e.g. a post's audio version; `title` labels it. */
   sidebarLead?: {
     title?: string
@@ -32,8 +36,10 @@ export interface ArticleLayoutProps {
  */
 export const ArticleLayout = async ({
   content,
-  links,
+  sidebar,
+  currentHref,
   emptyMessage = 'There is no content yet.',
+  meta,
   sidebarLead,
 }: ArticleLayoutProps): Promise<JSX.Element> => {
   const headings = extractHeadings(content)
@@ -41,19 +47,20 @@ export const ArticleLayout = async ({
   // and handed to RichText, which renders on the client
   const highlightedCode = await highlightRichText(content)
   const renderedBlocks = renderServerBlocks(content)
+  const sidebarSections = await resolveSidebarSections(sidebar, currentHref)
 
   return (
     <div className="container pt-20 pb-32">
       <div className="grid w-full items-start gap-10 lg:grid-cols-12 lg:gap-16">
         {/* scroll-mt keeps TOC anchor targets clear of the fixed header */}
         <article className="min-w-0 lg:col-span-8 [&_h2]:scroll-mt-24 [&_h3]:scroll-mt-24 [&_h4]:scroll-mt-24">
+          {meta}
           {content ? (
             // RichText is a Client Component that calls randomUUID(), which
             // Cache Components requires to sit behind a Suspense boundary
             <Suspense fallback={<div className="h-96 animate-pulse rounded-lg bg-muted" />}>
               <RichText
                 data={content}
-                enableGutter={false}
                 highlightedCode={highlightedCode}
                 renderedBlocks={renderedBlocks}
               />
@@ -71,11 +78,7 @@ export const ArticleLayout = async ({
               title: 'On This Page',
               children: <TableOfContents headings={headings} />,
             },
-            links &&
-              links.length > 0 && {
-                title: 'Links',
-                children: <LinkList links={links} />,
-              },
+            ...sidebarSections,
           ].filter((section): section is ArticleSidebarSection => !!section)}
         />
       </div>

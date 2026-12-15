@@ -69,6 +69,11 @@ vi.mock('@/lib/unsplash/importPhoto', () => ({
   importPhoto: vi.fn(),
 }))
 
+vi.mock('@/lib/pixabay/import', () => ({
+  importPixabayImage: vi.fn(),
+  importPixabayVideo: vi.fn(),
+}))
+
 // `next/image` rewrites `src` through its optimizer; the stubs expose exactly
 // what the preview hands each media component.
 vi.mock('@/components/ImageMedia', () => ({

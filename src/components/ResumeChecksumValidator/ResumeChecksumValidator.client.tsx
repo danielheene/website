@@ -188,9 +188,10 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
   }, [handlePaste])
 
   return (
-    <div className="grid grid-cols-1 gap-32 md:grid-cols-2">
-      {/* the drop zone; the label opens the file input for keyboard and click users */}
+    <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-32">
+      {/* the drop zone; the label opens the file input for click users, the input takes focus */}
       <div
+        className="self-start rounded-md has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring has-[input:focus-visible]:ring-offset-2 has-[input:focus-visible]:ring-offset-background"
         onPointerEnter={() => setHoverActive(true)}
         onPointerOver={() => setHoverActive(true)}
         onPointerLeave={() => setHoverActive(false)}
@@ -219,8 +220,10 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
               '[--dropzone-background-color:color-mix(in_oklch,var(--color-transparent),var(--color-primary)_15%)]',
             ],
             'border-(--dropzone-border-color) bg-(--dropzone-background-color) text-(--dropzone-text-color)',
-            'group relative flex flex-col items-center justify-center gap-3 text-center',
-            'aspect-4-3 cursor-pointer rounded-md border-2 border-solid transition-colors',
+            'group relative flex cursor-pointer items-center rounded-md border-2 border-solid transition-colors',
+            // a compact button below `md`, where nothing is dragged; a drop zone from `md` up
+            'h-12 flex-row justify-start gap-3 px-4',
+            'md:aspect-4-3 md:h-auto md:flex-col md:justify-center md:px-0 md:text-center',
           ])}
         >
           <Icon
@@ -230,17 +233,24 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
                 : 'material-symbols:upload-file-outline'
             }
             className={cn([
-              'text-4xl text-muted-foreground transition-colors',
+              'shrink-0 text-xl text-muted-foreground transition-colors md:text-4xl',
               hoverActive && 'text-foreground',
               dragActive && 'text-primary',
               state === 'LOADING' && 'animate-spin',
             ])}
           />
-          <div className="flex flex-col gap-1">
-            <span className="font-mono text-sm font-medium tracking-wide text-card-foreground uppercase">
-              {state === 'LOADING' ? 'Checking checksum…' : 'Drop a resume PDF here'}
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="truncate font-mono text-sm font-medium tracking-wide text-card-foreground uppercase">
+              {state === 'LOADING' ? (
+                'Checking checksum…'
+              ) : (
+                <>
+                  <span className="md:hidden">Choose a resume PDF</span>
+                  <span className="hidden md:inline">Drop a resume PDF here</span>
+                </>
+              )}
             </span>
-            <span className="text-xs text-muted-foreground">
+            <span className="hidden text-xs text-muted-foreground md:block">
               {state === 'LOADING'
                 ? inputLabel
                 : 'or click to browse — the file itself never leaves your browser'}
@@ -253,7 +263,8 @@ export const ResumeChecksumValidatorClient = ({ searchChecksum }: ChecksumValida
           accept="application/pdf"
           ref={inputRef}
           onChange={handleChange}
-          className="hidden"
+          // visually hidden, not `display: none`: it stays in the tab order
+          className="sr-only"
         />
       </div>
 

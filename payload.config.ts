@@ -27,6 +27,7 @@ import { useSendAdapter } from '@/lib/useSendAdapter'
 import { documentTasksPlugin } from '@/plugins/documentTasks'
 import { redirectsPlugin } from '@/plugins/redirects'
 import { referencesPlugin } from '@/plugins/references'
+import { AdminGroup, type AdminNavCustom } from '@/types/admin-panel'
 import { CollectionSlug } from '@/types/collections'
 import { QueueSlug } from '@/types/jobs-queue'
 import { SKILL_TYPE } from '@/types/select-options'
@@ -161,7 +162,7 @@ export const config = buildConfig({
     origins: [process.env.SERVER_URL],
     headers: [],
   },
-  defaultDepth: 10,
+  defaultDepth: 2,
   editor: lexicalEditor(),
   db: mongooseAdapter({
     url: process.env.DATABASE_URL,
@@ -217,6 +218,11 @@ export const config = buildConfig({
     jobsCollectionOverrides: ({ defaultJobsCollection }) => ({
       ...defaultJobsCollection,
       slug: CollectionSlug.PayloadJobs,
+      custom: {
+        ...defaultJobsCollection.custom,
+        navIcon:
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 14L1 8l11-6l11 6zm0 4L1.575 12.325l2.1-1.15L12 15.725l8.325-4.55l2.1 1.15zm0 4L1.575 16.325l2.1-1.15L12 19.725l8.325-4.55l2.1 1.15z"/></svg>',
+      } satisfies AdminNavCustom,
       access: {
         read: authenticated,
         update: authenticated,
@@ -226,6 +232,7 @@ export const config = buildConfig({
       admin: {
         ...defaultJobsCollection.admin,
         hidden: false,
+        group: AdminGroup.Settings,
         baseFilter: scopeJobsList,
         components: {
           ...defaultJobsCollection.admin?.components,

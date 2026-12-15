@@ -1,0 +1,1 @@
+export { LegalAttributionsBlockRenderer } from './Fetcher'

@@ -5,6 +5,7 @@ import { BlockSlug } from '@/types/blocks'
 
 import { LegalAttributionsBlockRenderer } from './LegalAttributionsBlock/Renderer'
 import { LegalPublisherInformationBlockRenderer } from './LegalPublisherInformationBlock/Renderer'
+import { PostNavigationBlockRenderer } from './PostNavigationBlock/Renderer'
 import {
   SERVER_RENDERED_BLOCK_SLUGS,
   type ServerRenderedBlockSlug,
@@ -15,6 +16,7 @@ export type RenderedBlocks = Record<string, ReactNode>
 const RENDERERS: Record<ServerRenderedBlockSlug, ElementType> = {
   [BlockSlug.LegalPublisherInformation]: LegalPublisherInformationBlockRenderer,
   [BlockSlug.LegalAttributions]: LegalAttributionsBlockRenderer,
+  [BlockSlug.PostNavigation]: PostNavigationBlockRenderer,
 }
 
 interface LexicalNode {

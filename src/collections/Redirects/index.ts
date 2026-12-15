@@ -2,7 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { anyone } from '@/lib/access/anyone'
 import { authenticated } from '@/lib/access/authenticated'
-import { AdminGroup } from '@/types/admin-panel'
+import { AdminGroup, type AdminNavCustom } from '@/types/admin-panel'
 import { CollectionSlug } from '@/types/collections'
 
 import {
@@ -44,6 +44,10 @@ export const REDIRECT_STATUS_CODES = [
  */
 export const Redirects: CollectionConfig<CollectionSlug['Redirects']> = {
   slug: CollectionSlug.Redirects,
+  custom: {
+    navIcon:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M9.875 18.125Q9 17.25 9 16t.875-2.125T12 13t2.125.875T15 16t-.875 2.125T12 19t-2.125-.875M4.075 12q.35-2.975 2.6-4.988T11.975 5q1.825 0 3.375.738T18 7.75V5h2v7h-7v-2h4.2q-.8-1.35-2.162-2.175T12 7Q9.8 7 8.125 8.425T6.1 12z"/></svg>',
+  } satisfies AdminNavCustom,
   labels: {
     singular: 'Redirect',
     plural: 'Redirects',

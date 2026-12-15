@@ -13,20 +13,34 @@ import type { HighlightBoxBlock as HighlightBoxBlockData } from '@/types/payload
 type HighlightBoxProps = {
   className?: string
   highlightedCode?: HighlightedCodeMap
-} & Pick<HighlightBoxBlockData, 'content'>
+} & Pick<HighlightBoxBlockData, 'content' | 'title'>
 
 /**
- * Presentational bg-colored box. Synchronous and free of server-only
- * imports, so it can be used both by an async Server Component wrapper and
- * as a `RichText` block converter — the latter runs on the client, where
- * `async` components cannot render.
+ * A primary-tinted callout with an optional mono label above its text. Synchronous and free of
+ * server-only imports: `RichText` renders it on the client, where async components can't render.
  */
 export const HighlightBox = ({
   className,
+  title,
   content,
   highlightedCode,
 }: HighlightBoxProps): JSX.Element => (
-  <div className={cn(['rounded-lg border-l-4 border-primary bg-muted p-4', className])}>
-    <RichText data={content} enableGutter={false} highlightedCode={highlightedCode} />
-  </div>
+  <aside
+    aria-label={title || undefined}
+    className={cn([
+      'my-8 rounded-md border border-primary/30 bg-primary/5 px-6 py-5 dark:bg-primary/15',
+      className,
+    ])}
+  >
+    {title && (
+      <p className="mt-0 mb-3 font-mono text-xs font-bold tracking-widest text-primary uppercase dark:text-primary-300">
+        {title}
+      </p>
+    )}
+    <RichText
+      data={content}
+      highlightedCode={highlightedCode}
+      className="text-sm [&_blockquote]:text-foreground [&_li]:my-1.5 [&_ol]:my-0 [&_p]:my-2 [&_ul]:my-0"
+    />
+  </aside>
 )

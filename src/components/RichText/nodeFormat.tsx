@@ -84,9 +84,9 @@ const LTR =
   '\u00F8-\u02B8\u0300-\u0590\u0800-\u1FFF\u200E\u2C00-\uFB1C' +
   '\uFE00-\uFE6F\uFEFD-\uFFFF'
 
-export const RTL_REGEX = new RegExp(`^[^${LTR}]*[${RTL}]`) // eslint-disable-line no-misleading-character-class
+export const RTL_REGEX = new RegExp(`^[^${LTR}]*[${RTL}]`)
 
-export const LTR_REGEX = new RegExp(`^[^${RTL}]*[${LTR}]`) // eslint-disable-line no-misleading-character-class
+export const LTR_REGEX = new RegExp(`^[^${RTL}]*[${LTR}]`)
 
 export const TEXT_TYPE_TO_FORMAT = {
   bold: IS_BOLD,

@@ -1,1 +1,3 @@
-export { ResumeContactBlockRenderer } from './Renderer'
+export { ResumeContactBlockRenderer } from './Fetcher'
+
+export { ResumeContactBlockView } from './View'

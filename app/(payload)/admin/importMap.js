@@ -45,8 +45,9 @@ import { default as default_359d7db5811a6351a1432a3c0a7d6c1b } from '@/blocks/Le
 import { default as default_394968cb3b5f686086c068a60b66bf1f } from '@/blocks/LegalPublisherInformationBlock/AdminInfo'
 import { AltField as AltField_24f51e17ebe211ea3e1b6c287f79c7cc } from '@/collections/MediaImages/components'
 import { UnsplashSearch as UnsplashSearch_5e5cb6c43e4b5799bbd5217d983bc5d0 } from '@/components/AdminPanel/UnsplashSearch'
+import { PixabayImageSearch as PixabayImageSearch_c2e78fd78708b4d32186b9260193f74e } from '@/components/AdminPanel/PixabaySearch'
 import { MediaScopeTabs as MediaScopeTabs_4629bc42a060e6d23d7d57d776e5da7b } from '@/components/AdminPanel/MediaScopeTabs'
-import { default as default_390597f1ad60ab95e5b4fbebc846ccb5 } from '@/fields/SVGUpload/components/FieldComponent'
+import { PixabayVideoSearch as PixabayVideoSearch_c2e78fd78708b4d32186b9260193f74e } from '@/components/AdminPanel/PixabaySearch'
 import { default as default_ee50e315ea91373bea7c5cab35816793 } from '@/fields/BilingualRichText/components/TranslateControls'
 import { TitleCell as TitleCell_3a407bf736e5866813b6184057396d3e } from '@/collections/ResumeSkills/components/TitleCell'
 import { Cell as Cell_822978a92ed8f57ad8d5da5db15f09dd } from '@/fields/SkillType/components/Cell'
@@ -56,6 +57,7 @@ import { GroupByHeaderBadges as GroupByHeaderBadges_ff1dc17fea8e3507af5452096af3
 import { ForceGroupBySkillType as ForceGroupBySkillType_19da1e13afc1255c00379678224e5507 } from '@/fields/SkillType/components/ForceGroupBySkillType'
 import { default as default_6abfbdc3466373553cbf5f8485b78c82 } from '@/collections/ResumeSkills/components/AdjustListViewColumnWIdths'
 import { TitleCell as TitleCell_eab0adc6b2c3bb5719752856cbc2ffde } from '@/collections/ResumeSkillTags/components/TitleCell'
+import { default as default_390597f1ad60ab95e5b4fbebc846ccb5 } from '@/fields/SVGUpload/components/FieldComponent'
 import { RebuildReferenceIndexAction as RebuildReferenceIndexAction_73334c0b3cf635ea89bcc593b7aa7857 } from '@/components/AdminPanel/RebuildReferenceIndexAction'
 import { JobsQueueTabs as JobsQueueTabs_507e78068112f224b6312ac61b483f9c } from '@/components/AdminPanel/JobsQueueTabs'
 import { default as default_eab0cf681484e45124c7c61673362c49 } from '@/fields/Template/Components/FieldComponent'
@@ -128,8 +130,9 @@ export const importMap = {
   "@/blocks/LegalPublisherInformationBlock/AdminInfo#default": default_394968cb3b5f686086c068a60b66bf1f,
   "@/collections/MediaImages/components#AltField": AltField_24f51e17ebe211ea3e1b6c287f79c7cc,
   "@/components/AdminPanel/UnsplashSearch#UnsplashSearch": UnsplashSearch_5e5cb6c43e4b5799bbd5217d983bc5d0,
+  "@/components/AdminPanel/PixabaySearch#PixabayImageSearch": PixabayImageSearch_c2e78fd78708b4d32186b9260193f74e,
   "@/components/AdminPanel/MediaScopeTabs#MediaScopeTabs": MediaScopeTabs_4629bc42a060e6d23d7d57d776e5da7b,
-  "@/fields/SVGUpload/components/FieldComponent#default": default_390597f1ad60ab95e5b4fbebc846ccb5,
+  "@/components/AdminPanel/PixabaySearch#PixabayVideoSearch": PixabayVideoSearch_c2e78fd78708b4d32186b9260193f74e,
   "@/fields/BilingualRichText/components/TranslateControls#default": default_ee50e315ea91373bea7c5cab35816793,
   "@/collections/ResumeSkills/components/TitleCell#TitleCell": TitleCell_3a407bf736e5866813b6184057396d3e,
   "@/fields/SkillType/components/Cell#Cell": Cell_822978a92ed8f57ad8d5da5db15f09dd,
@@ -139,6 +142,7 @@ export const importMap = {
   "@/fields/SkillType/components/ForceGroupBySkillType#ForceGroupBySkillType": ForceGroupBySkillType_19da1e13afc1255c00379678224e5507,
   "@/collections/ResumeSkills/components/AdjustListViewColumnWIdths#default": default_6abfbdc3466373553cbf5f8485b78c82,
   "@/collections/ResumeSkillTags/components/TitleCell#TitleCell": TitleCell_eab0adc6b2c3bb5719752856cbc2ffde,
+  "@/fields/SVGUpload/components/FieldComponent#default": default_390597f1ad60ab95e5b4fbebc846ccb5,
   "@/components/AdminPanel/RebuildReferenceIndexAction#RebuildReferenceIndexAction": RebuildReferenceIndexAction_73334c0b3cf635ea89bcc593b7aa7857,
   "@/components/AdminPanel/JobsQueueTabs#JobsQueueTabs": JobsQueueTabs_507e78068112f224b6312ac61b483f9c,
   "@/fields/Template/Components/FieldComponent#default": default_eab0cf681484e45124c7c61673362c49,

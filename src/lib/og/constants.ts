@@ -4,6 +4,9 @@ export const OG_IMAGE_PATH = '/api/og-image'
 // Background when neither the document nor Site Settings has one: the email dither, cropped to size.
 export const OG_BACKGROUND_FALLBACK_PATH = '/og-background-fallback.webp'
 
+// The validator's card shows this screenshot of it (captured from its Storybook story).
+export const OG_RESUME_VALIDATOR_SCREENSHOT_PATH = '/og/resume-validator.webp'
+
 export const OG_SIZE = {
   width: 1200,
   height: 630,

@@ -10,7 +10,7 @@ import { authenticated } from '@/lib/access/authenticated'
 import { forbidden } from '@/lib/access/forbidden'
 import { generateContentURL } from '@/lib/generateContentURL'
 import { routeIndexHooks } from '@/lib/payloadHooks/routeIndexHooks'
-import { AdminGroup } from '@/types/admin-panel'
+import { AdminGroup, type AdminNavCustom } from '@/types/admin-panel'
 import { CollectionSlug } from '@/types/collections'
 
 import { revalidateResumeDocumentHooks } from './hooks/revalidateResumeDocument'
@@ -47,6 +47,10 @@ const routeIndexHook = routeIndexHooks(CollectionSlug.ResumeDocuments)
 
 export const ResumeDocuments: CollectionConfig<CollectionSlug['ResumeDocuments']> = {
   slug: CollectionSlug.ResumeDocuments,
+  custom: {
+    navIcon:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M7 17h7v-2H7zm0-4h10v-2H7zm0-4h10V7H7zM3 21V3h18v18zm2-2h14V5H5zm0 0V5z"/></svg>',
+  } satisfies AdminNavCustom,
   labels: {
     singular: 'Document',
     plural: 'Documents',

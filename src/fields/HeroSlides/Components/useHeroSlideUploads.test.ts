@@ -6,6 +6,8 @@ import { useHeroSlideUploads } from './useHeroSlideUploads'
 
 const uploadHeroSlideMediaMock = vi.fn()
 const importPhotoMock = vi.fn()
+const importPixabayImageMock = vi.fn()
+const importPixabayVideoMock = vi.fn()
 const toastErrorMock = vi.fn()
 
 vi.mock('@payloadcms/ui', () => ({
@@ -26,6 +28,11 @@ vi.mock('@/lib/unsplash/importPhoto', () => ({
   importPhoto: (...args: unknown[]) => importPhotoMock(...args),
 }))
 
+vi.mock('@/lib/pixabay/import', () => ({
+  importPixabayImage: (...args: unknown[]) => importPixabayImageMock(...args),
+  importPixabayVideo: (...args: unknown[]) => importPixabayVideoMock(...args),
+}))
+
 const buildMutators = () => ({
   addRow: vi.fn(),
   replaceRow: vi.fn(),
@@ -37,6 +44,8 @@ const buildMutators = () => ({
 afterEach(() => {
   uploadHeroSlideMediaMock.mockReset()
   importPhotoMock.mockReset()
+  importPixabayImageMock.mockReset()
+  importPixabayVideoMock.mockReset()
   toastErrorMock.mockReset()
 })
 
@@ -268,5 +277,80 @@ describe('useHeroSlideUploads', () => {
     })
     expect(mutators.replaceRow).not.toHaveBeenCalled()
     expect(toastErrorMock).toHaveBeenCalledWith('Unsplash import failed.')
+  })
+
+  it('imports a Pixabay video as a video slide', async () => {
+    importPixabayVideoMock.mockResolvedValue({ id: 'vid-pixabay-1', url: '/media/pixabay-8.mp4' })
+    const mutators = buildMutators()
+
+    const { result } = renderHook(() => useHeroSlideUploads(mutators))
+
+    await act(async () => {
+      await result.current.importPixabayMedia('video', '8', 1)
+    })
+
+    expect(importPixabayVideoMock).toHaveBeenCalledWith({ id: '8' })
+    expect(importPixabayImageMock).not.toHaveBeenCalled()
+    expect(mutators.addRow.mock.calls[0]?.[0]).toMatchObject({
+      rowIndex: 1,
+      subFieldState: { slideType: { value: 'video' } },
+    })
+    expect(mutators.replaceRow.mock.calls[0]?.[0]).toMatchObject({
+      rowIndex: 1,
+      subFieldState: { media: { value: { relationTo: 'videos', value: 'vid-pixabay-1' } } },
+    })
+    expect(mutators.cacheThumbnail).toHaveBeenCalledWith(
+      { id: 'vid-pixabay-1', url: '/media/pixabay-8.mp4' },
+      'video',
+    )
+  })
+
+  it('imports a Pixabay image and rolls back when the import fails', async () => {
+    importPixabayImageMock.mockRejectedValue(new Error('Pixabay has no image 5.'))
+    const mutators = buildMutators()
+
+    const { result } = renderHook(() => useHeroSlideUploads(mutators))
+
+    await act(async () => {
+      await result.current.importPixabayMedia('image', '5', 0)
+    })
+
+    expect(importPixabayImageMock).toHaveBeenCalledWith({ id: '5' })
+    expect(mutators.removeRow).toHaveBeenCalledWith({ rowIndex: 0 })
+    expect(toastErrorMock).toHaveBeenCalledWith('Pixabay has no image 5.')
+  })
+
+  it('replaces the existing row in place without a placeholder row in replace mode', async () => {
+    importPhotoMock.mockResolvedValue({ id: 'img-2', url: '/media/2.webp' })
+    const mutators = buildMutators()
+
+    const { result } = renderHook(() => useHeroSlideUploads(mutators))
+
+    await act(async () => {
+      await result.current.importUnsplashPhoto('photo-2', 1, 'replace')
+    })
+
+    expect(mutators.addRow).not.toHaveBeenCalled()
+    expect(mutators.replaceRow.mock.calls[0]?.[0]).toMatchObject({
+      rowIndex: 1,
+      subFieldState: { media: { value: { relationTo: 'images', value: 'img-2' } } },
+    })
+  })
+
+  it('keeps the existing row when a replace fails', async () => {
+    uploadHeroSlideMediaMock.mockRejectedValue(new Error('Upload failed.'))
+    const mutators = buildMutators()
+
+    const { result } = renderHook(() => useHeroSlideUploads(mutators))
+
+    await act(async () => {
+      await result.current.uploadFile('video', file, 2, 'replace')
+    })
+
+    expect(mutators.addRow).not.toHaveBeenCalled()
+    expect(mutators.removeRow).not.toHaveBeenCalled()
+    expect(mutators.replaceRow).not.toHaveBeenCalled()
+    expect(toastErrorMock).toHaveBeenCalledWith('Upload failed.')
+    expect(mutators.setBackgroundProcessing).toHaveBeenLastCalledWith(false)
   })
 })

@@ -47,10 +47,12 @@ const SEED_ROUTINES: Record<SeedableCollection, SeedRoutine> = {
   },
   posts: {
     seed: async (payload, count, onProgress) => {
-      const { created } = await seedPosts(payload, count, onProgress)
+      const { created, kitchenSink } = await seedPosts(payload, count, onProgress)
 
       return {
         'posts created': created,
+        'kitchen sink created': kitchenSink === 'created' ? 1 : 0,
+        'kitchen sink refreshed': kitchenSink === 'updated' ? 1 : 0,
       }
     },
     clean: async (payload, onProgress) => {
@@ -58,7 +60,7 @@ const SEED_ROUTINES: Record<SeedableCollection, SeedRoutine> = {
 
       return {
         'posts deleted': deleted,
-        'images deleted': deletedMedia,
+        'media deleted': deletedMedia,
       }
     },
   },
