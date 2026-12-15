@@ -85,17 +85,9 @@ export const HeroMedia = ({
         </DuoTone>
       )}
 
-      {/*{hasVisual && (*/}
-      {/*  // Keeps the white header readable over bright patches of the media.*/}
-      {/*  <div*/}
-      {/*    aria-hidden*/}
-      {/*    className="pointer-events-none absolute inset-x-0 top-0 z-20 h-60 bg-ease-to-b from-primary/70 to-transparent"*/}
-      {/*  />*/}
-      {/*)}*/}
-
       {/* The visual is always the blue duotone or the brand surface, so text on it is white in both themes. */}
       {children && (
-        <div className="relative z-30 w-full [--color-foreground:var(--color-white)]">
+        <div className="relative z-30 w-full text-white [--color-foreground:var(--color-white)]">
           {children}
         </div>
       )}

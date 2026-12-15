@@ -28,7 +28,8 @@ export const PostHeroHeader = ({
 }: PostHeroHeaderProps): JSX.Element => (
   <div
     className={cn([
-      'pt-40 pb-16',
+      // follows the theme over its own gradient instead of the hero's white
+      'pt-40 pb-16 text-foreground',
       'bg-ease-to-b from-transparent to-background/65 dark:to-primary/45',
     ])}
   >
