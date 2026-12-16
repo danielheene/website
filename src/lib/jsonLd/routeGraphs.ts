@@ -1,3 +1,4 @@
+import { isString } from 'lodash-es'
 import type { ImageObjectLeaf, PersonLeaf, Thing } from 'schema-dts'
 
 import { RESUME_PAGE_SLUG } from '@/collections/Pages/constants'
@@ -5,16 +6,17 @@ import { generateContentURL } from '@/lib/generateContentURL'
 import { isNonNullObject } from '@/lib/isNonNullObject'
 import { isMediaFile } from '@/lib/typeGuards'
 import { CollectionSlug } from '@/types/collections'
+import type { MediaAudio } from '@/types/payload'
 
 import { generateBlog } from './generateBlog'
-import { generateBlogPosting } from './generateBlogPosting'
+import { type BlogPostingAudio, generateBlogPosting } from './generateBlogPosting'
 import { type BreadcrumbItem, generateBreadcrumbList } from './generateBreadcrumbList'
 import { generateCreativeWork } from './generateCreativeWork'
 import { type DocumentFile, generateDigitalDocument } from './generateDigitalDocument'
 import { generateItemList } from './generateItemList'
 import { generateOccupation } from './generateOccupation'
 import { generateWebPage } from './generateWebPage'
-import { jsonLdIds } from './ids'
+import { absoluteUrl, jsonLdIds } from './ids'
 import { heroImageObjects, isImageLike, lexicalToText, toImageObject } from './imageObject'
 
 /**
@@ -212,7 +214,22 @@ export interface PostGraphInput {
   readingTime?: number | null
   /** The post's Open Graph card, made absolute. */
   ogImage: ImageObjectLeaf
+  /** The post's narration upload, populated or as an id. */
+  audio?: string | MediaAudio | null
 }
+
+/** The narration as the posting describes it; an unpopulated or url-less upload has none. */
+const postingAudio = (
+  file: PostGraphInput['audio'],
+  siteUrl: string,
+): BlogPostingAudio | undefined =>
+  file && !isString(file) && file.url
+    ? {
+        url: absoluteUrl(file.url, siteUrl),
+        mimeType: file.mimeType,
+        bytes: file.filesize,
+      }
+    : undefined
 
 /** A blog post, its page and its trail through the blog and primary topic. */
 export const postGraph = (post: PostGraphInput): Thing[] => {
@@ -254,6 +271,7 @@ export const postGraph = (post: PostGraphInput): Thing[] => {
       topics: topics.map(({ title }) => title),
       wordCount: post.wordCount,
       readingTime: post.readingTime,
+      audio: postingAudio(post.audio, post.siteUrl),
     }),
     generateBreadcrumbList(
       compact([

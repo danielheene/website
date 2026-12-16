@@ -9,7 +9,7 @@ import { cn } from 'tailwind-variants'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { RESUME_PAGE_SLUG } from '@/collections/Pages/constants'
-import { ArticleLayout } from '@/components/ArticleLayout'
+import { ArticleLayout, type ArticleLayoutProps } from '@/components/ArticleLayout'
 import { Headline } from '@/components/Headline'
 import { HeroMedia } from '@/components/HeroMedia'
 import { PageFallback } from '@/components/PageFallback'
@@ -22,13 +22,13 @@ import {
   fetchResumeSkillTagsCached,
 } from '@/lib/fetchers'
 import { fetchPageBySlug } from '@/lib/fetchers/fetchPageBySlug'
+import { generateContentURL } from '@/lib/generateContentURL'
 import { generateMeta } from '@/lib/generateMeta'
 import { careerGraph, JsonLd, pageGraph } from '@/lib/jsonLd'
 import { isEmptyValue } from '@/lib/lexical/isEmptyValue'
 import { placeholderParams } from '@/lib/placeholderParams'
 import { highlightRichText } from '@/lib/shiki/highlightRichText'
 import { CollectionSlug } from '@/types/collections'
-import type { LinkGroupData } from '@/types/payload'
 import { PAGE_LAYOUT } from '@/types/select-options'
 
 export async function generateStaticParams() {
@@ -80,10 +80,10 @@ async function Page({ params }: SlugPageProps) {
 
   if (!page) notFound()
 
-  const { title, layout, hero, richText, sections, links } = page
-  // SAFETY: the fetcher reduces localized fields to one language, which only
-  // changes the static type; the stored link group has the LinkGroupData shape.
-  const linkGroup = links as LinkGroupData
+  const { title, layout, hero, richText, sections, sidebar } = page
+  // SAFETY: the fetcher reduces localized fields to one language, which only changes the static
+  // type; the stored sidebar blocks have the generated shape.
+  const sidebarBlocks = sidebar as ArticleLayoutProps['sidebar']
 
   // Only the resume page gets the section navigation. Same extraction
   // `RenderBlocks` runs, so these ids match the rendered anchors.
@@ -145,7 +145,6 @@ async function Page({ params }: SlugPageProps) {
             <Suspense fallback={<div className="h-24 animate-pulse rounded-lg bg-muted" />}>
               <RichText
                 data={hero.content}
-                enableGutter={false}
                 enableProse={false}
                 highlightedCode={highlightedHeroCode}
                 eagerImages
@@ -174,7 +173,11 @@ async function Page({ params }: SlugPageProps) {
       {layout === PAGE_LAYOUT.SECTIONS ? (
         <RenderBlocks blocks={sections ?? []} />
       ) : (
-        <ArticleLayout content={richText} links={linkGroup} />
+        <ArticleLayout
+          content={richText}
+          sidebar={sidebarBlocks}
+          currentHref={generateContentURL({ collection: CollectionSlug.Pages, slug })}
+        />
       )}
 
       {/*{draft && <LivePreviewListener />}*/}

@@ -1,26 +1,25 @@
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { draftMode } from 'next/headers'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
-import { format } from 'date-fns'
-
-import { ArticleLayout } from '@/components/ArticleLayout'
+import { ArticleLayout, type ArticleLayoutProps } from '@/components/ArticleLayout'
 import { HeroMedia } from '@/components/HeroMedia'
 import { PageFallback } from '@/components/PageFallback'
 import { postAudioSection } from '@/components/PostAudio'
+import { PostHeroHeader } from '@/components/PostHero'
+import { PostMeta } from '@/components/PostMeta'
 import { PUBLISHED_OR_UNVERSIONED_WHERE } from '@/lib/access/publishedWhere'
 import { fetchPostBySlug } from '@/lib/fetchers/fetchPostBySlug'
+import { generateContentURL } from '@/lib/generateContentURL'
 import { generateMeta } from '@/lib/generateMeta'
 import { isNonNullObject } from '@/lib/isNonNullObject'
 import { JsonLd, pixels, postGraph } from '@/lib/jsonLd'
 import { ogImageMetadata } from '@/lib/og/ogImageMetadata'
 import { placeholderParams } from '@/lib/placeholderParams'
 import { CollectionSlug } from '@/types/collections'
-import { LinkGroupData } from '@/types/payload'
 
 export async function generateStaticParams() {
   const payload = await getPayload({
@@ -64,18 +63,16 @@ async function BlogPost({ params }: PageProps<'/blog/post/[slug]'>) {
 
   if (!post) return notFound()
 
-  const { title, content, hero, createdAt, updatedAt, topics, links } = post
-  // SAFETY: the fetcher reduces localized fields to one language, which only
-  // changes the static type; the stored link group has the LinkGroupData shape.
-  const linkGroup = links as LinkGroupData
+  const { title, content, hero, createdAt, updatedAt, topics, sidebar } = post
+  // SAFETY: the fetcher reduces localized fields to one language, which only changes the static
+  // type; the stored sidebar blocks have the generated shape.
+  const sidebarBlocks = sidebar as ArticleLayoutProps['sidebar']
   const baseUrl = process.env.SERVER_URL
 
   // topics are a polymorphic hasMany relation — only populated entries are usable
   const topicList = (topics ?? [])
     .map(({ value }) => value)
     .filter((value) => isNonNullObject(value))
-
-  const primaryTopic = topicList[0]
 
   const ogImage = ogImageMetadata(
     {
@@ -98,6 +95,7 @@ async function BlogPost({ params }: PageProps<'/blog/post/[slug]'>) {
     topics,
     wordCount: post.wordCount,
     readingTime: post.readingTime,
+    audio: post.audio?.file,
     ogImage: {
       '@type': 'ImageObject',
       url: new URL(ogImage.url, baseUrl).href,
@@ -113,76 +111,21 @@ async function BlogPost({ params }: PageProps<'/blog/post/[slug]'>) {
       <div className="flex flex-1 items-center justify-center">
         <section className="w-full">
           <HeroMedia fallbackAlt={title} slides={hero?.slides}>
-            <div className="bg-ease-to-t from-primary/30 to-transparent pt-40 pb-16">
-              <div className="container flex flex-col items-center gap-8 text-center">
-                <nav aria-label="breadcrumb">
-                  <ol className="flex flex-wrap items-center justify-center gap-1.5 text-sm wrap-break-word text-white/70 sm:gap-2.5">
-                    <li className="inline-flex items-center gap-1.5">
-                      <Link
-                        className="inline-flex min-h-6 items-center transition-colors hover:text-white"
-                        href="/blog"
-                      >
-                        Blog
-                      </Link>
-                    </li>
-                    {primaryTopic && (
-                      <>
-                        <li aria-hidden="true" className="[&>svg]:size-3.5">
-                          /
-                        </li>
-                        <li className="inline-flex items-center gap-1.5">
-                          <Link
-                            className="inline-flex min-h-6 items-center transition-colors hover:text-white"
-                            href={`/blog/${primaryTopic.slug}`}
-                          >
-                            {primaryTopic.title}
-                          </Link>
-                        </li>
-                      </>
-                    )}
-                  </ol>
-                </nav>
-                <div className="flex w-full max-w-5xl flex-col gap-5">
-                  <div className="flex items-center justify-center gap-2.5 font-mono text-sm font-semibold text-white/80">
-                    <time dateTime={createdAt}>{format(createdAt, 'MMMM d, yyyy')}</time>
-                    {!!post.readingTime && post.readingTime > 0 && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span>{post.readingTime} min read</span>
-                      </>
-                    )}
-                  </div>
-                  <h1 className="font-mono text-[2.5rem] leading-[1.1] font-semibold text-balance md:text-6xl lg:text-7xl">
-                    {title}
-                  </h1>
-                  {post.meta?.description && (
-                    <p className="text-xl leading-[1.4] text-pretty text-white/80">
-                      {post.meta.description}
-                    </p>
-                  )}
-                  {topicList.length > 0 && (
-                    <ul className="flex flex-wrap items-center justify-center gap-2">
-                      {topicList.map((topic) => (
-                        <li key={topic.id}>
-                          <Link
-                            href={`/blog/${topic.slug}`}
-                            className="rounded-full border border-white/25 bg-white/10 px-3 py-1 font-mono text-xs backdrop-blur-sm transition-colors hover:bg-white/20"
-                          >
-                            {topic.title}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </div>
-            </div>
+            <PostHeroHeader title={title} description={post.meta?.description} topics={topicList} />
           </HeroMedia>
 
           <ArticleLayout
+            meta={
+              <PostMeta
+                className="mb-10 border-b border-border pb-4"
+                createdAt={createdAt}
+                readingTime={post.readingTime}
+              />
+            }
             sidebarLead={postAudioSection(post.audio?.file)}
             content={content}
-            links={linkGroup}
+            sidebar={sidebarBlocks}
+            currentHref={generateContentURL({ collection: CollectionSlug.BlogPosts, slug })}
             emptyMessage="This post has no content yet."
           />
         </section>

@@ -33,13 +33,14 @@ export const Entry = memo(function ResumeProjectsSectionEntry({
           </Headline>
         )}
         {title && (
-          <Headline variant="section" className="line-height-1 text-3xl text-primary">
+          <Headline
+            variant="section"
+            className="line-height-1 text-3xl text-primary dark:text-primary-300"
+          >
             {title}
           </Headline>
         )}
-        {description && (
-          <RichText data={description} enableGutter={false} className="order-3 mt-16" />
-        )}
+        {description && <RichText data={description} className="order-3 mt-16" />}
       </div>
       {images?.[0]?.value && <Image image={images[0].value} odd={!!(index % 2)} />}
     </article>

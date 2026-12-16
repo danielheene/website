@@ -5,7 +5,6 @@ import { NextConfig } from 'next'
 import { PHASE_DEVELOPMENT_SERVER, type PHASE_TYPE } from 'next/constants'
 import { withPayload } from '@payloadcms/next/withPayload'
 
-import bundleAnalyzer from '@next/bundle-analyzer'
 import z from 'zod'
 
 import { envSchema } from '@/types/environment'
@@ -203,12 +202,7 @@ export default async function buildConfig(phase: PHASE_TYPE): Promise<NextConfig
     }),
   }
 
-  const withBundleAnalyzer = bundleAnalyzer({
-    enabled: process.env.ANALYZE === 'true',
-    openAnalyzer: process.env.CI !== 'true',
-  })
-
-  return withPayload(withBundleAnalyzer(nextConfig), {
+  return withPayload(nextConfig, {
     devBundleServerPackages: false,
   })
 }

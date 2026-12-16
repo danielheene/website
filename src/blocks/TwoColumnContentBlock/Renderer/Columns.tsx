@@ -49,8 +49,8 @@ export const Columns = ({
         className,
       )}
     >
-      <RichText data={contentLeft} enableGutter={false} highlightedCode={highlightedLeft} />
-      <RichText data={contentRight} enableGutter={false} highlightedCode={highlightedRight} />
+      <RichText data={contentLeft} highlightedCode={highlightedLeft} />
+      <RichText data={contentRight} highlightedCode={highlightedRight} />
     </div>
   )
 }

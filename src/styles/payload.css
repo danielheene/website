@@ -250,7 +250,8 @@
     }
   }
 
-  /* The icon picker and the Unsplash search are a search+grid, not a form needing the usual drawer
+  /* The icon picker and the stock media searches (Unsplash, Pixabay) are a
+   * search+grid, not a form needing the usual drawer
    * near-full-width panel — narrowed to a third of the viewport so it reads
    * as a docked panel rather than covering the page, while still scaling
    * with the window. min-width keeps the icon grid and collection tabs from
@@ -261,7 +262,7 @@
    * (cascade layers included) can outrank on its own.
    */
   .icon-picker-drawer .drawer__content,
-  .unsplash-search-drawer .drawer__content {
+  .stock-search-drawer .drawer__content {
     width: 33% !important;
     min-width: 475px !important;
   }
@@ -275,7 +276,7 @@
    * than being pinned to the drawer height.
    */
   .icon-picker-drawer .drawer__content-children,
-  .unsplash-search-drawer .drawer__content-children {
+  .stock-search-drawer .drawer__content-children {
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -294,7 +295,7 @@
    * drawer edge.
    */
   .icon-picker-drawer .drawer__content-children > div:not(.drawer__header),
-  .unsplash-search-drawer .drawer__content-children > div:not(.drawer__header) {
+  .stock-search-drawer .drawer__content-children > div:not(.drawer__header) {
     padding-bottom: 50px;
   }
 

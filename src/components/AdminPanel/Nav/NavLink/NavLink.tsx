@@ -10,18 +10,12 @@ import './NavLink.styles.css'
 
 import { cn } from 'tailwind-variants'
 
-import { Icon } from '@/components/Icon'
 import { Tooltip } from '@/components/Tooltip'
-import { AdminNavigationTypeValue } from '@/types/admin-panel'
-import { CollectionSlugValue } from '@/types/collections'
-import { GlobalSlugValue } from '@/types/globals'
 
-interface NavLinkProps {
-  slug: CollectionSlugValue | GlobalSlugValue
-  type: AdminNavigationTypeValue
-  label: string
-  icon: string
-}
+import type { AdminNavEntry } from '../buildNavGroups'
+import { FALLBACK_NAV_ICON, navIconMask } from '../navIcon'
+
+type NavLinkProps = AdminNavEntry
 
 export const NavLink = ({ slug, type, label, icon }: NavLinkProps): JSX.Element => {
   const pathname = usePathname()
@@ -47,7 +41,11 @@ export const NavLink = ({ slug, type, label, icon }: NavLinkProps): JSX.Element 
         href={href}
         prefetch={false}
       >
-        <Icon className="nav-link__icon" name={icon} />
+        <span
+          aria-hidden
+          className="nav-link__icon"
+          style={{ maskImage: navIconMask(icon ?? FALLBACK_NAV_ICON) }}
+        />
         <span className="nav-link__label">{label}</span>
       </Link>
     </Tooltip>

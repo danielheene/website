@@ -4,15 +4,22 @@ import { AddressField } from '@/fields/Address'
 import { IconField } from '@/fields/Icon'
 import { SectionGroupField } from '@/fields/SectionGroup'
 import { authenticated } from '@/lib/access/authenticated'
+import {
+  dunsCodec,
+  taxNumberCodec,
+  validateBusinessId,
+  vatIdCodec,
+} from '@/lib/businessIdentifiers'
 import { translate } from '@/lib/i18n'
 import { generateResumeDocumentHook } from '@/lib/payloadHooks/global'
 import { revalidateGlobal } from '@/lib/payloadHooks/revalidateGlobal'
-import { AdminGroup } from '@/types/admin-panel'
+import { AdminGroup, type AdminNavCustom } from '@/types/admin-panel'
 import { CollectionSlug } from '@/types/collections'
 import { type GlobalData, GlobalSlug } from '@/types/globals'
 import type { GlobalUserSettings as GlobalUserSettingsType, PhoneNumberData } from '@/types/payload'
 import { LANGUAGE_CODE, LANGUAGE_PROFICIENCY } from '@/types/select-options'
 
+import { normalizeBusinessIdBeforeValidate } from './hooks/normalizeBusinessIdBeforeValidate'
 import { trimValueBeforeValidate } from './hooks/trimValueBeforeValidate'
 import {
   formatPhoneNumber,
@@ -23,6 +30,10 @@ import {
 
 export const GlobalUserSettings: GlobalConfig<GlobalSlug['GlobalUserSettings']> = {
   slug: GlobalSlug.GlobalUserSettings,
+  custom: {
+    navIcon:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M14 21v-3.075l5.525-5.5q.225-.225.5-.325t.55-.1q.3 0 .575.113t.5.337l.925.925q.2.225.313.5t.112.55t-.1.563t-.325.512l-5.5 5.5zM4 20v-2.8q0-.85.438-1.562T5.6 14.55q1.55-.775 3.15-1.162T12 13q.925 0 1.825.113t1.8.362L12 17.1V20zm16.575-4.6l.925-.975l-.925-.925l-.95.95zm-11.4-4.575Q8 9.65 8 8t1.175-2.825T12 4t2.825 1.175T16 8t-1.175 2.825T12 12t-2.825-1.175"/></svg>',
+  } satisfies AdminNavCustom,
   label: 'Global User Settings',
   access: {
     read: authenticated,
@@ -273,8 +284,10 @@ export const GlobalUserSettings: GlobalConfig<GlobalSlug['GlobalUserSettings']> 
                       name: 'taxID',
                       label: 'Tax ID',
                       type: 'text',
+                      validate: (value: string | null | undefined) =>
+                        validateBusinessId(taxNumberCodec, value),
                       hooks: {
-                        beforeValidate: [trimValueBeforeValidate],
+                        beforeValidate: [normalizeBusinessIdBeforeValidate(taxNumberCodec)],
                       },
                       admin: {
                         width: '33.3%',
@@ -284,8 +297,10 @@ export const GlobalUserSettings: GlobalConfig<GlobalSlug['GlobalUserSettings']> 
                       name: 'vatID',
                       label: 'VAT ID',
                       type: 'text',
+                      validate: (value: string | null | undefined) =>
+                        validateBusinessId(vatIdCodec, value),
                       hooks: {
-                        beforeValidate: [trimValueBeforeValidate],
+                        beforeValidate: [normalizeBusinessIdBeforeValidate(vatIdCodec)],
                       },
                       admin: {
                         width: '33.3%',
@@ -295,8 +310,10 @@ export const GlobalUserSettings: GlobalConfig<GlobalSlug['GlobalUserSettings']> 
                       name: 'duns',
                       label: 'DUNS',
                       type: 'text',
+                      validate: (value: string | null | undefined) =>
+                        validateBusinessId(dunsCodec, value),
                       hooks: {
-                        beforeValidate: [trimValueBeforeValidate],
+                        beforeValidate: [normalizeBusinessIdBeforeValidate(dunsCodec)],
                       },
                       admin: {
                         width: '33.3%',

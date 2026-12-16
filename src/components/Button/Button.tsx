@@ -13,8 +13,8 @@ export const buttonStyles = tv({
     'text-md font-mono font-medium whitespace-nowrap text-(--button-text-color) uppercase',
     'bg-(--button-background-color) bg-clip-padding',
     'border border-(--button-border-color)',
-    'cursor-pointer transition-all duration-300 outline-none select-none',
-    'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+    // no `outline-none`: keyboard focus shows the global `:focus-visible` outline (frontend.css)
+    'cursor-pointer transition-all duration-300 select-none',
     'not-aria-[haspopup]:active:translate-y-px',
     'disabled:pointer-events-none disabled:opacity-50',
     'aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20',
@@ -52,7 +52,6 @@ export const buttonStyles = tv({
         '[--button-text-color:var(--color-error-text)] hover:[--button-text-color:var(--color-error-text)]',
         '[--button-background-color:color-mix(in_oklch,var(--color-destructive)_10%,var(--color-background)_90%)] hover:[--button-background-color:color-mix(in_oklch,var(--color-destructive)_20%,var(--color-background)_80%)]',
         '[--button-border-color:color-mix(in_oklch,var(--color-destructive)_40%,var(--color-background)_60%)] hover:[--button-border-color:color-mix(in_oklch,var(--color-destructive)_60%,var(--color-background)_40%)]',
-        'focus-visible:ring-destructive/20',
       ],
       link: [
         '[--button-text-color:var(--color-foreground)] hover:[--button-text-color:var(--color-foreground)]',
@@ -75,7 +74,7 @@ export const buttonStyles = tv({
         'has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5',
       ],
       lg: [
-        'min-h-11 gap-1.5 px-4',
+        'min-h-11 gap-2 px-4',
         'has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
       ],
 

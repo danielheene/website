@@ -213,13 +213,14 @@ export const useHeroSlideFieldEditor = (props: ArrayFieldClientProps) => {
     [moveFieldRow, path],
   )
 
-  const { importingId, pendingRowIndex, importUnsplashPhoto, uploadFile } = useHeroSlideUploads({
-    addRow,
-    removeRow,
-    replaceRow,
-    setBackgroundProcessing,
-    cacheThumbnail,
-  })
+  const { importingId, pendingRowIndex, importUnsplashPhoto, importPixabayMedia, uploadFile } =
+    useHeroSlideUploads({
+      addRow,
+      removeRow,
+      replaceRow,
+      setBackgroundProcessing,
+      cacheThumbnail,
+    })
 
   const insertImage = useCallback(
     (rowIndex: number, doc: MediaImage) => {
@@ -292,6 +293,7 @@ export const useHeroSlideFieldEditor = (props: ArrayFieldClientProps) => {
     importingId,
     pendingRowIndex,
     importUnsplashPhoto,
+    importPixabayMedia,
     uploadFile,
     insertImage,
     insertVideo,

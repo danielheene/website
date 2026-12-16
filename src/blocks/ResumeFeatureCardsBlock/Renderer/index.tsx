@@ -56,11 +56,20 @@ const RESUME_FEATURE_CARDS: ResumeFeatureCardProps[] = [
   },
 ]
 
-export const ResumeFeatureCardsBlockRenderer = (
-  _props: ResumeFeatureCardsBlock,
-): JSX.Element | null => {
+type ResumeFeatureCardsBlockRendererProps = Partial<ResumeFeatureCardsBlock> & {
+  className?: string
+  /** A page section in its own container; inside rich text the column sets the width. */
+  contained?: boolean
+}
+
+export const ResumeFeatureCardsBlockRenderer = ({
+  className,
+  contained = true,
+}: ResumeFeatureCardsBlockRendererProps): JSX.Element | null => {
   return (
-    <section className="container py-16 sm:py-20">
+    <section
+      className={cn([contained ? 'container py-16 sm:py-20' : 'not-prose my-10', className])}
+    >
       <Reveal className="grid grid-cols-1 gap-8 xl:grid-cols-2">
         {RESUME_FEATURE_CARDS.map((card) => (
           <ResumeFeatureCard key={card.href} {...card} />

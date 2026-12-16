@@ -68,6 +68,11 @@ vi.mock('@/lib/unsplash/importPhoto', () => ({
   importPhoto: vi.fn(),
 }))
 
+vi.mock('@/lib/pixabay/import', () => ({
+  importPixabayImage: vi.fn(),
+  importPixabayVideo: vi.fn(),
+}))
+
 const fetchMock = vi.fn()
 
 describe('useHeroSlideFieldEditor', () => {

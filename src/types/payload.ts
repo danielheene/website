@@ -19,6 +19,7 @@ export type GeneratorFlag =
   | 'video-thumbnail'
   | 'document-thumbnail'
   | 'unsplash-import'
+  | 'pixabay-import'
   | 'seeded-dummy';
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -151,6 +152,9 @@ export interface Config {
     ResumeProjectsBlock: ResumeProjectsBlock;
     ResumeFeatureCardsBlock: ResumeFeatureCardsBlock;
     TrendingBlogPostsBlock: TrendingBlogPostsBlock;
+    PostNavigationBlock: PostNavigationBlock;
+    SidebarLinksBlock: SidebarLinksBlock;
+    SidebarNavMenuBlock: SidebarNavMenuBlock;
   };
   collections: {
     posts: BlogPostData;
@@ -160,14 +164,14 @@ export interface Config {
     'nav-menus': NavMenu;
     images: MediaImage;
     videos: MediaVideo;
-    files: MediaFile;
     audios: MediaAudio;
-    'resume-customers': ResumeCustomerData;
-    'resume-documents': ResumeDocumentData;
+    files: MediaFile;
     'resume-jobs': ResumeJobData;
-    'resume-projects': ResumeProjectData;
     'resume-skills': ResumeSkillData;
     'resume-skill-tags': ResumeSkillTagData;
+    'resume-customers': ResumeCustomerData;
+    'resume-projects': ResumeProjectData;
+    'resume-documents': ResumeDocumentData;
     'document-references': DocumentReference;
     redirects: Redirect;
     'payload-jobs': PayloadJob;
@@ -192,14 +196,14 @@ export interface Config {
     'nav-menus': NavMenusSelect<false> | NavMenusSelect<true>;
     images: ImagesSelect<false> | ImagesSelect<true>;
     videos: VideosSelect<false> | VideosSelect<true>;
-    files: FilesSelect<false> | FilesSelect<true>;
     audios: AudiosSelect<false> | AudiosSelect<true>;
-    'resume-customers': ResumeCustomersSelect<false> | ResumeCustomersSelect<true>;
-    'resume-documents': ResumeDocumentsSelect<false> | ResumeDocumentsSelect<true>;
+    files: FilesSelect<false> | FilesSelect<true>;
     'resume-jobs': ResumeJobsSelect<false> | ResumeJobsSelect<true>;
-    'resume-projects': ResumeProjectsSelect<false> | ResumeProjectsSelect<true>;
     'resume-skills': ResumeSkillsSelect<false> | ResumeSkillsSelect<true>;
     'resume-skill-tags': ResumeSkillTagsSelect<false> | ResumeSkillTagsSelect<true>;
+    'resume-customers': ResumeCustomersSelect<false> | ResumeCustomersSelect<true>;
+    'resume-projects': ResumeProjectsSelect<false> | ResumeProjectsSelect<true>;
+    'resume-documents': ResumeDocumentsSelect<false> | ResumeDocumentsSelect<true>;
     'document-references': DocumentReferencesSelect<false> | DocumentReferencesSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -564,6 +568,7 @@ export interface Page {
         | CodeBlock
         | FeatureCardsBlock
         | HighlightBoxBlock
+        | PostNavigationBlock
         | RichTextBlock
         | ResumeFeatureCardsBlock
         | TrendingBlogPostsBlock
@@ -575,7 +580,7 @@ export interface Page {
         | ResumeProjectsBlock
       )[]
     | null;
-  links?: LinkGroupData;
+  sidebar?: (SidebarLinksBlock | SidebarNavMenuBlock)[] | null;
   /**
    *
    *       This field group contains meta information for SEO purposes.
@@ -747,6 +752,10 @@ export interface MediaFile {
  * via the `definition` "HighlightBoxBlock".
  */
 export interface HighlightBoxBlock {
+  /**
+   * A short label above the content, such as "Key Takeaways".
+   */
+  title?: string | null;
   content?: {
     root: {
       type: string;
@@ -765,6 +774,327 @@ export interface HighlightBoxBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'HighlightBoxBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PostNavigationBlock".
+ */
+export interface PostNavigationBlock {
+  previous?: {
+    post?: (string | null) | BlogPostData;
+    /**
+     * Shown below the call to action. Leave empty to use the article's title.
+     */
+    title?: string | null;
+  };
+  next?: {
+    post?: (string | null) | BlogPostData;
+    /**
+     * Shown below the call to action. Leave empty to use the article's title.
+     */
+    title?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'PostNavigationBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts".
+ */
+export interface BlogPostData {
+  id: string;
+  title: string;
+  slug: string;
+  topics?:
+    | {
+        relationTo: 'topics';
+        value: string | Topic;
+      }[]
+    | null;
+  hero?: {
+    slides?:
+      | {
+          slideType?: ('image' | 'video' | 'shader') | null;
+          /**
+           * Fills the first screen.
+           */
+          media?:
+            | ({
+                relationTo: 'images';
+                value: string | MediaImage;
+              } | null)
+            | ({
+                relationTo: 'videos';
+                value: string | MediaVideo;
+              } | null);
+          shader?:
+            | (
+                | 'crt-warp'
+                | 'darkveil'
+                | 'dither'
+                | 'faulty-terminal'
+                | 'gradient-blinds'
+                | 'grainient'
+                | 'pixel-blast'
+                | 'silk'
+              )
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  readingTime?: number | null;
+  wordCount?: number | null;
+  audio?: {
+    file?: (string | null) | MediaAudio;
+    sourceHash?: string | null;
+  };
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Shown on post listings. When a post is published without one, Claude writes it from the article.
+   */
+  excerpt?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  sidebar?: (SidebarLinksBlock | SidebarNavMenuBlock)[] | null;
+  /**
+   *
+   *       This field group contains meta information for SEO purposes.
+   *       It includes fields for title, description, and SERP optimization.
+   *
+   */
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+  };
+  generatorFlags?: GeneratorFlag[];
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "topics".
+ */
+export interface Topic {
+  id: string;
+  _order?: string | null;
+  title: string;
+  featured?: boolean | null;
+  slug: string;
+  hero?: {
+    slides?:
+      | {
+          slideType?: ('image' | 'video' | 'shader') | null;
+          /**
+           * Fills the first screen.
+           */
+          media?:
+            | ({
+                relationTo: 'images';
+                value: string | MediaImage;
+              } | null)
+            | ({
+                relationTo: 'videos';
+                value: string | MediaVideo;
+              } | null);
+          shader?:
+            | (
+                | 'crt-warp'
+                | 'darkveil'
+                | 'dither'
+                | 'faulty-terminal'
+                | 'gradient-blinds'
+                | 'grainient'
+                | 'pixel-blast'
+                | 'silk'
+              )
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  relatedPosts?: {
+    docs?: (string | BlogPostData)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   *
+   *       This field group contains meta information for SEO purposes.
+   *       It includes fields for title, description, and SERP optimization.
+   *
+   */
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+  };
+  generatorFlags?: GeneratorFlag[];
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audios".
+ */
+export interface MediaAudio {
+  id: string;
+  checksum?: string | null;
+  peaks?: number[];
+  /**
+   * Shown on the legal page wherever this file is used on the site.
+   */
+  attribution?: {
+    authorName?: string | null;
+    authorURL?: string | null;
+    studioName?: string | null;
+    studioURL?: string | null;
+    license?:
+      | (
+          | 'all-rights-reserved'
+          | 'own-work'
+          | 'unsplash'
+          | 'pexels'
+          | 'pixabay'
+          | 'public-domain'
+          | 'cc0-1.0'
+          | 'cc-by-4.0'
+          | 'cc-by-sa-4.0'
+          | 'cc-by-nd-4.0'
+          | 'cc-by-nc-4.0'
+          | 'cc-by-nc-sa-4.0'
+          | 'cc-by-nc-nd-4.0'
+          | 'mit'
+          | 'ofl-1.1'
+          | 'royalty-free'
+          | 'other'
+        )
+      | null;
+    notes?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
+  generatorFlags?: GeneratorFlag[];
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SidebarLinksBlock".
+ */
+export interface SidebarLinksBlock {
+  /**
+   * Heading shown above the links.
+   */
+  title: string;
+  links?: LinkGroupData;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'SidebarLinksBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SidebarNavMenuBlock".
+ */
+export interface SidebarNavMenuBlock {
+  menu: string | NavMenu;
+  /**
+   * Heading shown above the menu. Leave empty to use the menu's title.
+   */
+  title?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'SidebarNavMenuBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "nav-menus".
+ */
+export interface NavMenu {
+  id: string;
+  protected: boolean;
+  slug: string;
+  /**
+   * This field servers as description for the admin panel and won't be visible in the frontend.
+   */
+  description?: string | null;
+  /**
+   * This value will either get rendered as heading or aria label
+   */
+  title: string;
+  entries?: NavEntries;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1010,257 +1340,6 @@ export interface ResumeProjectsBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "posts".
- */
-export interface BlogPostData {
-  id: string;
-  title: string;
-  slug: string;
-  topics?:
-    | {
-        relationTo: 'topics';
-        value: string | Topic;
-      }[]
-    | null;
-  hero?: {
-    slides?:
-      | {
-          slideType?: ('image' | 'video' | 'shader') | null;
-          /**
-           * Fills the first screen.
-           */
-          media?:
-            | ({
-                relationTo: 'images';
-                value: string | MediaImage;
-              } | null)
-            | ({
-                relationTo: 'videos';
-                value: string | MediaVideo;
-              } | null);
-          shader?:
-            | (
-                | 'crt-warp'
-                | 'darkveil'
-                | 'dither'
-                | 'faulty-terminal'
-                | 'gradient-blinds'
-                | 'grainient'
-                | 'pixel-blast'
-                | 'silk'
-              )
-            | null;
-          id?: string | null;
-        }[]
-      | null;
-  };
-  readingTime?: number | null;
-  wordCount?: number | null;
-  /**
-   * Read aloud by OpenAI text-to-speech whenever a published post’s title or text changes.
-   */
-  audio?: {
-    file?: (string | null) | MediaAudio;
-    sourceHash?: string | null;
-  };
-  content?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Shown on post listings. When a post is published without one, Claude writes it from the article.
-   */
-  excerpt?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  links?: LinkGroupData;
-  /**
-   *
-   *       This field group contains meta information for SEO purposes.
-   *       It includes fields for title, description, and SERP optimization.
-   *
-   */
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-  };
-  generatorFlags?: GeneratorFlag[];
-  updatedAt: string;
-  createdAt: string;
-  deletedAt?: string | null;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "topics".
- */
-export interface Topic {
-  id: string;
-  _order?: string | null;
-  title: string;
-  featured?: boolean | null;
-  slug: string;
-  hero?: {
-    slides?:
-      | {
-          slideType?: ('image' | 'video' | 'shader') | null;
-          /**
-           * Fills the first screen.
-           */
-          media?:
-            | ({
-                relationTo: 'images';
-                value: string | MediaImage;
-              } | null)
-            | ({
-                relationTo: 'videos';
-                value: string | MediaVideo;
-              } | null);
-          shader?:
-            | (
-                | 'crt-warp'
-                | 'darkveil'
-                | 'dither'
-                | 'faulty-terminal'
-                | 'gradient-blinds'
-                | 'grainient'
-                | 'pixel-blast'
-                | 'silk'
-              )
-            | null;
-          id?: string | null;
-        }[]
-      | null;
-  };
-  content?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  relatedPosts?: {
-    docs?: (string | BlogPostData)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  /**
-   *
-   *       This field group contains meta information for SEO purposes.
-   *       It includes fields for title, description, and SERP optimization.
-   *
-   */
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-  };
-  generatorFlags?: GeneratorFlag[];
-  updatedAt: string;
-  createdAt: string;
-  deletedAt?: string | null;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "audios".
- */
-export interface MediaAudio {
-  id: string;
-  checksum?: string | null;
-  peaks?: number[];
-  /**
-   * Shown on the legal page wherever this file is used on the site.
-   */
-  attribution?: {
-    authorName?: string | null;
-    authorURL?: string | null;
-    studioName?: string | null;
-    studioURL?: string | null;
-    license?:
-      | (
-          | 'all-rights-reserved'
-          | 'own-work'
-          | 'unsplash'
-          | 'pexels'
-          | 'pixabay'
-          | 'public-domain'
-          | 'cc0-1.0'
-          | 'cc-by-4.0'
-          | 'cc-by-sa-4.0'
-          | 'cc-by-nd-4.0'
-          | 'cc-by-nc-4.0'
-          | 'cc-by-nc-sa-4.0'
-          | 'cc-by-nc-nd-4.0'
-          | 'mit'
-          | 'ofl-1.1'
-          | 'royalty-free'
-          | 'other'
-        )
-      | null;
-    notes?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-  };
-  generatorFlags?: GeneratorFlag[];
-  prefix?: string | null;
-  _objectKey?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LinkGroupBlock".
  */
 export interface LinkGroupBlock {
@@ -1365,23 +1444,140 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "nav-menus".
+ * via the `definition` "resume-jobs".
  */
-export interface NavMenu {
+export interface ResumeJobData {
   id: string;
-  protected: boolean;
-  slug: string;
-  /**
-   * This field servers as description for the admin panel and won't be visible in the frontend.
-   */
-  description?: string | null;
-  /**
-   * This value will either get rendered as heading or aria label
-   */
+  employer: string;
   title: string;
-  entries?: NavEntries;
+  tasks?:
+    | {
+        task?: {
+          en?: {
+            root: {
+              type: string;
+              children: {
+                type: any;
+                version: number;
+                [k: string]: unknown;
+              }[];
+              direction: ('ltr' | 'rtl') | null;
+              format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+              indent: number;
+              version: number;
+            };
+            [k: string]: unknown;
+          } | null;
+          de?: {
+            root: {
+              type: string;
+              children: {
+                type: any;
+                version: number;
+                [k: string]: unknown;
+              }[];
+              direction: ('ltr' | 'rtl') | null;
+              format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+              indent: number;
+              version: number;
+            };
+            [k: string]: unknown;
+          } | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  startDate: string;
+  endDate?: string | null;
+  interval?: number | null;
+  skillTags?:
+    | {
+        relationTo: 'resume-skill-tags';
+        value: string | ResumeSkillTagData;
+      }[]
+    | null;
+  generatorFlags?: GeneratorFlag[];
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resume-skill-tags".
+ */
+export interface ResumeSkillTagData {
+  id: string;
+  icon?: string | null;
+  title: string;
+  slug: string;
+  type?: SkillType;
+  interval?: number | null;
+  relatedJobs?: {
+    docs?: (string | ResumeJobData)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedSkills?: {
+    docs?: (string | ResumeSkillData)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  generatorFlags?: GeneratorFlag[];
+  createdAt: string;
+  updatedAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resume-skills".
+ */
+export interface ResumeSkillData {
+  id: string;
+  content?: {
+    en?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    de?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
+  title?: string | null;
+  type?: SkillType;
+  skillTags?:
+    | {
+        relationTo: 'resume-skill-tags';
+        value: string | ResumeSkillTagData;
+      }[]
+    | null;
+  generatorFlags?: GeneratorFlag[];
+  createdAt: string;
+  updatedAt: string;
   deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
 }
@@ -1398,6 +1594,45 @@ export interface ResumeCustomerData {
   generatorFlags?: GeneratorFlag[];
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resume-projects".
+ */
+export interface ResumeProjectData {
+  id: string;
+  scope?: string | null;
+  title?: string | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  relatedPost?: {
+    relationTo: 'posts';
+    value: string | BlogPostData;
+  } | null;
+  images?:
+    | {
+        relationTo: 'images';
+        value: string | MediaImage;
+      }[]
+    | null;
+  generatorFlags?: GeneratorFlag[];
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
 }
 /**
@@ -1617,184 +1852,6 @@ export interface PayloadJob {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "resume-jobs".
- */
-export interface ResumeJobData {
-  id: string;
-  employer: string;
-  title: string;
-  tasks?:
-    | {
-        task?: {
-          en?: {
-            root: {
-              type: string;
-              children: {
-                type: any;
-                version: number;
-                [k: string]: unknown;
-              }[];
-              direction: ('ltr' | 'rtl') | null;
-              format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-              indent: number;
-              version: number;
-            };
-            [k: string]: unknown;
-          } | null;
-          de?: {
-            root: {
-              type: string;
-              children: {
-                type: any;
-                version: number;
-                [k: string]: unknown;
-              }[];
-              direction: ('ltr' | 'rtl') | null;
-              format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-              indent: number;
-              version: number;
-            };
-            [k: string]: unknown;
-          } | null;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  startDate: string;
-  endDate?: string | null;
-  interval?: number | null;
-  skillTags?:
-    | {
-        relationTo: 'resume-skill-tags';
-        value: string | ResumeSkillTagData;
-      }[]
-    | null;
-  generatorFlags?: GeneratorFlag[];
-  updatedAt: string;
-  createdAt: string;
-  deletedAt?: string | null;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "resume-skill-tags".
- */
-export interface ResumeSkillTagData {
-  id: string;
-  icon?: string | null;
-  title: string;
-  slug: string;
-  type?: SkillType;
-  interval?: number | null;
-  relatedJobs?: {
-    docs?: (string | ResumeJobData)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  relatedSkills?: {
-    docs?: (string | ResumeSkillData)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  generatorFlags?: GeneratorFlag[];
-  createdAt: string;
-  updatedAt: string;
-  deletedAt?: string | null;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "resume-skills".
- */
-export interface ResumeSkillData {
-  id: string;
-  content?: {
-    en?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    de?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-  };
-  title?: string | null;
-  type?: SkillType;
-  skillTags?:
-    | {
-        relationTo: 'resume-skill-tags';
-        value: string | ResumeSkillTagData;
-      }[]
-    | null;
-  generatorFlags?: GeneratorFlag[];
-  createdAt: string;
-  updatedAt: string;
-  deletedAt?: string | null;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "resume-projects".
- */
-export interface ResumeProjectData {
-  id: string;
-  scope?: string | null;
-  title?: string | null;
-  description?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  relatedPost?: {
-    relationTo: 'posts';
-    value: string | BlogPostData;
-  } | null;
-  images?:
-    | {
-        relationTo: 'images';
-        value: string | MediaImage;
-      }[]
-    | null;
-  generatorFlags?: GeneratorFlag[];
-  updatedAt: string;
-  createdAt: string;
-  deletedAt?: string | null;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "document-references".
  */
 export interface DocumentReference {
@@ -1906,20 +1963,12 @@ export interface PayloadLockedDocument {
         value: string | MediaVideo;
       } | null)
     | ({
-        relationTo: 'files';
-        value: string | MediaFile;
-      } | null)
-    | ({
         relationTo: 'audios';
         value: string | MediaAudio;
       } | null)
     | ({
-        relationTo: 'resume-customers';
-        value: string | ResumeCustomerData;
-      } | null)
-    | ({
-        relationTo: 'resume-documents';
-        value: string | ResumeDocumentData;
+        relationTo: 'files';
+        value: string | MediaFile;
       } | null)
     | ({
         relationTo: 'resume-jobs';
@@ -1928,6 +1977,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'resume-skill-tags';
         value: string | ResumeSkillTagData;
+      } | null)
+    | ({
+        relationTo: 'resume-customers';
+        value: string | ResumeCustomerData;
+      } | null)
+    | ({
+        relationTo: 'resume-documents';
+        value: string | ResumeDocumentData;
       } | null)
     | ({
         relationTo: 'document-references';
@@ -2009,7 +2066,7 @@ export interface PostsSelect<T extends boolean = true> {
       };
   content?: T;
   excerpt?: T;
-  links?: T | LinkGroupDataSelect<T>;
+  sidebar?: T | {};
   meta?:
     | T
     | {
@@ -2021,28 +2078,6 @@ export interface PostsSelect<T extends boolean = true> {
   createdAt?: T;
   deletedAt?: T;
   _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LinkGroupData_select".
- */
-export interface LinkGroupDataSelect<T extends boolean = true> {
-  link?: T | LinkFieldDataSelect<T>;
-  id?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LinkFieldData_select".
- */
-export interface LinkFieldDataSelect<T extends boolean = true> {
-  linkType?: T;
-  newTab?: T;
-  iconOnly?: T;
-  doc?: T;
-  url?: T;
-  iconBefore?: T;
-  text?: T;
-  iconAfter?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2104,7 +2139,7 @@ export interface PagesSelect<T extends boolean = true> {
       };
   richText?: T;
   sections?: T | {};
-  links?: T | LinkGroupDataSelect<T>;
+  sidebar?: T | {};
   meta?:
     | T
     | {
@@ -2255,38 +2290,6 @@ export interface VideosSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "files_select".
- */
-export interface FilesSelect<T extends boolean = true> {
-  checksum?: T;
-  attribution?:
-    | T
-    | {
-        authorName?: T;
-        authorURL?: T;
-        studioName?: T;
-        studioURL?: T;
-        license?: T;
-        notes?: T;
-      };
-  thumbnails?: T;
-  generatorFlags?: T;
-  prefix?: T;
-  _objectKey?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "audios_select".
  */
 export interface AudiosSelect<T extends boolean = true> {
@@ -2319,36 +2322,35 @@ export interface AudiosSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "resume-customers_select".
+ * via the `definition` "files_select".
  */
-export interface ResumeCustomersSelect<T extends boolean = true> {
-  _order?: T;
-  title?: T;
-  slug?: T;
-  svg?: T;
+export interface FilesSelect<T extends boolean = true> {
+  checksum?: T;
+  attribution?:
+    | T
+    | {
+        authorName?: T;
+        authorURL?: T;
+        studioName?: T;
+        studioURL?: T;
+        license?: T;
+        notes?: T;
+      };
+  thumbnails?: T;
   generatorFlags?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
-  _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "resume-documents_select".
- */
-export interface ResumeDocumentsSelect<T extends boolean = true> {
-  title?: T;
-  slug?: T;
-  createdAt?: T;
-  jobId?: T;
-  checksum_en?: T;
-  checksum_de?: T;
-  document_en?: T;
-  document_de?: T;
-  thumbnails_en?: T;
-  thumbnails_de?: T;
-  data_en?: T;
-  data_de?: T;
-  generatorFlags?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2372,22 +2374,6 @@ export interface ResumeJobsSelect<T extends boolean = true> {
   endDate?: T;
   interval?: T;
   skillTags?: T;
-  generatorFlags?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  deletedAt?: T;
-  _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "resume-projects_select".
- */
-export interface ResumeProjectsSelect<T extends boolean = true> {
-  scope?: T;
-  title?: T;
-  description?: T;
-  relatedPost?: T;
-  images?: T;
   generatorFlags?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -2431,6 +2417,55 @@ export interface ResumeSkillTagsSelect<T extends boolean = true> {
   updatedAt?: T;
   deletedAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resume-customers_select".
+ */
+export interface ResumeCustomersSelect<T extends boolean = true> {
+  _order?: T;
+  title?: T;
+  slug?: T;
+  svg?: T;
+  generatorFlags?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resume-projects_select".
+ */
+export interface ResumeProjectsSelect<T extends boolean = true> {
+  scope?: T;
+  title?: T;
+  description?: T;
+  relatedPost?: T;
+  images?: T;
+  generatorFlags?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resume-documents_select".
+ */
+export interface ResumeDocumentsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  createdAt?: T;
+  jobId?: T;
+  checksum_en?: T;
+  checksum_de?: T;
+  document_en?: T;
+  document_de?: T;
+  thumbnails_en?: T;
+  thumbnails_de?: T;
+  data_en?: T;
+  data_de?: T;
+  generatorFlags?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3416,16 +3451,8 @@ export interface TaskSchedulePublish {
           value: string | NavMenu;
         } | null)
       | ({
-          relationTo: 'resume-customers';
-          value: string | ResumeCustomerData;
-        } | null)
-      | ({
           relationTo: 'resume-jobs';
           value: string | ResumeJobData;
-        } | null)
-      | ({
-          relationTo: 'resume-projects';
-          value: string | ResumeProjectData;
         } | null)
       | ({
           relationTo: 'resume-skills';
@@ -3434,6 +3461,14 @@ export interface TaskSchedulePublish {
       | ({
           relationTo: 'resume-skill-tags';
           value: string | ResumeSkillTagData;
+        } | null)
+      | ({
+          relationTo: 'resume-customers';
+          value: string | ResumeCustomerData;
+        } | null)
+      | ({
+          relationTo: 'resume-projects';
+          value: string | ResumeProjectData;
         } | null);
     global?: string | null;
     user?: {

@@ -8,6 +8,7 @@ import { BlockSlug } from '@/types/blocks'
 export const SERVER_RENDERED_BLOCK_SLUGS = [
   BlockSlug.LegalPublisherInformation,
   BlockSlug.LegalAttributions,
+  BlockSlug.PostNavigation,
 ] as const
 
 export type ServerRenderedBlockSlug = (typeof SERVER_RENDERED_BLOCK_SLUGS)[number]

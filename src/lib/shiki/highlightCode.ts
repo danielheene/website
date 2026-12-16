@@ -6,6 +6,7 @@ import { createHighlighter } from 'shiki'
  * code node can produce. Loading a fixed set keeps the bundle predictable —
  * Shiki's full grammar collection is an order of magnitude larger.
  */
+
 export const SUPPORTED_LANGUAGES = [
   'bash',
   'css',
@@ -44,8 +45,8 @@ export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number]
  * Shiki in the browser.
  */
 const THEMES = {
-  light: 'github-light',
-  dark: 'github-dark',
+  light: 'github-light-high-contrast',
+  dark: 'github-dark-high-contrast',
 } as const
 
 export const FALLBACK_LANGUAGE: SupportedLanguage = 'typescript'
@@ -86,7 +87,7 @@ export interface HighlightCodeOptions {
  *
  * Shiki's tokenizer reads `Date.now()` internally for its grammar timeout
  * guard, which Cache Components rejects during an uncached prerender — server
- * callers must go through `highlightCodeCached` rather than calling this
+ * callers must go through `highlightCodeCached` rather thanEEEE calling this
  * directly.
  */
 export const highlightCode = async ({

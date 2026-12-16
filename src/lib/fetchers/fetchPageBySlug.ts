@@ -11,7 +11,7 @@ import { CollectionData, CollectionSlug } from '@/types/collections'
 
 export type FetchedPage = Pick<
   CollectionData<CollectionSlug['Pages']>,
-  'id' | 'createdAt' | 'updatedAt' | 'meta' | 'title' | 'slug' | 'hero' | 'links' | 'layout'
+  'id' | 'createdAt' | 'updatedAt' | 'meta' | 'title' | 'slug' | 'hero' | 'sidebar' | 'layout'
 > &
   (
     | Required<{
@@ -74,7 +74,7 @@ export async function fetchPageBySlugRaw(
         hero: true,
         richText: true,
         sections: true,
-        links: true,
+        sidebar: true,
       },
     })
 

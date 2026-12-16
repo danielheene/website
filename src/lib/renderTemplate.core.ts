@@ -319,6 +319,15 @@ export const renderTemplateCore = async ({
 
             return undefined
           },
+          // pupa (>= 3.3.1) only calls a filter that is an own property of `filters`,
+          // so every name `get` resolves has to be reported as one.
+          getOwnPropertyDescriptor(target, prop) {
+            const filter: unknown = this.get?.(target, prop, target)
+
+            return isFunction(filter)
+              ? { value: filter, writable: false, enumerable: true, configurable: true }
+              : undefined
+          },
         }) as PupaFilters,
       },
     )

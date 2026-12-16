@@ -138,7 +138,6 @@ bun run dev:email        # React Email preview server (http://localhost:3005)
 | `bun run _next` | Wrapper to execute Next.js CLI commands with telemetry disabled. |
 | `bun run _payload` | Wrapper to execute Payload CLI commands (used by `migrate`, `generate` and the other scripts). |
 | `bun run _storybook` | Wrapper to execute Storybook CLI commands. |
-| `bun run analyze` | Production build with `@next/bundle-analyzer`; opens the bundle reports when it finishes. |
 | `bun run build` | Production build (`next build`, Turbopack). |
 | `bun run build:storybook` | Builds static Storybook documentation into `dist/`. |
 | `bun run chore:reinstall` | Cleans `node_modules` and `bun.lock`, then runs fresh `bun install`. |
@@ -155,10 +154,10 @@ bun run dev:email        # React Email preview server (http://localhost:3005)
 | `bun run lint:fix` | Runs `oxlint --fix` and `oxfmt` to auto-fix what they can. |
 | `bun run load-env` | Writes `.env.local` from active Doppler config (`--check` validates drift). |
 | `bun run migrate` | Runs database migrations via Payload CLI. |
-| `bun run packages:fix` | Runs Syncpack to automatically align dependency versions. |
+| `bun run packages:fix` | Runs Syncpack to fix what `packages:lint` reports. |
 | `bun run packages:format` | Formats `package.json` field order using Syncpack. |
-| `bun run packages:lint` | Runs Syncpack to check dependency version consistency across packages. |
-| `bun run packages:update` | Updates dependency versions using Syncpack. |
+| `bun run packages:lint` | Runs Syncpack to check `package.json`'s format and dependency versions. |
+| `bun run packages:update` | Updates dependencies with Syncpack, as far as `syncpack.config.mjs` allows: minor versions for the package families and dev dependencies, patch versions for production dependencies. |
 | `bun run prepare` | Installs Lefthook Git hooks. |
 | `bun run refs:rebuild` | Rebuilds the reference index (also in the Document References list menu). |
 | `bun run regenerate` | Queues a document task for every document of a collection: `bun run regenerate <task> <collection> [step ...]` (e.g. `generateMeta pages description`). |
@@ -339,7 +338,7 @@ The source of truth is declared as a Zod schema in `src/types/environment.ts`. I
 ├── lefthook.yml                  # Git hooks
 ├── commitlint.config.mjs         # Conventional Commits rules
 ├── release.config.mjs            # semantic-release configuration
-├── syncpack.config.mjs           # Dependency version groups
+├── syncpack.config.mjs           # Dependency update rules
 ├── bunfig.toml                   # Bun install settings
 ├── playwright.config.ts          # Playwright E2E configuration
 ├── vitest.config.ts              # Vitest unit test configuration
@@ -426,7 +425,7 @@ Everything is built in CI; Docker images only `COPY` finished output (no package
   3. **Unit Tests**: `vitest run --coverage`, with the coverage report uploaded as an artifact.
   4. **E2E**: currently disabled (the job is commented out in the workflow).
 - **Pushes to `develop` / `main`** (`build-and-deploy.yml`, also runnable through `workflow_dispatch` on those two branches):
-  1. **Bump version**: semver bump, tag and changelog via `semantic-release` (`release.config.mjs`), committed as a GitHub App so the push passes `main`'s ruleset. `main` cuts releases (`vX.Y.Z`, images also tagged `latest`), `develop` cuts release candidates (`vX.Y.Z-rc.N`, images also tagged `edge`). Release PRs from `develop` into `main` are merged with a merge commit (`main`'s ruleset allows no other method): a squash would leave `main`'s release tags outside `develop`'s history, and `develop` would keep counting release candidates of an old version. After a `main` release, `scripts/sync-develop-with-main.sh` brings `develop` up to date with `main`: it fast-forwards `develop` when it has no commits of its own, otherwise it adds a merge commit. If that fails (a merge conflict), resolve it and run the **Sync develop with main** workflow (`sync-develop.yml`).
+  1. **Bump version**: semver bump, tag and changelog via `semantic-release` (`release.config.mjs`), committed as a GitHub App so the push passes `main`'s ruleset. `main` cuts releases (`vX.Y.Z`, images also tagged `latest`), `develop` cuts release candidates (`vX.Y.Z-rc.N`, images also tagged `edge`). Release PRs from `develop` into `main` are merged with a merge commit (`main`'s ruleset allows no other method): a squash would leave `main`'s release tags outside `develop`'s history, and `develop` would keep counting release candidates of an old version. Pull requests into `develop` are merged with a merge commit as well: semantic-release reads only each commit's first line, so a squash titled `build: …` would hide the `feat` and `fix` commits it contains and cut no release candidate. After a `main` release, `scripts/sync-develop-with-main.sh` brings `develop` up to date with `main`: it fast-forwards `develop` when it has no commits of its own, otherwise it adds a merge commit. If that fails (a merge conflict), resolve it and run the **Sync develop with main** workflow (`sync-develop.yml`).
   2. **Deploy** (environment `Production` on `main`, `Development` on `develop`): connects to the tailnet, runs `bun run migrate` against the target database, runs one `next build` (Turbopack) with that environment's values, builds Storybook, assembles `out/{web,worker,storybook}` (`scripts/assemble-images.mjs`), builds the COPY-only images (`app`, `worker`, `storybook` in `Dockerfile`) for `linux/amd64`, pushes them to `ghcr.io/danielheene/website/*` and triggers the Dokploy redeploy webhooks. The lint and test jobs are not re-run here; the merged commit already passed them as PR checks.
 
 Each push to `main`/`develop` builds and deploys against that environment's real secrets, so environment-specific values the browser needs (site URL, status page, Umami, the Iconify API) are ordinary `NEXT_PUBLIC_*` environment variables read via `process.env.NEXT_PUBLIC_*`.

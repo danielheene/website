@@ -9,6 +9,8 @@ describe('ogTargetFromPath', () => {
     ['/legal-notice', { collection: 'pages', slug: 'legal-notice' }],
     ['/resume', { collection: 'pages', slug: 'resume' }],
     ['/resume/latest', { collection: 'resume-documents', slug: 'latest' }],
+    // the validator: `renderOgImageForTarget` gives this slug its own card
+    ['/resume/validate', { collection: 'resume-documents', slug: 'validate' }],
     ['/blog', { listing: 'blog' }],
     ['/blog/', { listing: 'blog' }],
     ['/blog/payload-cms', { collection: 'topics', slug: 'payload-cms' }],

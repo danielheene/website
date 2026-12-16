@@ -5,6 +5,7 @@ import type { FormState } from 'payload'
 import { toast } from '@payloadcms/ui'
 
 import { extractErrorMessage } from '@/lib/extractErrorMessage'
+import { importPixabayImage, importPixabayVideo } from '@/lib/pixabay/import'
 import { importPhoto } from '@/lib/unsplash/importPhoto'
 import { uploadHeroSlideMedia } from '@/lib/uploadHeroSlideMedia'
 import type { MediaImage, MediaVideo } from '@/types/payload'
@@ -30,6 +31,9 @@ export interface HeroSlideRowMutators {
   /** Records the resolved doc's preview data outside form state — see `useHeroSlideFieldEditor`'s `MediaThumbnailCache` doc comment for why form state alone can't be trusted to keep it. */
   cacheThumbnail: (doc: MediaImage | MediaVideo, kind: 'image' | 'video') => void
 }
+
+/** `insert` adds a placeholder row at `rowIndex`; `replace` keeps the existing row until the media resolves. */
+export type HeroSlideInsertMode = 'insert' | 'replace'
 
 const placeholderSubFieldState = (kind: 'image' | 'video'): FormState => ({
   slideType: {
@@ -72,7 +76,7 @@ const mediaRelationSubFieldState = (
 
 /**
  * Orchestrates the optimistic background-insert flow shared by
- * `AddSlideMenu`'s "Upload Image"/"Upload Video"/"Import Unsplash" actions:
+ * `AddSlideMenu`'s upload, Unsplash and Pixabay actions:
  * insert a placeholder row immediately, block the document from being saved
  * mid-operation (`setBackgroundProcessing`, which Payload's own
  * Save/Publish button already respects), run the real upload/import in the
@@ -89,21 +93,30 @@ export const useHeroSlideUploads = (mutators: HeroSlideRowMutators) => {
   const [importingId, setImportingId] = useState<string | null>(null)
   const [pendingRowIndex, setPendingRowIndex] = useState<number | null>(null)
 
-  /** Shared by `uploadFile` and `importUnsplashPhoto` — both insert a `kind`-typed placeholder row, run an async op, and resolve to the new media doc (or reject). */
+  /**
+   * Shared by the upload and import actions: runs an async op that resolves to the new media doc
+   * (or rejects). In `insert` mode a `kind`-typed placeholder row is added first and removed on
+   * failure; in `replace` mode the existing row stays (marked pending) and is only swapped on
+   * success, so a failed replace leaves the slide as it was.
+   */
   const runBackgroundInsert = useCallback(
     async (
       kind: 'image' | 'video',
       rowIndex: number,
+      mode: HeroSlideInsertMode,
       run: () => Promise<MediaImage | MediaVideo>,
     ) => {
       const placeholderId = `pending-${kind}-${Date.now()}`
       setImportingId(placeholderId)
       setPendingRowIndex(rowIndex)
       mutators.setBackgroundProcessing(true)
-      mutators.addRow({
-        rowIndex,
-        subFieldState: placeholderSubFieldState(kind),
-      })
+
+      if (mode === 'insert') {
+        mutators.addRow({
+          rowIndex,
+          subFieldState: placeholderSubFieldState(kind),
+        })
+      }
 
       try {
         const doc = await run()
@@ -114,9 +127,12 @@ export const useHeroSlideUploads = (mutators: HeroSlideRowMutators) => {
           subFieldState: mediaRelationSubFieldState(kind, doc),
         })
       } catch (error) {
-        mutators.removeRow({
-          rowIndex,
-        })
+        if (mode === 'insert') {
+          mutators.removeRow({
+            rowIndex,
+          })
+        }
+
         toast.error(extractErrorMessage(error))
       } finally {
         setImportingId(null)
@@ -128,8 +144,8 @@ export const useHeroSlideUploads = (mutators: HeroSlideRowMutators) => {
   )
 
   const uploadFile = useCallback(
-    (kind: 'image' | 'video', file: File, rowIndex: number) =>
-      runBackgroundInsert(kind, rowIndex, async () => {
+    (kind: 'image' | 'video', file: File, rowIndex: number, mode: HeroSlideInsertMode = 'insert') =>
+      runBackgroundInsert(kind, rowIndex, mode, async () => {
         const formData = new FormData()
         formData.set('file', file)
         formData.set('kind', kind)
@@ -142,8 +158,8 @@ export const useHeroSlideUploads = (mutators: HeroSlideRowMutators) => {
   )
 
   const importUnsplashPhoto = useCallback(
-    (photoId: string, rowIndex: number) =>
-      runBackgroundInsert('image', rowIndex, async () => {
+    (photoId: string, rowIndex: number, mode: HeroSlideInsertMode = 'insert') =>
+      runBackgroundInsert('image', rowIndex, mode, async () => {
         const { id, url, alt, blurDataURL } = await importPhoto({
           photoId,
         })
@@ -162,10 +178,24 @@ export const useHeroSlideUploads = (mutators: HeroSlideRowMutators) => {
     [runBackgroundInsert],
   )
 
+  const importPixabayMedia = useCallback(
+    (kind: 'image' | 'video', id: string, rowIndex: number, mode: HeroSlideInsertMode = 'insert') =>
+      runBackgroundInsert(kind, rowIndex, mode, async () => {
+        const doc =
+          kind === 'image' ? await importPixabayImage({ id }) : await importPixabayVideo({ id })
+
+        // a flat `{ id, url }`: video thumbnails don't exist yet, their job runs after the import
+        // SAFETY: resolveSlideThumbnail reads only id and url, plus thumbnails when present
+        return { id: doc.id, url: doc.url ?? undefined } as MediaImage | MediaVideo
+      }),
+    [runBackgroundInsert],
+  )
+
   return {
     importingId,
     pendingRowIndex,
     uploadFile,
     importUnsplashPhoto,
+    importPixabayMedia,
   }
 }

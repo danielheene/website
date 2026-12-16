@@ -1,0 +1,69 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+import { SectionNav } from './foundations/components/SectionNav.tsx'
+
+<Meta title="Introduction" />
+
+# daniel.heene.io
+
+The component library of [daniel.heene.io](https://daniel.heene.io): the design tokens, the
+frontend components, the Payload blocks and everything else that renders on the site, each in
+the states it can reach. Stories never call a real service; their data lives next to them in
+`.storybook/`.
+
+The toolbar switches every story between the **light and dark theme** and lays the site's
+**duotone** over it. `bun run test:stories` renders, plays and axe-checks every story in both
+themes.
+
+<SectionNav
+  sections={[
+    {
+      title: 'Foundations',
+      description: 'Colors, themes, typography, icons, effects, motion, radii, sizes and text.',
+      icon: 'material-symbols:palette-outline',
+      path: '/docs/foundations-colors--docs',
+    },
+    {
+      title: 'UI Components',
+      description: 'The frontend building blocks: buttons, badges, cards, heroes, navigation.',
+      icon: 'material-symbols:widgets-outline',
+      path: '/docs/ui-components-button--docs',
+    },
+    {
+      title: 'Blocks',
+      description: 'The views of the Payload blocks, each without its data fetching.',
+      icon: 'material-symbols:view-quilt-outline',
+      path: '/docs/blocks-highlightbox--docs',
+    },
+    {
+      title: 'Rich Text',
+      description: 'Every prose style and block in one article, like the Kitchen Sink post.',
+      icon: 'material-symbols:article-outline',
+      path: '/story/rich-text-kitchen-sink--article',
+    },
+    {
+      title: 'OG Images',
+      description: 'The Open Graph cards per route: pages, posts, topics and the résumé.',
+      icon: 'material-symbols:share-outline',
+      path: '/docs/og-images-og-cards--docs',
+    },
+    {
+      title: 'Emails',
+      description: 'The transactional emails, rendered with React Email.',
+      icon: 'material-symbols:mail-outline',
+      path: '/story/emails-auth--forgot-password',
+    },
+    {
+      title: 'Shaders',
+      description: 'The WebGL hero backgrounds, each a live render.',
+      icon: 'material-symbols:blur-on',
+      path: '/docs/shaders-shaders--docs',
+    },
+    {
+      title: 'Payload Admin',
+      description: 'Components of the admin panel that render outside of Payload.',
+      icon: 'material-symbols:admin-panel-settings-outline',
+      path: '/docs/payload-admin-card--docs',
+    },
+  ]}
+/>

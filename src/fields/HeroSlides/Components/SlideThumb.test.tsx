@@ -118,6 +118,7 @@ const defaultProps = {
   importingId: null,
   isPending: false,
   menuId: 'hero.slides.0-replace',
+  onImportPixabay: vi.fn(),
   onImportUnsplash: vi.fn(),
   onMoveLeft: vi.fn(),
   onMoveRight: vi.fn(),

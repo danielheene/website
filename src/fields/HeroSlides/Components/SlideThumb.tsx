@@ -8,6 +8,7 @@ import type { ShaderPresetKey } from '@/components/HeroMedia/shaderPresets'
 import { Icon } from '@/components/Icon'
 import { ImageMedia } from '@/components/ImageMedia'
 import { VideoMedia } from '@/components/VideoMedia'
+import type { PixabaySearchResult } from '@/lib/pixabay/types'
 import type { UnsplashSearchResult } from '@/lib/unsplash/types'
 import type { MediaImage, MediaVideo } from '@/types/payload'
 
@@ -41,6 +42,7 @@ export interface SlideThumbProps {
   onReplaceWithVideo: (doc: MediaVideo) => void
   onReplaceWithShader: (key: ShaderPresetKey) => void
   onImportUnsplash: (result: UnsplashSearchResult) => void
+  onImportPixabay: (kind: 'image' | 'video', result: PixabaySearchResult) => void
   onUploadImage: (file: File) => void
   onUploadVideo: (file: File) => void
   /** See `resolveSlideThumbnail`'s doc comment — required to resolve a preview for any row added/replaced this session. */
@@ -70,6 +72,7 @@ export const SlideThumb = ({
   onReplaceWithVideo,
   onReplaceWithShader,
   onImportUnsplash,
+  onImportPixabay,
   onUploadImage,
   onUploadVideo,
   thumbnailCache,
@@ -161,6 +164,7 @@ export const SlideThumb = ({
               menuId={menuId}
               onSelectImage={onReplaceWithImage}
               onSelectShader={onReplaceWithShader}
+              onSelectPixabay={onImportPixabay}
               onSelectUnsplash={onImportUnsplash}
               onSelectVideo={onReplaceWithVideo}
               onUploadImage={onUploadImage}

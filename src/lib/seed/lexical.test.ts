@@ -127,6 +127,13 @@ describe('list', () => {
 
     expect(node.children.map((item) => item.checked)).toEqual([true, false, true])
   })
+
+  // the wrapper of a nested list numbered as an item made a list read 1, 3, 5
+  it('numbers the items as Lexical does, skipping the wrappers of nested lists', () => {
+    const node = list(['a', { nested: ['a1'] }, 'b', { nested: ['b1'] }, 'c'], 'number')
+
+    expect(node.children.map((item) => item.value)).toEqual([1, 2, 2, 3, 3])
+  })
 })
 
 describe('codeBlock', () => {

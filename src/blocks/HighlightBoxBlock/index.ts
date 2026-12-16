@@ -4,7 +4,7 @@ import { RichTextField } from '@/fields/RichText'
 import { BlockGroup, BlockSlug } from '@/types/blocks'
 
 /**
- * Bg-colored box embeddable inside a post's RichText content, for outlining
+ * Tinted callout box embeddable inside a post's RichText content, for outlining
  * or calling out a part of the post. Nests a RichText field of its own
  * (content variant) so it can hold headings, lists, quotes, inline code and
  * images.
@@ -25,6 +25,13 @@ export const HighlightBoxBlock: Block = {
     },
   },
   fields: [
+    {
+      name: 'title',
+      type: 'text',
+      admin: {
+        description: 'A short label above the content, such as "Key Takeaways".',
+      },
+    },
     RichTextField({
       name: 'content',
       editorVariant: 'content',

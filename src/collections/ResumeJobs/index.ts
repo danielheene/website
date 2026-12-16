@@ -10,7 +10,7 @@ import { authenticated } from '@/lib/access/authenticated'
 import { authenticatedOrPublished } from '@/lib/access/authenticatedOrPublished'
 import { generateResumeDocumentHook } from '@/lib/payloadHooks/collection'
 import { revalidateResumeDataHooks } from '@/lib/payloadHooks/revalidateResumeData'
-import { AdminGroup } from '@/types/admin-panel'
+import { AdminGroup, type AdminNavCustom } from '@/types/admin-panel'
 import { CollectionSlug } from '@/types/collections'
 
 import { calculateJobInterval } from './hooks/calculateJobInterval'
@@ -18,6 +18,10 @@ import { enqueueCalculateSkillTagInterval } from './hooks/enqueueCalculateSkillT
 
 export const ResumeJobs: CollectionConfig<CollectionSlug['ResumeJobs']> = {
   slug: CollectionSlug.ResumeJobs,
+  custom: {
+    navIcon:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M2 21V6h6V2h8v4h6v15zm2-2h16V8H4zm6-13h4V4h-4zM4 19V8z"/></svg>',
+  } satisfies AdminNavCustom,
   labels: {
     singular: 'Job',
     plural: 'Jobs',

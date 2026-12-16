@@ -39,6 +39,7 @@ export const SingleSlideEditor = (props: ArrayFieldClientProps) => {
     importingId,
     pendingRowIndex,
     importUnsplashPhoto,
+    importPixabayMedia,
     uploadFile,
     insertImage,
     insertVideo,
@@ -118,6 +119,7 @@ export const SingleSlideEditor = (props: ArrayFieldClientProps) => {
             menuId={`${path}-add`}
             onSelectImage={(doc) => insertImage(0, doc)}
             onSelectShader={(key) => insertShader(0, key)}
+            onSelectPixabay={(kind, result) => void importPixabayMedia(kind, result.id, 0)}
             onSelectUnsplash={(result: UnsplashSearchResult) =>
               void importUnsplashPhoto(result.id, 0)
             }
@@ -164,12 +166,15 @@ export const SingleSlideEditor = (props: ArrayFieldClientProps) => {
             menuId={`${path}-replace`}
             onSelectImage={(doc) => replaceWithImage(0, doc)}
             onSelectShader={(key) => replaceWithShader(0, key)}
+            onSelectPixabay={(kind, result) =>
+              void importPixabayMedia(kind, result.id, 0, 'replace')
+            }
             onSelectUnsplash={(result: UnsplashSearchResult) =>
-              void importUnsplashPhoto(result.id, 0)
+              void importUnsplashPhoto(result.id, 0, 'replace')
             }
             onSelectVideo={(doc) => replaceWithVideo(0, doc)}
-            onUploadImage={(file) => void uploadFile('image', file, 0)}
-            onUploadVideo={(file) => void uploadFile('video', file, 0)}
+            onUploadImage={(file) => void uploadFile('image', file, 0, 'replace')}
+            onUploadVideo={(file) => void uploadFile('video', file, 0, 'replace')}
             renderTrigger={
               <Button aria-label="Replace slide" size="icon-sm" type="button" variant="secondary">
                 <Icon name="material-symbols:sync-alt" />

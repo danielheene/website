@@ -2,32 +2,23 @@ import type { Payload } from 'payload'
 
 import { isString } from 'lodash-es'
 
+import {
+  FOOTER_NAVIGATION_COLUMN_SLUG_PREFIX,
+  HEADER_NAVIGATION_SLUG,
+  META_NAVIGATION_SLUG,
+} from '@/collections/NavMenus/constants'
 import { SHADER_PRESET_META } from '@/components/HeroMedia/shaderPresetMeta'
 import { generateSlug } from '@/lib/generateSlug'
 import { clearReferences } from '@/lib/references'
 import {
-  chance,
-  codeBlock,
-  createRandom,
-  heading,
-  horizontalRule,
-  IS_BOLD,
-  IS_CODE,
-  IS_ITALIC,
-  IS_STRIKETHROUGH,
-  IS_SUBSCRIPT,
-  IS_SUPERSCRIPT,
-  IS_UNDERLINE,
-  link,
-  list,
-  paragraph,
-  pick,
-  pickSome,
-  quote,
-  root,
-  text,
-  upload,
-} from '@/lib/seed/lexical'
+  KITCHEN_SINK_SLUG,
+  KITCHEN_SINK_TITLE,
+  kitchenSinkContent,
+  kitchenSinkSidebar,
+} from '@/lib/seed/kitchenSink'
+import { chance, createRandom, IS_ITALIC, paragraph, pick, root, text } from '@/lib/seed/lexical'
+import { INTROS, postArticle, postSidebar } from '@/lib/seed/postContent'
+import { createSeedVideoPool, SEED_VIDEO_PREFIX, type SeedVideoPool } from '@/lib/seed/seedVideos'
 import { seedTopics } from '@/lib/seed/topics'
 import { CollectionSlug } from '@/types/collections'
 import type { BlogPostData } from '@/types/payload'
@@ -80,227 +71,6 @@ const postTitleFor = (index: number): string => {
   return cycle === 0 ? base : `${base} (${cycle + 1})`
 }
 
-const INTROS = [
-  'Most teams discover this the hard way, usually two sprints after the decision was made.',
-  'There is a version of this that works on day one and a version that still works in year three.',
-  'The tooling has improved enormously, which makes the remaining sharp edges easier to miss.',
-  'This started as a footnote in a code review and turned into a working convention.',
-  'Every project reaches a point where the shortcut stops paying for itself.',
-] as const
-
-const BODY_PARAGRAPHS = [
-  'The trade-off is rarely between good and bad; it is between two kinds of future work. Picking deliberately is most of the job.',
-  'Start from the constraint that actually binds. Everything downstream gets simpler once that is named explicitly.',
-  'Conventions beat configuration when the team is small, and configuration beats conventions once it is not. Knowing which side you are on matters more than the choice itself.',
-  'Prefer the boring option until you can articulate why it fails. That articulation is the design document.',
-  'Measure before optimizing, but measure the thing users feel rather than the thing that is easy to instrument.',
-  'A migration nobody can review is a migration nobody can revert. Keep the diff readable and the rollback obvious.',
-] as const
-
-const QUOTES = [
-  'Content modeling is the part everyone skips and everyone regrets skipping.',
-  'The best abstraction is the one you did not need to write.',
-  'Every configuration flag is a promise to support two code paths forever.',
-  'Fast feedback is worth more than clever architecture.',
-] as const
-
-const SECTION_HEADINGS = [
-  'Why this matters',
-  'Getting the model right',
-  'Common pitfalls',
-  'Implementation notes',
-  'Performance considerations',
-  'Testing the result',
-  'Where it breaks down',
-] as const
-
-const TAKEAWAY_ITEMS = [
-  'Name the constraint before naming the solution',
-  'Keep the reversible decisions reversible',
-  'Push validation to the edges of the system',
-  'Document the why, not the what',
-  'Delete the abstraction that only has one caller',
-  'Make the failure mode loud and early',
-] as const
-
-const STEP_ITEMS = [
-  'Model the content',
-  'Render it end to end',
-  'Add the failing test',
-  'Ship behind a flag',
-  'Measure, then remove the flag',
-] as const
-
-const CODE_SNIPPETS: {
-  code: string
-  language: 'typescript' | 'javascript' | 'css'
-}[] = [
-  {
-    language: 'typescript',
-    code: `export const load = async (slug: string) => {\n  'use cache'\n  cacheTag('posts')\n\n  return payload.find({\n    collection: 'posts',\n    where: { slug: { equals: slug } },\n  })\n}`,
-  },
-  {
-    language: 'typescript',
-    code: `type Result<T, E = Error> =\n  | { ok: true; value: T }\n  | { ok: false; error: E }\n\nexport const attempt = async <T>(fn: () => Promise<T>): Promise<Result<T>> => {\n  try {\n    return { ok: true, value: await fn() }\n  } catch (error) {\n    return { ok: false, error: error as Error }\n  }\n}`,
-  },
-  {
-    language: 'javascript',
-    code: `const debounce = (fn, wait) => {\n  let timer\n  return (...args) => {\n    clearTimeout(timer)\n    timer = setTimeout(() => fn(...args), wait)\n  }\n}`,
-  },
-  {
-    language: 'css',
-    code: `.prose :where(pre) {\n  overflow-x: auto;\n  border-radius: 0.5rem;\n  padding-block: 1rem;\n}`,
-  },
-]
-
-const LINKS = [
-  {
-    label: 'Payload docs',
-    url: 'https://payloadcms.com/docs',
-  },
-  {
-    label: 'the Next.js caching guide',
-    url: 'https://nextjs.org/docs/app/getting-started/caching',
-  },
-  {
-    label: 'the TypeScript handbook',
-    url: 'https://www.typescriptlang.org/docs/handbook/intro.html',
-  },
-] as const
-
-/**
- * Builds a full article exercising the features of the 'post' editor
- * variant: headings, inline formatting, links, lists, quotes, code blocks,
- * horizontal rules, and (when available) an embedded image or video.
- *
- * `videoIds` is kept for parity with the ported script: nothing in this
- * module seeds `videos`, so it always defaults to `[]` and the branch below
- * never fires in practice. It is deliberately left in place rather than
- * deleted (see the design spec).
- *
- * Ported from scripts/seed-blog.ts's lexicalArticle, using the shared
- * src/lib/seed/lexical builders instead of private copies. Structure and
- * prose are randomized per title so the seeded corpus has varied length
- * and shape.
- */
-const lexicalArticle = ({
-  title,
-  imageIds = [],
-  videoIds = [],
-}: {
-  title: string
-  imageIds?: string[]
-  videoIds?: string[]
-}) => {
-  const random = createRandom(title)
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- dev-only fixtures: generic Lexical nodes
-  const nodes: Record<string, unknown>[] = []
-
-  nodes.push(
-    paragraph([
-      text(`${pick(random, INTROS)} `),
-      text(title, IS_BOLD),
-      text(' is no exception — the details below are what actually changed the outcome.'),
-    ]),
-  )
-
-  if (chance(random, 0.6)) {
-    nodes.push(
-      paragraph([
-        text('Formatting sampler: '),
-        text('bold', IS_BOLD),
-        text(', '),
-        text('italic', IS_ITALIC),
-        text(', '),
-        text('underline', IS_UNDERLINE),
-        text(', '),
-        text('strikethrough', IS_STRIKETHROUGH),
-        text(', '),
-        text('inline code', IS_CODE),
-        text(', sub'),
-        text('script', IS_SUBSCRIPT),
-        text(' and super'),
-        text('script', IS_SUPERSCRIPT),
-        text('.'),
-      ]),
-    )
-  }
-
-  if (imageIds.length > 0 && chance(random, 0.8)) {
-    nodes.push(upload('images', pick(random, imageIds)))
-
-    if (chance(random, 0.5)) {
-      nodes.push(
-        paragraph([text('An embedded image node, captioned like an editor would.', IS_ITALIC)]),
-      )
-    }
-  }
-
-  const headings = pickSome(random, SECTION_HEADINGS, 2 + Math.floor(random() * 3))
-
-  headings.forEach((sectionHeading, sectionIndex) => {
-    nodes.push(heading(sectionHeading, chance(random, 0.3) ? 'h3' : 'h2'))
-    nodes.push(paragraph(pick(random, BODY_PARAGRAPHS)))
-
-    if (chance(random, 0.45)) {
-      const linkTarget = pick(random, LINKS)
-      nodes.push(
-        paragraph([
-          text('There is more background in '),
-          link(linkTarget.label, linkTarget.url),
-          text(', which covers the edge cases this glosses over.'),
-        ]),
-      )
-    }
-
-    if (chance(random, 0.55)) {
-      nodes.push(
-        list(
-          pickSome(random, TAKEAWAY_ITEMS, 2 + Math.floor(random() * 3)),
-          pick(random, ['bullet', 'number', 'check'] as const),
-        ),
-      )
-    }
-
-    if (chance(random, 0.4)) {
-      const snippet = pick(random, CODE_SNIPPETS)
-      nodes.push(codeBlock(snippet.code, snippet.language))
-    }
-
-    if (chance(random, 0.3)) {
-      nodes.push(quote(pick(random, QUOTES)))
-    }
-
-    if (imageIds.length > 0 && sectionIndex === 1 && chance(random, 0.5)) {
-      nodes.push(upload('images', pick(random, imageIds)))
-    }
-
-    // Parity branch from the ported generator: inert unless videos are
-    // seeded, which nothing here does.
-    if (videoIds.length > 0 && sectionIndex === 0 && chance(random, 0.4)) {
-      nodes.push(upload('videos', pick(random, videoIds)))
-    }
-
-    if (chance(random, 0.25)) {
-      nodes.push(horizontalRule())
-    }
-  })
-
-  if (chance(random, 0.5)) {
-    nodes.push(heading('In practice', 'h2'))
-    nodes.push(list(pickSome(random, STEP_ITEMS, 3), 'number'))
-  }
-
-  nodes.push(
-    paragraph(
-      'Seed data should look like the real thing — otherwise the layout only breaks in production.',
-    ),
-  )
-
-  // SAFETY: the seed builders produce the JSON Lexical persists
-  return root(nodes) as BlogPostData['content']
-}
-
 /**
  * A hand-written-looking excerpt, so seeded posts never queue the
  * Claude-backed `generateBlogPostExcerpt` task (CI has no API key).
@@ -318,9 +88,9 @@ const lexicalExcerpt = (title: string) => {
   ]) as BlogPostData['excerpt']
 }
 
-const createSeedImage = async (payload: Payload, index: number): Promise<string> => {
-  const filename = `${SEED_PREFIX}-post-${index}.jpg`
-  const source = `https://picsum.photos/seed/${SEED_PREFIX}-post-${index}/1600/900`
+const createSeedImage = async (payload: Payload, key: number | string): Promise<string> => {
+  const filename = `${SEED_PREFIX}-post-${key}.jpg`
+  const source = `https://picsum.photos/seed/${SEED_PREFIX}-post-${key}/1600/900`
 
   const response = await fetch(source)
 
@@ -335,7 +105,7 @@ const createSeedImage = async (payload: Payload, index: number): Promise<string>
       skipGenerateAlt: true,
     },
     data: {
-      alt: `Placeholder image for seeded post ${index}`,
+      alt: `Placeholder image for seeded post ${key}`,
       generatorFlags: ['seeded-dummy'],
     },
     file: {
@@ -408,11 +178,130 @@ const resolveTopicIds = async (payload: Payload, count: number): Promise<string[
   return ids.slice(0, count)
 }
 
+/** Ids of the menus a sidebar may show: every menu but the header's, the footer's and the legal one. */
+const findSidebarMenuIds = async (payload: Payload): Promise<string[]> => {
+  const { docs } = await payload.find({
+    collection: CollectionSlug.NavMenus,
+    where: {
+      and: [
+        { slug: { not_in: [HEADER_NAVIGATION_SLUG, META_NAVIGATION_SLUG] } },
+        { slug: { not_like: FOOTER_NAVIGATION_COLUMN_SLUG_PREFIX } },
+      ],
+    },
+    select: { slug: true },
+    limit: 10,
+    pagination: false,
+  })
+
+  return (docs ?? []).map(({ id }) => String(id))
+}
+
+/** Ids of seeded posts that already exist, for internal links and relationships to point at. */
+const findSeededPostIds = async (payload: Payload): Promise<string[]> => {
+  const { docs } = await payload.find({
+    collection: CollectionSlug.BlogPosts,
+    where: {
+      and: [
+        { generatorFlags: { in: ['seeded-dummy'] } },
+        { slug: { not_equals: KITCHEN_SINK_SLUG } },
+      ],
+    },
+    select: { slug: true },
+    limit: 10,
+    pagination: false,
+  })
+
+  return (docs ?? []).map(({ id }) => String(id))
+}
+
+/** The image of a hero's first slide, as an id. */
+const heroImageId = (hero: BlogPostData['hero']): string | undefined => {
+  const media = hero?.slides?.[0]?.media
+
+  if (media?.relationTo !== 'images') return undefined
+
+  return isString(media.value) ? media.value : String(media.value.id)
+}
+
+/**
+ * Creates the Kitchen Sink post (slug `kitchen-sink`), the one reference post showing every
+ * styling, or rebuilds the content of the existing one while it still carries `seeded-dummy`,
+ * so it follows changes to the editor. A post under that slug without the flag is left alone.
+ */
+const upsertKitchenSink = async (
+  payload: Payload,
+  {
+    topicIds,
+    relatedPostId,
+    menuId,
+    videos,
+  }: { topicIds: string[]; relatedPostId?: string; menuId?: string; videos?: SeedVideoPool },
+): Promise<'created' | 'updated' | 'skipped'> => {
+  const {
+    docs: [existing],
+  } = await payload.find({
+    collection: CollectionSlug.BlogPosts,
+    where: { slug: { equals: KITCHEN_SINK_SLUG } },
+    limit: 1,
+    depth: 0,
+    pagination: false,
+    trash: true,
+  })
+
+  if (existing && !existing.generatorFlags?.includes('seeded-dummy')) return 'skipped'
+
+  const imageId = existing
+    ? heroImageId(existing.hero)
+    : await createSeedImage(payload, KITCHEN_SINK_SLUG)
+
+  const content = root(kitchenSinkContent({ imageId, video: videos?.claim, relatedPostId }))
+
+  const data = {
+    // SAFETY: the seed builders produce the JSON Lexical persists
+    content: (videos ? await videos.resolve(content) : content) as BlogPostData['content'],
+    sidebar: kitchenSinkSidebar(menuId),
+    _status: 'published' as const,
+  }
+
+  if (existing) {
+    await payload.update({
+      collection: CollectionSlug.BlogPosts,
+      id: existing.id,
+      context: { skipRevalidate: true },
+      data,
+      draft: false,
+    })
+
+    return 'updated'
+  }
+
+  await payload.create({
+    collection: CollectionSlug.BlogPosts,
+    context: { skipRevalidate: true },
+    data: {
+      ...data,
+      title: KITCHEN_SINK_TITLE,
+      slug: KITCHEN_SINK_SLUG,
+      hero: {
+        slides: imageId
+          ? [{ slideType: 'image', media: { relationTo: 'images', value: imageId } }]
+          : [],
+      },
+      topics: topicIds.map((id) => ({ relationTo: 'topics' as const, value: id })),
+      excerpt: lexicalExcerpt(KITCHEN_SINK_TITLE),
+      generatorFlags: ['seeded-dummy'],
+    },
+    draft: false,
+  })
+
+  return 'created'
+}
+
 /**
  * Creates `count` fixture BlogPosts, each with a downloaded hero image, a
- * full generated article, and 1-2 related topics — creating its own
+ * Pixabay video or a live shader as hero, a full generated article, sidebar blocks and 1-2 related topics — creating its own
  * seeded topics if too few already exist. Idempotent by slug, tagged
- * `generatorFlags: ['seeded-dummy']`.
+ * `generatorFlags: ['seeded-dummy']`. Then creates or refreshes the Kitchen Sink post.
  */
 export const seedPosts = async (
   payload: Payload,
@@ -420,8 +309,12 @@ export const seedPosts = async (
   onProgress?: (progress: SeedProgress) => void,
 ): Promise<{
   created: number
+  kitchenSink: 'created' | 'updated' | 'skipped'
 }> => {
   let created = 0
+  const menuIds = await findSidebarMenuIds(payload)
+  const relatedPostIds = await findSeededPostIds(payload)
+  const videos = await createSeedVideoPool(payload, onProgress)
 
   // Resolve a topic pool sized to the corpus (not just the 1-2 any single
   // post needs) exactly once: per-post resolution meant a redundant find
@@ -464,6 +357,7 @@ export const seedPosts = async (
 
     const random = createRandom(slug)
     const useShader = chance(random, 0.25)
+    const useVideo = !useShader && videos !== undefined && chance(random, 0.25)
 
     let imageId: string | undefined
     let slides: NonNullable<BlogPostData['hero']>['slides']
@@ -473,6 +367,16 @@ export const seedPosts = async (
         {
           slideType: 'shader',
           shader: pick(random, SHADER_PRESET_META).key,
+        },
+      ]
+    } else if (useVideo && videos) {
+      slides = [
+        {
+          slideType: 'video',
+          media: {
+            relationTo: 'videos',
+            value: videos.claim(),
+          },
         },
       ]
     } else {
@@ -511,44 +415,69 @@ export const seedPosts = async (
       total: count,
     })
 
-    await payload.create({
+    const postData = {
+      title,
+      slug,
+      hero: {
+        slides,
+      },
+      topics: topicIds.map((id) => ({
+        relationTo: 'topics' as const,
+        value: id,
+      })),
+      // SAFETY: the seed builders produce the JSON Lexical persists
+      content: root(
+        postArticle(title, {
+          random,
+          imageIds: imageId ? [imageId] : [],
+          video: videos?.claim,
+          relatedPostIds,
+        }),
+      ) as BlogPostData['content'],
+      sidebar: postSidebar(random, menuIds),
+      excerpt: lexicalExcerpt(title),
+      generatorFlags: ['seeded-dummy' as const],
+      _status: 'published' as const,
+    }
+
+    const post = await payload.create({
       collection: CollectionSlug.BlogPosts,
       context: {
         skipRevalidate: true,
       },
-      data: {
-        title,
-        slug,
-        hero: {
-          slides,
-        },
-        topics: topicIds.map((id) => ({
-          relationTo: 'topics' as const,
-          value: id,
-        })),
-        content: lexicalArticle({
-          title,
-          imageIds: imageId ? [imageId] : [],
-        }),
-        excerpt: lexicalExcerpt(title),
-        generatorFlags: ['seeded-dummy'],
-        _status: 'published',
-      },
+      // each video placeholder becomes a video: a fresh one while the pool still grows
+      data: videos ? await videos.resolve(postData) : postData,
       draft: false,
     })
 
+    relatedPostIds.push(String(post.id))
     created += 1
   }
 
+  onProgress?.({
+    step: `Creating or refreshing ${KITCHEN_SINK_SLUG}`,
+    current: count,
+    total: count,
+  })
+
+  const kitchenSink = await upsertKitchenSink(payload, {
+    topicIds: availableTopicIds.slice(0, 2),
+    relatedPostId: relatedPostIds[0],
+    menuId: menuIds[0],
+    videos,
+  })
+
   return {
     created,
+    kitchenSink,
   }
 }
 
 /**
  * Deletes every seeded-dummy BlogPosts document, then deletes the hero
  * image each one referenced — but only if that image still carries
- * seeded-dummy at delete time, the same live re-check `cleanPages` uses.
+ * seeded-dummy at delete time, the same live re-check `cleanPages` uses —
+ * and the seeded videos the posts shared.
  * Does not touch BlogTopics; run `cleanTopics` separately for that.
  */
 export const cleanPosts = async (
@@ -638,6 +567,30 @@ export const cleanPosts = async (
     await payload.delete({
       collection: CollectionSlug.MediaImages,
       id: mediaId,
+      context: {
+        skipRevalidate: true,
+      },
+    })
+    deletedMedia += 1
+  }
+
+  const { docs: videos } = await payload.find({
+    collection: CollectionSlug.MediaVideos,
+    where: {
+      and: [
+        { generatorFlags: { in: ['seeded-dummy'] } },
+        { filename: { like: SEED_VIDEO_PREFIX } },
+      ],
+    },
+    select: { filename: true },
+    limit: 0,
+    pagination: false,
+  })
+
+  for (const video of videos) {
+    await payload.delete({
+      collection: CollectionSlug.MediaVideos,
+      id: video.id,
       context: {
         skipRevalidate: true,
       },

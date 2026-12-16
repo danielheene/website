@@ -54,12 +54,24 @@ export const CardPagination = ({
 }) => {
   return hasPrevPage || hasNextPage ? (
     <ButtonGroup orientation="horizontal">
-      <Button size="icon-sm" variant="secondary" onClick={setPrevPage} disabled={!hasPrevPage}>
+      <Button
+        size="icon-sm"
+        variant="secondary"
+        aria-label="Previous page"
+        onClick={setPrevPage}
+        disabled={!hasPrevPage}
+      >
         <Icon name="arrow-left" />
       </Button>
       <ButtonGroupSeparator orientation="vertical" />
 
-      <Button size="icon-sm" variant="secondary" onClick={setNextPage} disabled={!hasNextPage}>
+      <Button
+        size="icon-sm"
+        variant="secondary"
+        aria-label="Next page"
+        onClick={setNextPage}
+        disabled={!hasNextPage}
+      >
         <Icon name="arrow-right" />
       </Button>
     </ButtonGroup>

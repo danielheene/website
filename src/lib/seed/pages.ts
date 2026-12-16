@@ -455,7 +455,10 @@ export const seedPages = async (
         // only the field the layout renders is filled
         sections: layout === 'sections' ? pageBlocks(slug) : undefined,
         richText: layout === 'richText' ? pageRichText(slug) : undefined,
-        links: layout === 'richText' ? customLinks(random) : undefined,
+        sidebar:
+          layout === 'richText'
+            ? [{ blockType: 'SidebarLinksBlock', title: 'Links', links: customLinks(random) }]
+            : undefined,
       },
       draft: false,
     })

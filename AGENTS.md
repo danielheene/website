@@ -36,12 +36,11 @@ bun run dev:storybook    # Storybook on :6006 (not started by `bun run dev`)
 bun run generate         # regenerate Next route types, Payload types + import map
 bun run build            # production build (`next build`, Turbopack)
 bun run typecheck        # tsc --noEmit
-bun run analyze          # production build with @next/bundle-analyzer reports
 bun run lint             # oxlint + oxfmt --check (does NOT auto-fix)
 bun run lint:fix         # oxlint --fix + oxfmt (auto-fixes what it can)
 bun run test             # unit tests (Vitest)
 bun run test:stories     # every story rendered, played and axe-checked in light and dark (Vitest browser)
-bun run packages:lint    # syncpack: dependency version groups
+bun run packages:lint    # syncpack: package.json format and version consistency
 bun run test:e2e         # Playwright E2E (needs docker compose up -d)
 bun run migrate          # run pending Payload migrations (src/migrations/)
 bun run start:worker     # job worker: Payload jobs:run + health server (scripts/start-worker.mjs)
@@ -67,12 +66,14 @@ The type-aware rules need Next's gitignored `next-env.d.ts` and `.next/types`: o
 run `bun run generate:next-types` before linting, or image imports and route props resolve to
 error types and fail that rule.
 
-`syncpack.config.mjs` pins each package family (Payload, Storybook, Vitest, Playwright, React) to
-one version with `pinVersion`; to upgrade a family, change its pin and run `bun run packages:fix`
-(`packages:update` skips pinned families). Pins rather than `sameRange`: syncpack only compares
-one dependency across packages, so in this single-package repo no policy catches `react` and
-`react-dom` drifting apart. `scripts/e2e-docker.sh` derives its image tag from the installed
-`@playwright/test`.
+`syncpack.config.mjs` sets how far `bun run packages:update` moves each dependency: the package
+families (Payload, Sentry, Storybook, Vitest, Playwright, React) and dev dependencies up to the
+latest minor version, production dependencies only to the latest patch. `@react-pdf/*`, peer
+dependencies and overrides are never updated (the `pdfjs-dist` override must match its patch, see
+Known Issues). Families are no longer pinned to one shared version, and syncpack only compares one
+dependency across packages, so in this single-package repo nothing catches `react` and `react-dom`
+(or two Payload packages) drifting apart: update a family's packages together.
+`scripts/e2e-docker.sh` derives its image tag from the installed `@playwright/test`.
 
 Always spell scripts `bun run <script>`: bare `bun test` and `bun build` run Bun's own test runner
 and bundler, not the package scripts.
@@ -154,7 +155,7 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   clients, same shape as `unsplash/`, as is `openai/`), plus `actions/`, `fetchers/`, `date/`,
   `i18n/`, `jsonLd/`, `audio/`, `blog/`, `documentTasks/`, `lexical/`, `llmsTxt/`, `og/`,
   `redirects/`, `references/`, `revalidation/`, `routeIndex/`, `seed/`, `sentry/`, `shiki/`,
-  `sse/`, `umami/`, `unsplash/`. A new external API client or hook goes in the matching subfolder; a
+  `sse/`, `umami/`, `unsplash/`, `pixabay/`. A new external API client or hook goes in the matching subfolder; a
   handful of genuinely standalone utilities stay flat at the top of `src/lib/`.
 - **Collections/Blocks/Fields/Globals** are factory-function based — most fields (e.g.
   `TitleField()`, `SlugField()`) accept an `overrides` object rather than being edited in place.
@@ -201,7 +202,10 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
 - **Server-rendered rich-text blocks**: `RichText` is a Client Component, so a block whose
   renderer is an async Server Component (the legal blocks) is listed in
   `src/blocks/serverRenderedBlockSlugs.ts`, rendered ahead of time by `renderServerBlocks` and
-  passed to `RichText` as `renderedBlocks`, keyed by block id.
+  passed to `RichText` as `renderedBlocks`, keyed by block id. Every other block the editors
+  offer needs a converter in `RichText`, listed in `CLIENT_RENDERED_BLOCK_SLUGS`
+  (`blockConverterSlugs.test.ts` fails otherwise). A block that opts out of the prose styles
+  with `not-prose` still gets the prose block spacing (`my-6`) unless it sets its own margins.
 - **Shaders** (`src/components/Shaders/`) must not call `WEBGL_lose_context.loseContext()` in their
   effect cleanup: the canvas is React-owned, and a re-run on the same node (Strict Mode,
   `<Activity>`) then gets a dead context. The admin shows each preset's `thumbnail.png`
@@ -232,6 +236,12 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   which rebuilds the whole hash; a missing hash is built inline by the first request that needs
   it. A new routable collection or static route has to be added to `buildRouteIndex`, or the
   proxy 404s it.
+- **Admin nav** (`src/components/AdminPanel/Nav/`): built per request like Payload's default nav,
+  from the collections and globals the user can see and read, grouped by `admin.group`. Group order
+  and headings come from `ADMIN_NAV_GROUPS` (`src/types/admin-panel.ts`); within a group, entries
+  follow config order (`COLLECTIONS`, then plugin collections, then globals). Each entity's icon is
+  a whole SVG in its top-level `custom.navIcon` (`satisfies AdminNavCustom`), drawn in the link's
+  color as a CSS mask; give a new collection or global one.
 - **Dashboard widgets** (`src/widgets/`): async server components registered in `payload.config.ts`
   under `admin.dashboard.widgets`. Each widget has a `slug`, `Component` path, and optional
   `minWidth`/`maxWidth`. Run `bun run generate` after adding a new widget so its slug is included in
@@ -295,9 +305,15 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
 - **Large screens**: beyond 1920px the root font size grows with the viewport
   (`src/styles/frontend.css`), so rem-based layout scales up on large and smart screens. Size
   layout in rem (Tailwind's scale), not px, or it won't follow.
-- **Stories** live in `.storybook/components/*.stories.tsx`, not next to the components; the
-  design-foundation and shader docs are MDX under `.storybook/foundations/` and
-  `.storybook/shaders/`.
+- **Stories** live under `.storybook/`, not next to the components, one folder per sidebar
+  section (`main.ts` maps each to its title prefix): `components/` (UI Components), `blocks/`
+  (the blocks' views, with shared fixtures in `blocks/fixtures.ts`), `richtext/` (the Kitchen
+  Sink post), `og/` (the Open Graph cards, rendered by Takumi's WebAssembly build), `emails/`,
+  `shaders/` and `admin/` (Payload Admin). The design-foundation docs are MDX under
+  `.storybook/foundations/`; `.storybook/Introduction.mdx` is the start page. A block's
+  `Renderer/` splits into `Fetcher.tsx` (the async Server Component that loads data) and
+  `View.tsx` (synchronous, what a story renders); stories import the view's file, never the
+  fetcher.
 - **`app/global-error.tsx`, `app/robots.ts` and `app/manifest.ts`** have to stay at the root of
   `app/`: inside a route group Next silently ignores all three (no error, the URL just 404s).
   `sitemap.ts` is the exception and works from `app/(frontend)/`. `global-error.tsx` replaces the
@@ -362,7 +378,8 @@ only when `PAYLOAD_JOBS_ENABLE_APP_WORKERS=true` (default `false`).
   in the SSE route's per-job branch — a Server Action is its own reachable endpoint, whichever
   page renders the button. Every `'use server'` export that reads or changes anything non-public
   calls `requireSession()` (`src/lib/actions/requireSession.ts`) first, inline actions in admin
-  field components included; `src/lib/actions/sessionGuard.test.ts` lists them. When hooks or
+  field components included; `src/lib/actions/sessionGuard.test.ts` lists them, and fails when a job handler or Payload
+  hook imports one (it would throw there). When hooks or
   jobs need the same logic without a session, split it into a plain `.core.ts` module and keep the
   `'use server'` file a thin guarded wrapper (`generateMetaTitle`, `renderTemplate`). A server-side fetch of an uploaded file goes through `resolveOwnMediaUrl()`
   (`src/lib/resolveOwnMediaUrl.ts`), which rejects any other origin. Compare shared secrets
@@ -376,6 +393,10 @@ only when `PAYLOAD_JOBS_ENABLE_APP_WORKERS=true` (default `false`).
 
 ## Known Issues / Tech Debt (baseline, not blocking, but don't add more)
 
+- `oxlint` and `@oxlint/plugins` are held at exactly `1.96.0` (ignored by `packages:update` in
+  `syncpack.config.mjs`): 1.97.0 crashes in `getNodeByRangeIndex` while the vendored
+  `padding-line-between-statements` rule checks the module declarations in `global.d.ts`. Lift
+  the pin once a fixed release is out.
 - Commented-out dead code (the `defaultPopulate` block in `src/collections/ResumeSkills/index.ts`)
   exists and should be cleaned up opportunistically.
 - `payload.config.ts` sets `defaultDepth: 10`, so a query without `depth` or `select` populates

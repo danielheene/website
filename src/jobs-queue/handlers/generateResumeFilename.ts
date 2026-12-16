@@ -1,6 +1,6 @@
 import type { TaskHandler } from 'payload'
 
-import { renderTemplate } from '@/lib/renderTemplate'
+import { renderTemplateCore } from '@/lib/renderTemplate.core'
 import { TaskSlug } from '@/types/jobs-queue'
 
 const run: TaskHandler<TaskSlug['GenerateResumeFilename']> = async ({
@@ -11,7 +11,7 @@ const run: TaskHandler<TaskSlug['GenerateResumeFilename']> = async ({
 
   payload.logger.info(`Generating resume filename for locale: ${locale}`)
 
-  const { result, error } = await renderTemplate({
+  const { result, error } = await renderTemplateCore({
     template: filenameTemplate,
     data: {
       customId,

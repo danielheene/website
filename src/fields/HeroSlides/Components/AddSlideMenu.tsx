@@ -4,10 +4,12 @@ import { useCallback, useRef } from 'react'
 import { Button, Popup, PopupList, useDrawerSlug, useModal } from '@payloadcms/ui'
 
 import type { ShaderPresetKey } from '@/components/HeroMedia/shaderPresets'
+import type { PixabaySearchResult } from '@/lib/pixabay/types'
 import type { UnsplashSearchResult } from '@/lib/unsplash/types'
 import type { MediaImage, MediaVideo } from '@/types/payload'
 
 import { SelectMediaDrawer } from './SelectMediaDrawer'
+import { SelectPixabayDrawer } from './SelectPixabayDrawer'
 import { SelectUnsplashDrawer } from './SelectUnsplashDrawer'
 import { ShaderPickerDrawer } from './ShaderPickerDrawer'
 
@@ -20,6 +22,7 @@ export interface AddSlideMenuProps {
   onSelectVideo: (doc: MediaVideo) => void
   onSelectShader: (key: ShaderPresetKey) => void
   onSelectUnsplash: (result: UnsplashSearchResult) => void
+  onSelectPixabay: (kind: 'image' | 'video', result: PixabaySearchResult) => void
   onUploadImage: (file: File) => void
   onUploadVideo: (file: File) => void
   disabled?: boolean
@@ -35,15 +38,14 @@ export interface AddSlideMenuProps {
 }
 
 /**
- * The "+" add-slide dropdown: Select/Upload Image, Select/Upload Video,
- * Import Unsplash, Select Shader — six concrete actions in one menu rather
- * than the old two-step "pick a type, then a field appears" flow.
+ * The "+" add-slide dropdown: selecting, uploading or importing an image or a video, or picking a
+ * shader, as concrete actions in one menu.
  *
  * "Select"/"Import" actions open one of the shared `MediaPickerDrawer`
  * sources; "Upload" actions trigger a native `<input type="file">` and hand
  * the chosen `File` back to the caller, which owns the optimistic
  * background-upload flow (see the array-editor's field wiring) — this
- * component only dispatches the six actions, it holds no upload state itself.
+ * component only dispatches the actions, it holds no upload state itself.
  */
 export const AddSlideMenu = ({
   menuId,
@@ -52,6 +54,7 @@ export const AddSlideMenu = ({
   onSelectVideo,
   onSelectShader,
   onSelectUnsplash,
+  onSelectPixabay,
   onUploadImage,
   onUploadVideo,
   disabled,
@@ -63,6 +66,8 @@ export const AddSlideMenu = ({
   const imageDrawerSlug = useDrawerSlug(`hero-select-image-${menuId}`)
   const videoDrawerSlug = useDrawerSlug(`hero-select-video-${menuId}`)
   const unsplashDrawerSlug = useDrawerSlug(`hero-import-unsplash-${menuId}`)
+  const pixabayImageDrawerSlug = useDrawerSlug(`hero-import-pixabay-image-${menuId}`)
+  const pixabayVideoDrawerSlug = useDrawerSlug(`hero-import-pixabay-video-${menuId}`)
   const shaderDrawerSlug = useDrawerSlug(`hero-select-shader-${menuId}`)
 
   const imageInputRef = useRef<HTMLInputElement>(null)
@@ -112,6 +117,22 @@ export const AddSlideMenu = ({
             >
               Upload Image
             </PopupList.Button>
+            <PopupList.Button
+              onClick={() => {
+                close()
+                openModal(pixabayImageDrawerSlug)
+              }}
+            >
+              Import Pixabay Image
+            </PopupList.Button>
+            <PopupList.Button
+              onClick={() => {
+                close()
+                openModal(unsplashDrawerSlug)
+              }}
+            >
+              Import Unsplash Image
+            </PopupList.Button>
 
             <PopupList.Divider />
 
@@ -132,16 +153,13 @@ export const AddSlideMenu = ({
             >
               Upload Video
             </PopupList.Button>
-
-            <PopupList.Divider />
-
             <PopupList.Button
               onClick={() => {
                 close()
-                openModal(unsplashDrawerSlug)
+                openModal(pixabayVideoDrawerSlug)
               }}
             >
-              Import Unsplash
+              Import Pixabay Video
             </PopupList.Button>
 
             <PopupList.Divider />
@@ -194,6 +212,18 @@ export const AddSlideMenu = ({
         importingId={importingId}
         onSelectAction={onSelectUnsplash}
         slug={unsplashDrawerSlug}
+      />
+      <SelectPixabayDrawer
+        importingId={importingId}
+        kind="image"
+        onSelectAction={(result) => onSelectPixabay('image', result)}
+        slug={pixabayImageDrawerSlug}
+      />
+      <SelectPixabayDrawer
+        importingId={importingId}
+        kind="video"
+        onSelectAction={(result) => onSelectPixabay('video', result)}
+        slug={pixabayVideoDrawerSlug}
       />
       <ShaderPickerDrawer onSelectAction={onSelectShader} slug={shaderDrawerSlug} />
     </>

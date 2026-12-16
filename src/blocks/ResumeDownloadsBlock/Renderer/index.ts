@@ -1,1 +1,3 @@
-export { ResumeDownloadsBlockRenderer } from './Renderer'
+export { ResumeDownloadsBlockRenderer } from './Fetcher'
+
+export { ResumeDownloadsBlockView } from './View'

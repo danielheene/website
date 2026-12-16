@@ -20,7 +20,7 @@ import { enqueueGenerateMeta } from '@/lib/payloadHooks/enqueueGenerateMeta'
 import { revalidateContentHooks } from '@/lib/payloadHooks/revalidateContentHooks'
 import { routeIndexHooks } from '@/lib/payloadHooks/routeIndexHooks'
 import { seedActionsMenuItems } from '@/lib/seed/seedActionsMenuItems'
-import { AdminGroup } from '@/types/admin-panel'
+import { AdminGroup, type AdminNavCustom } from '@/types/admin-panel'
 import { RESERVED_TOPIC_SLUGS } from '@/types/blog'
 import { CollectionData, CollectionSlug } from '@/types/collections'
 import { Topic } from '@/types/payload'
@@ -30,6 +30,10 @@ const revalidateHooks = revalidateContentHooks(CollectionSlug.BlogTopics)
 
 export const BlogTopics: CollectionConfig<CollectionSlug['BlogTopics']> = {
   slug: CollectionSlug.BlogTopics,
+  custom: {
+    navIcon:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M2 20V4h14l6 8l-6 8zm2-2h11l4.5-6L15 6H4zm7.75-6"/></svg>',
+  } satisfies AdminNavCustom,
   labels: {
     singular: 'Topic',
     plural: 'Topics',

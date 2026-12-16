@@ -28,7 +28,7 @@ export const SiteFooter = ({
 }: SiteFooterProps): JSX.Element => (
   <footer
     className={cn([
-      'transition-constants bg-background text-foreground',
+      'transition-constants w-screen bg-background text-foreground',
       '[--footer-header-height:24px] md:[--footer-header-height:30px] lg:[--footer-header-height:36px]',
       '[--footer-header-gap:12px] md:[--footer-header-gap:16px] lg:[--footer-header-gap:20px]',
     ])}

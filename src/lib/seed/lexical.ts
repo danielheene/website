@@ -1,4 +1,11 @@
 import { isString } from 'lodash-es'
+
+import type {
+  UploadDisplay as UploadDisplayValue,
+  UploadSize,
+} from '@/fields/RichText/uploadDisplay'
+import type { SupportedLanguage } from '@/lib/shiki'
+
 /**
  * Shared Lexical rich-text node builders and deterministic-random helpers
  * for seed/fixture content generation.
@@ -22,6 +29,9 @@ export const IS_SUPERSCRIPT = 1 << 6
 
 export type TextFormat = number
 
+/** Lexical's element alignment; `''` is the default (start). */
+export type ElementFormat = '' | 'left' | 'center' | 'right' | 'justify'
+
 export const text = (value: string, format: TextFormat = 0) => ({
   type: 'text',
   version: 1,
@@ -37,35 +47,53 @@ export type InlineNode = ReturnType<typeof text> | Record<string, unknown>
 
 export const paragraph = (
   children: InlineNode[] | string,
-  format: '' | 'center' | 'right' = '',
+  format: ElementFormat = '',
+  indent = 0,
 ) => ({
   type: 'paragraph',
   version: 1,
   direction: 'ltr',
   format,
-  indent: 0,
+  indent,
   textFormat: 0,
   textStyle: '',
   children: isString(children) ? [text(children)] : children,
 })
 
-export const heading = (value: string, tag: 'h2' | 'h3' | 'h4' = 'h2') => ({
+export const heading = (
+  value: InlineNode[] | string,
+  tag: 'h2' | 'h3' | 'h4' = 'h2',
+  format: ElementFormat = '',
+) => ({
   type: 'heading',
   version: 1,
   direction: 'ltr',
-  format: '',
+  format,
   indent: 0,
   tag,
-  children: [text(value)],
+  children: isString(value) ? [text(value)] : value,
 })
 
-export const quote = (value: string) => ({
+export const quote = (children: InlineNode[] | string) => ({
   type: 'quote',
   version: 1,
   direction: 'ltr',
   format: '',
   indent: 0,
-  children: [text(value)],
+  children: isString(children) ? [text(children)] : children,
+})
+
+/** A soft line break inside a paragraph (Shift+Enter). */
+export const linebreak = () => ({
+  type: 'linebreak',
+  version: 1,
+})
+
+/** An inline Iconify icon, as `IconPickerFeature` stores it. */
+export const icon = (iconName: string) => ({
+  type: 'icon',
+  version: 1,
+  iconName,
 })
 
 /**
@@ -79,7 +107,7 @@ export const quote = (value: string) => ({
  * `doc` still has to be sent as `null` explicitly rather than omitted,
  * mirroring what the editor itself writes for a custom-URL link.
  */
-export const link = (value: string, url: string) => ({
+export const link = (value: string, url: string, newTab = true, format: TextFormat = 0) => ({
   type: 'link',
   version: 3,
   direction: 'ltr',
@@ -88,34 +116,98 @@ export const link = (value: string, url: string) => ({
   fields: {
     linkType: 'custom',
     doc: null,
-    newTab: true,
+    newTab,
     url,
     text: value,
   },
-  children: [text(value)],
+  children: [text(value, format)],
 })
 
-export const list = (
-  items: (string | InlineNode[])[],
-  listType: 'bullet' | 'number' | 'check',
+/** A link to a document of this site (`linkType: 'internal'`). */
+export const internalLink = (
+  value: string,
+  relationTo: 'pages' | 'posts' | 'topics',
+  id: string,
+  format: TextFormat = 0,
 ) => ({
+  type: 'link',
+  version: 3,
+  direction: 'ltr',
+  format: '',
+  indent: 0,
+  fields: {
+    linkType: 'internal',
+    doc: { relationTo, value: id },
+    newTab: false,
+    text: value,
+  },
+  children: [text(value, format)],
+})
+
+type ListType = 'bullet' | 'number' | 'check'
+
+/** A list nested in the item before it: Lexical stores it in a list item of its own. */
+export type NestedList = { nested: ListItem[]; listType?: ListType }
+
+type ListItem = string | InlineNode[] | NestedList
+
+const isNestedList = (item: ListItem): item is NestedList => !isString(item) && !Array.isArray(item)
+
+type ListNode = {
+  type: 'list'
+  version: number
+  direction: 'ltr'
+  format: ''
+  indent: number
+  listType: ListType
+  start: number
+  tag: 'ol' | 'ul'
+  children: {
+    type: 'listitem'
+    version: number
+    direction: 'ltr'
+    format: ''
+    indent: number
+    value: number
+    checked: boolean | undefined
+    children: (InlineNode | ListNode)[]
+  }[]
+}
+
+type ListOptions = {
+  /** The first number of a numbered list. */
+  start?: number
+  /** The nesting depth, set by the builder for nested lists. */
+  indent?: number
+}
+
+export const list = (
+  items: ListItem[],
+  listType: ListType,
+  { start = 1, indent = 0 }: ListOptions = {},
+): ListNode => ({
   type: 'list',
   version: 1,
   direction: 'ltr',
   format: '',
-  indent: 0,
+  indent,
   listType,
-  start: 1,
+  start,
   tag: listType === 'number' ? 'ol' : 'ul',
   children: items.map((item, index) => ({
     type: 'listitem',
     version: 1,
     direction: 'ltr',
     format: '',
-    indent: 0,
-    value: index + 1,
-    checked: listType === 'check' ? index % 2 === 0 : undefined,
-    children: isString(item) ? [text(item)] : item,
+    indent,
+    // as Lexical counts: an item that only wraps a nested list takes no number of its own
+    value: start + items.slice(0, index).filter((previous) => !isNestedList(previous)).length,
+    checked: listType === 'check' && !isNestedList(item) ? index % 2 === 0 : undefined,
+    children: isNestedList(item)
+      ? [list(item.nested, item.listType ?? listType, { indent: indent + 1 })]
+      : isString(item)
+        ? [text(item)]
+        : item,
   })),
 })
 
@@ -124,19 +216,108 @@ export const horizontalRule = () => ({
   version: 1,
 })
 
-export const upload = (relationTo: 'images' | 'videos', value: string) => ({
+/** An upload's display fields (`uploadDisplayFields`): its own row or floated, and its width. */
+export type UploadDisplay = {
+  display: UploadDisplayValue
+  size: UploadSize
+}
+
+/** An upload node; `format` aligns it (a floated upload goes right when aligned right). */
+export const upload = (
+  relationTo: 'images' | 'videos',
+  value: string,
+  fields: UploadDisplay | null = null,
+  format: ElementFormat = '',
+) => ({
   type: 'upload',
   version: 3,
-  format: '',
-  fields: null,
+  format,
+  fields,
   relationTo,
   value,
 })
 
-export const codeBlock = (
-  code: string,
-  language: 'typescript' | 'javascript' | 'css' = 'typescript',
+/** A relationship node: an embedded reference to another document. */
+export const relationship = (relationTo: 'pages' | 'posts' | 'topics', value: string) => ({
+  type: 'relationship',
+  version: 2,
+  format: '',
+  relationTo,
+  value,
+})
+
+/** Lexical's `TableCellHeaderStates`. */
+const HEADER_STATE = { None: 0, Row: 1, Column: 2, Both: 3 } as const
+
+const headerState = (inHeaderRow: boolean, inHeaderColumn: boolean) => {
+  if (inHeaderRow && inHeaderColumn) return HEADER_STATE.Both
+
+  if (inHeaderRow) return HEADER_STATE.Row
+
+  if (inHeaderColumn) return HEADER_STATE.Column
+
+  return HEADER_STATE.None
+}
+
+/**
+ * A table of plain-text cells. `headerRow` marks the first row as headers, `headerColumn` the
+ * first column; the corner cell is then both.
+ */
+export const table = (
+  rows: string[][],
+  { headerRow = true, headerColumn = false }: { headerRow?: boolean; headerColumn?: boolean } = {},
 ) => ({
+  type: 'table',
+  version: 1,
+  direction: 'ltr',
+  format: '',
+  indent: 0,
+  children: rows.map((cells, rowIndex) => ({
+    type: 'tablerow',
+    version: 1,
+    direction: 'ltr',
+    format: '',
+    indent: 0,
+    children: cells.map((cell, cellIndex) => ({
+      type: 'tablecell',
+      version: 1,
+      direction: 'ltr',
+      format: '',
+      indent: 0,
+      colSpan: 1,
+      rowSpan: 1,
+      backgroundColor: null,
+      headerState: headerState(headerRow && rowIndex === 0, headerColumn && cellIndex === 0),
+      children: [paragraph(cell)],
+    })),
+  })),
+})
+
+/** A rich-text block node with the block's own `fields`. */
+/** A block id as the editor writes one; `renderServerBlocks` finds a server-rendered block by it. */
+// Web Crypto, so the builders also run in the browser (the Kitchen Sink story)
+const blockId = () =>
+  Array.from(globalThis.crypto.getRandomValues(new Uint8Array(12)), (byte) =>
+    byte.toString(16).padStart(2, '0'),
+  ).join('')
+
+export const block = (
+  blockType: string,
+  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- dev-only fixtures: each block's own fields
+  fields: Record<string, unknown>,
+) => ({
+  type: 'block',
+  version: 2,
+  format: '',
+  fields: {
+    id: blockId(),
+    blockType,
+    blockName: '',
+    ...fields,
+  },
+})
+
+export const codeBlock = (code: string, language: SupportedLanguage = 'typescript') => ({
   type: 'block',
   version: 2,
   format: '',

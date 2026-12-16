@@ -16,6 +16,7 @@ import { ResumeSkills } from '@/collections/ResumeSkills'
 import { ResumeSkillTags } from '@/collections/ResumeSkillTags'
 import { Users } from '@/collections/Users'
 
+// the admin nav lists each group's collections in this order
 export const COLLECTIONS = [
   BlogPosts,
   BlogTopics,
@@ -26,16 +27,16 @@ export const COLLECTIONS = [
   /* Media Upload Collections */
   MediaImages,
   MediaVideos,
-  MediaFiles,
   MediaAudios,
+  MediaFiles,
 
   /* Resume Collections */
-  ResumeCustomers,
-  ResumeDocuments,
   ResumeJobs,
-  ResumeProjects,
   ResumeSkills,
   ResumeSkillTags,
+  ResumeCustomers,
+  ResumeProjects,
+  ResumeDocuments,
 ]
 
 // SAFETY: CollectionSlug lists the slugs of exactly these collections

@@ -40,8 +40,8 @@ generated from published content by `app/llms.txt/route.ts`.
 - [oxlint.config.ts](oxlint.config.ts): Lint rules (Oxc toolchain, not ESLint), including the
   Tailwind plugin and the vendored `anti-slop` plugin.
 - [oxfmt.config.ts](oxfmt.config.ts): Formatting and import order (not Prettier).
-- [syncpack.config.mjs](syncpack.config.mjs): Dependency version rules, including the pinned
-  Playwright version.
+- [syncpack.config.mjs](syncpack.config.mjs): How far `packages:update` moves each dependency
+  group (minor for package families and dev dependencies, patch for production dependencies).
 - [lefthook.yml](lefthook.yml): Git hooks — format and lint staged files, sync `package.json`,
   check the commit message.
 - [commitlint.config.mjs](commitlint.config.mjs): Conventional Commits rules.

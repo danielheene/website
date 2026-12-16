@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { anyone } from './anyone'
 import { authenticated } from './authenticated'
 import { authenticatedOrPublished } from './authenticatedOrPublished'
+import { authenticatedUnprotected } from './authenticatedUnprotected'
 import { forbidden } from './forbidden'
 
 type AccessArgs = Parameters<Access>[0]
@@ -58,5 +59,19 @@ describe('authenticatedOrPublished', () => {
         equals: 'published',
       },
     })
+  })
+})
+
+describe('authenticatedUnprotected', () => {
+  it('restricts a signed-in user to unprotected documents', () => {
+    expect(authenticatedUnprotected(withUser)).toEqual({
+      protected: {
+        not_equals: true,
+      },
+    })
+  })
+
+  it('denies access without a user', () => {
+    expect(authenticatedUnprotected(withoutUser)).toBe(false)
   })
 })

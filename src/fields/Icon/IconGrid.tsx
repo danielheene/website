@@ -136,7 +136,6 @@ export const IconGrid = ({ icons, isSelected, onSelectAction, describe }: IconGr
                     'm-0 aspect-square rounded-md border p-0',
                     'cursor-pointer text-foreground transition-colors',
                     'hover:bg-accent hover:text-accent-foreground',
-                    'focus-visible:ring-2 focus-visible:ring-ring',
                     // selection is the border only — no fill, no colour shift —
                     // so the icon renders exactly as it does everywhere else.
                     // The transparent border is always present, so colouring it

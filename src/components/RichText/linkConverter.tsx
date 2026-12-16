@@ -3,23 +3,13 @@ import type { JSXConverters } from '@payloadcms/richtext-lexical/react'
 
 import type { LinkFieldDataLean } from '@/fields/Link/lib/resolveLinkTarget'
 import { CUSTOM_URL_SLUG, resolveLinkTarget } from '@/fields/Link/lib/resolveLinkTarget'
-import { generateContentURL } from '@/lib/generateContentURL'
+import { generateContentPath } from '@/lib/generateContentPath'
 import { isNonNullObject } from '@/lib/isNonNullObject'
 
 /**
- * The `link` node converter, split into its own module so it can be unit
- * tested without pulling in `RichText/index.tsx`'s other converters — the
- * `blocks.CodeBlock` converter transitively imports `@payloadcms/ui`'s
- * `CopyIcon` (via `CodeBlockShell` -> `CopyButton`), which ships a `.scss`
- * import Vitest's default Node transform can't load. See `src/fields/Icon/
- * index.ts` for the same class of problem in a different module.
- *
- * `LinkFeature()` (see `src/fields/RichText/index.ts`) swaps in
- * `LinkField().fields`, so `node.fields` here carries the same
- * `text`/`iconBefore`/`iconAfter`/`iconOnly` shape a standalone `LinkField`
- * does — `node.fields` here is resolved through the same `resolveLinkTarget`
- * helper `CMSLink` uses for `LinkField`-backed data elsewhere, rather than a
- * separate lexical-only code path.
+ * The `link` node converter. `LinkFeature()` (see `src/fields/RichText/index.ts`) swaps in
+ * `LinkField().fields`, so `node.fields` carries the shape a standalone `LinkField` does and is
+ * resolved through the same `resolveLinkTarget` helper `CMSLink` uses.
  */
 export const linkConverter: JSXConverters<SerializedLinkNode>['link'] = ({ node, nodesToJSX }) => {
   // `node.fields` matches `LinkFieldDataLean` (see above), except `doc.value`
@@ -41,15 +31,14 @@ export const linkConverter: JSXConverters<SerializedLinkNode>['link'] = ({ node,
   if (!target) return <>{children}</>
 
   // Only a populated reference carries a slug; an unpopulated one is a
-  // bare id, which cannot be turned into a URL.
+  // bare id, which cannot be turned into a URL. A site-relative path, not
+  // `generateContentURL`: this runs in the browser too, where `SERVER_URL`
+  // is not defined.
   const href =
     target.relationTo === CUSTOM_URL_SLUG
       ? target.value
       : isNonNullObject(target.value) && target.value.slug
-        ? generateContentURL({
-            collection: target.relationTo,
-            slug: target.value.slug,
-          })
+        ? generateContentPath(target.relationTo, target.value.slug)
         : null
 
   if (!href) return <>{children}</>

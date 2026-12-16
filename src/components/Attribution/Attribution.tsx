@@ -49,7 +49,6 @@ export const Attribution = ({ attribution, className }: AttributionProps) => {
         <RichText
           // SAFETY: resolveAttribution only keeps notes that are a Lexical state with text.
           data={notes as DefaultTypedEditorState}
-          enableGutter={false}
           enableProse={false}
         />
       )}

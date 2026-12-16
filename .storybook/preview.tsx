@@ -26,6 +26,32 @@ export default definePreview({
       rsc: true,
     },
     layout: 'centered',
+    options: {
+      storySort: {
+        order: [
+          'Introduction',
+          'Foundations',
+          [
+            'Colors',
+            'Themes',
+            'Typography',
+            'Icons',
+            'Effects',
+            'Motion',
+            'Radii',
+            'Sizes',
+            'Text',
+          ],
+          'UI Components',
+          'Blocks',
+          'Rich Text',
+          'OG Images',
+          'Emails',
+          'Shaders',
+          'Payload Admin',
+        ],
+      },
+    },
     // axe violations fail the story's Vitest test (`bun run test:stories`)
     a11y: {
       test: 'error',
