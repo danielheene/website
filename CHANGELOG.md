@@ -1,3 +1,16 @@
+# [1.20.0](https://github.com/danielheene/website/compare/v1.19.0...v1.20.0) (2026-12-16)
+
+
+### Bug Fixes
+
+* **ci:** merge pull requests into develop with a merge commit ([7cb730d](https://github.com/danielheene/website/commit/7cb730d4db671a05cee6fd4be63db067aaaaa6fa)), closes [#172](https://github.com/danielheene/website/issues/172)
+* **hero:** keep hero text white and let the post header follow the theme ([c4c8dd1](https://github.com/danielheene/website/commit/c4c8dd1e6abc436eeb1f998a05661bd63fb0e80f))
+
+
+### Features
+
+* frontend fixes, sidebar blocks, stock image search and storybook coverage ([4f0fcd8](https://github.com/danielheene/website/commit/4f0fcd809e1c57a4369c7d2de8e066c9c1bfe424))
+
 # [1.19.0](https://github.com/danielheene/website/compare/v1.18.0...v1.19.0) (2026-12-11)
 
 
