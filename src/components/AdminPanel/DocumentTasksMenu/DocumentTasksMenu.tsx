@@ -162,7 +162,7 @@ const DocumentTaskItem = ({
 const RegenerateItem = ({ collection, tasks }: { collection: string; tasks: DocumentTask[] }) => {
   const { openModal } = useModal()
   const { ids, scopeText, suffix } = useTaskTarget()
-  // nothing is picked up front: several tasks are billed (Claude, OpenAI)
+  // nothing is picked up front: several tasks are billed (Claude, ElevenLabs)
   const [picked, setPicked] = useState<Partial<Record<DocumentTask, string[]>>>({})
   const modalSlug = `document-task-collection-regenerate`
 

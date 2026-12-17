@@ -7,7 +7,7 @@ import {
 import { handlerPath } from '@/jobs-queue/lib/handlerPath'
 import { TaskSlug } from '@/types/jobs-queue'
 
-/** Narrates a post with OpenAI text-to-speech; queued when a published post's text changes. */
+/** Narrates a post with ElevenLabs text-to-speech; queued when a published post's text changes. */
 export const generateBlogPostAudio: TaskConfig<TaskSlug['GenerateBlogPostAudio']> = {
   slug: TaskSlug.GenerateBlogPostAudio,
   label: 'Generate Blog Post Audio',

@@ -1,17 +1,16 @@
-export const OPENAI_SPEECH_MODEL = 'gpt-4o-mini-tts'
+import { createElevenLabs, type ElevenLabsSpeechModelOptions } from '@ai-sdk/elevenlabs'
+import { generateSpeech as generateAiSpeech } from 'ai'
 
-export const OPENAI_SPEECH_VOICE = 'cedar'
+export const ELEVENLABS_SPEECH_MODEL = 'eleven_v4'
 
-const SPEECH_ENDPOINT = 'https://api.openai.com/v1/audio/speech'
+// George, a pre-made narrative voice that every plan may use through the API
+export const ELEVENLABS_SPEECH_VOICE = 'JBFqnCBsd6RMkjVDRZzb'
 
-// The endpoint rejects input over 4096 characters; the margin keeps a split sentence whole.
-export const MAX_SPEECH_CHUNK_LENGTH = 4000
+// Eleven v4 takes 100,000 characters a request, but a shorter chunk keeps each request well inside
+// the timeout; neighbouring chunks are passed as context, so the joins sound continuous.
+export const MAX_SPEECH_CHUNK_LENGTH = 10_000
 
-// One request per chunk; a full chunk takes well under a minute to synthesize.
-const TIMEOUT_MS = 120_000
-
-const INSTRUCTIONS =
-  'Read this blog article aloud in a calm, clear and conversational tone, like a host of a technical podcast. Pause briefly between paragraphs and after headings.'
+const TIMEOUT_MS = 300_000
 
 const splitAtWhitespace = (text: string, maxLength: number): string[] => {
   const pieces: string[] = []
@@ -69,45 +68,36 @@ export const splitSpeechText = (
   return chunks
 }
 
-const requestSpeech = async (apiKey: string, input: string): Promise<Buffer> => {
-  const response = await fetch(SPEECH_ENDPOINT, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: OPENAI_SPEECH_MODEL,
-      voice: OPENAI_SPEECH_VOICE,
-      input,
-      instructions: INSTRUCTIONS,
-      response_format: 'mp3',
-    }),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  })
-
-  if (!response.ok) {
-    throw new Error(
-      `OpenAI speech request failed (HTTP ${response.status}): ${await response.text()}`,
-    )
-  }
-
-  return Buffer.from(await response.arrayBuffer())
-}
-
 /**
  * Narrates text as one MP3. Longer text is synthesized chunk by chunk and the MP3 streams are
  * joined: MP3 is a sequence of self-contained frames, so the result plays as one file.
  */
 export const generateSpeech = async (text: string): Promise<Buffer> => {
-  const apiKey = process.env.OPENAI_API_KEY
+  const apiKey = process.env.ELEVENLABS_API_KEY
 
-  if (!apiKey) throw new Error('OPENAI_API_KEY is not configured.')
+  if (!apiKey) throw new Error('ELEVENLABS_API_KEY is not configured.')
 
+  const model = createElevenLabs({ apiKey }).speech(ELEVENLABS_SPEECH_MODEL)
+  const chunks = splitSpeechText(text)
   const parts: Buffer[] = []
 
-  for (const chunk of splitSpeechText(text)) {
-    parts.push(await requestSpeech(apiKey, chunk))
+  for (const [index, chunk] of chunks.entries()) {
+    const { audio } = await generateAiSpeech({
+      model,
+      text: chunk,
+      voice: ELEVENLABS_SPEECH_VOICE,
+      language: 'en',
+      providerOptions: {
+        elevenlabs: {
+          previousText: chunks[index - 1],
+          nextText: chunks[index + 1],
+        } satisfies ElevenLabsSpeechModelOptions,
+      },
+      abortSignal: AbortSignal.timeout(TIMEOUT_MS),
+      telemetry: { functionId: 'generateBlogPostSpeech' },
+    })
+
+    parts.push(Buffer.from(audio.uint8Array))
   }
 
   return Buffer.concat(parts)

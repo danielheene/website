@@ -5,8 +5,8 @@ import { isString } from 'lodash-es'
 import type { GeneratorFlag } from '@/fields/GeneratorFlags'
 import { loadLatestDocument, latestWriteOptions } from '@/jobs-queue/lib/documentTaskHandler'
 import { narrationHash, postNarrationText } from '@/lib/blog/narrationText'
+import { generateSpeech } from '@/lib/elevenlabs/generateSpeech'
 import { extractErrorMessage } from '@/lib/extractErrorMessage'
-import { generateSpeech } from '@/lib/openai/generateSpeech'
 import { CollectionSlug } from '@/types/collections'
 import { TaskSlug } from '@/types/jobs-queue'
 
@@ -24,7 +24,7 @@ const run: TaskHandler<TaskSlug['GenerateBlogPostAudio']> = async ({ input, req 
     return { output: { generated: false } }
   }
 
-  if (!process.env.OPENAI_API_KEY) return skip('OPENAI_API_KEY is not configured')
+  if (!process.env.ELEVENLABS_API_KEY) return skip('ELEVENLABS_API_KEY is not configured')
 
   const post = await loadLatestDocument(payload, CollectionSlug.BlogPosts, input.id)
 

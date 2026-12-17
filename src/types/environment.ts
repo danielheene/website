@@ -87,7 +87,7 @@ export const envSchema = z.object({
   PIXABAY_API_KEY: emptyAsUndefined(z.string()),
 
   /** Narrates published blog posts (`generateBlogPostAudio`); without it the task skips. */
-  OPENAI_API_KEY: emptyAsUndefined(z.string()),
+  ELEVENLABS_API_KEY: emptyAsUndefined(z.string()),
 
   /**
    * Error tracking through the Sentry SDK, sent to the self-hosted Rustrak

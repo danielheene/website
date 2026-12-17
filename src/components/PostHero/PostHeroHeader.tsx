@@ -29,8 +29,8 @@ export const PostHeroHeader = ({
   <div
     className={cn([
       // follows the theme over its own gradient instead of the hero's white
-      'pt-40 pb-16 text-foreground',
-      'bg-ease-to-b from-transparent to-background/65 dark:to-primary/45',
+      'pt-40 pb-16 text-foreground dark:text-white',
+      'bg-ease-out-to-t from-background/90 to-transparent dark:from-primary/70',
     ])}
   >
     <div className="container flex flex-col items-center gap-8 text-center">

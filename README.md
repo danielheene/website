@@ -23,7 +23,7 @@ This repository contains the source code for the personal website, blog, and res
   - **Analytics**: [Umami](https://umami.is/) (Optional)
   - **Transactional Email**: [UseSend](https://usesend.com/) / [React Email](https://react.email/)
   - **AI Metadata, Alt-Text, Excerpts & Translation**: Anthropic Claude via the [AI SDK](https://ai-sdk.dev/) (`src/lib/anthropic/`)
-  - **Blog Post Audio**: OpenAI text-to-speech (`src/lib/openai/`, Optional)
+  - **Blog Post Audio**: ElevenLabs text-to-speech (`src/lib/elevenlabs/`, Optional)
   - **Address & Geocoding**: Mapbox
   - **Stock Photos**: Unsplash API (Optional)
   - **Error Tracking & Tracing**: Sentry SDK reporting to a self-hosted [Rustrak](https://github.com/rustrak/rustrak) instance (Optional)
@@ -254,7 +254,7 @@ The source of truth is declared as a Zod schema in `src/types/environment.ts`. I
 | `ANTHROPIC_API_KEY` | **Required** | API key for Anthropic Claude (alt-text, meta descriptions, blog excerpts, resume translation). |
 | `MAPBOX_API_KEY` | **Required** | Mapbox access token for address and coordinate lookups. |
 | `UNSPLASH_ACCESS_KEY` | Optional | Unsplash API access key for stock photo search & direct media import. |
-| `OPENAI_API_KEY` | Optional | OpenAI key for the spoken version of published blog posts (`gpt-4o-mini-tts`); without it no audio is generated. |
+| `ELEVENLABS_API_KEY` | Optional | ElevenLabs key for the spoken version of published blog posts (`eleven_v4`); without it no audio is generated. |
 
 ### Error Tracking (Sentry SDK → Rustrak, Optional)
 
