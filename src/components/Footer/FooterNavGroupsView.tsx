@@ -15,7 +15,7 @@ export const FooterNavGroupsView = ({ groups, className }: FooterNavGroupsViewPr
   return (
     <div
       className={cn([
-        'flex w-fit flex-col md:ml-auto md:flex-row',
+        'flex w-fit flex-col self-center md:ml-auto md:flex-row',
         'gap-6 md:gap-8 lg:gap-10 xl:gap-12',
         className,
       ])}

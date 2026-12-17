@@ -12,6 +12,8 @@ const ENTRIES = [
 
 const meta = preview.meta({
   component: SiteHeader,
+  // the header spans the page edge to edge, as on the site
+  parameters: { layout: 'fullscreen' },
   args: {
     entries: ENTRIES.map((entry) => ({ ...entry })),
   },
