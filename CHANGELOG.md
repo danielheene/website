@@ -1,3 +1,15 @@
+# [1.21.0](https://github.com/danielheene/website/compare/v1.20.0...v1.21.0) (2026-12-17)
+
+
+### Bug Fixes
+
+* **footer:** center the menu columns on small screens ([1fbc6d5](https://github.com/danielheene/website/commit/1fbc6d5ca3507bf8cb175c62ebc4bd49679a7bc0))
+
+
+### Features
+
+* **audio:** narrate blog posts with ElevenLabs through the AI SDK ([75b6413](https://github.com/danielheene/website/commit/75b64134a9c3e4052438c10bb9451ee0c14fdbc4))
+
 # [1.20.0](https://github.com/danielheene/website/compare/v1.19.0...v1.20.0) (2026-12-16)
 
 
