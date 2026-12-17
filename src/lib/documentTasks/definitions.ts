@@ -91,7 +91,7 @@ export const DOCUMENT_TASK_DEFINITIONS: Record<DocumentTask, DocumentTaskDefinit
   [TaskSlug.GenerateBlogPostAudio]: {
     label: 'Regenerate audio version',
     description:
-      'Has OpenAI read the title and content aloud and replaces the current audio version. Billed per character.',
+      'Has ElevenLabs read the title and content aloud and replaces the current audio version. Billed per character.',
     keyPrefix: 'generate-audio',
     collections: [CollectionSlug.BlogPosts],
     steps: [],

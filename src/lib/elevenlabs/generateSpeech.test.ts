@@ -1,6 +1,20 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { generateSpeech, OPENAI_SPEECH_MODEL, splitSpeechText } from './generateSpeech'
+import {
+  ELEVENLABS_SPEECH_MODEL,
+  ELEVENLABS_SPEECH_VOICE,
+  generateSpeech,
+  splitSpeechText,
+} from './generateSpeech'
+
+const speak = vi.hoisted(() => vi.fn())
+
+vi.mock('ai', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('ai')>()),
+  generateSpeech: speak,
+}))
+
+const speech = (bytes: number[]) => ({ audio: { uint8Array: new Uint8Array(bytes) } })
 
 describe('splitSpeechText', () => {
   it('keeps short text in one chunk', () => {
@@ -35,42 +49,51 @@ describe('splitSpeechText', () => {
 describe('generateSpeech', () => {
   afterEach(() => {
     vi.unstubAllEnvs()
-    vi.unstubAllGlobals()
+    speak.mockReset()
   })
 
   it('throws without an API key', async () => {
-    vi.stubEnv('OPENAI_API_KEY', '')
+    vi.stubEnv('ELEVENLABS_API_KEY', '')
 
-    await expect(generateSpeech('Hello.')).rejects.toThrow('OPENAI_API_KEY')
+    await expect(generateSpeech('Hello.')).rejects.toThrow('ELEVENLABS_API_KEY')
   })
 
-  it('requests each chunk and joins the audio', async () => {
-    vi.stubEnv('OPENAI_API_KEY', 'sk-test')
+  it('requests each chunk with its neighbours as context and joins the audio', async () => {
+    vi.stubEnv('ELEVENLABS_API_KEY', 'test-key')
+    speak.mockImplementation(async () => speech([1, 2]))
 
-    const fetchMock = vi.fn(async () => new Response(new Uint8Array([1, 2]), { status: 200 }))
+    const first = 'a'.repeat(6000)
+    const second = 'b'.repeat(6000)
+    const audio = await generateSpeech(`${first}\n${second}`)
 
-    vi.stubGlobal('fetch', fetchMock)
-
-    const audio = await generateSpeech(`${'a'.repeat(3000)}\n${'b'.repeat(3000)}`)
-
-    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(speak).toHaveBeenCalledTimes(2)
     expect([...audio]).toEqual([1, 2, 1, 2])
-
-    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
-
-    expect(JSON.parse(String(init.body))).toMatchObject({
-      model: OPENAI_SPEECH_MODEL,
-      input: 'a'.repeat(3000),
-    })
-  })
-
-  it('throws when the request fails', async () => {
-    vi.stubEnv('OPENAI_API_KEY', 'sk-test')
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => new Response('quota', { status: 429 })),
+    expect(speak).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        text: first,
+        voice: ELEVENLABS_SPEECH_VOICE,
+        language: 'en',
+        providerOptions: { elevenlabs: { previousText: undefined, nextText: second } },
+      }),
+    )
+    expect(speak).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        text: second,
+        providerOptions: { elevenlabs: { previousText: first, nextText: undefined } },
+      }),
     )
 
-    await expect(generateSpeech('Hello.')).rejects.toThrow('HTTP 429')
+    const [{ model }] = speak.mock.calls[0] as [{ model: { modelId: string } }]
+
+    expect(model.modelId).toBe(ELEVENLABS_SPEECH_MODEL)
+  })
+
+  it('throws when a request fails', async () => {
+    vi.stubEnv('ELEVENLABS_API_KEY', 'test-key')
+    speak.mockRejectedValue(new Error('Status code: 429'))
+
+    await expect(generateSpeech('Hello.')).rejects.toThrow('429')
   })
 })

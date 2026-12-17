@@ -152,7 +152,7 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
 - **`src/lib/` layout**: domain subfolders group related code — `access/` (Payload `Access`
   functions), `hooks/` (React hooks), `payloadHooks/` (Payload collection/global lifecycle hooks —
   distinct from `hooks/`, don't conflate the two), `anthropic/` and `mapbox/` (external API
-  clients, same shape as `unsplash/`, as is `openai/`), plus `actions/`, `fetchers/`, `date/`,
+  clients, same shape as `unsplash/`, as is `elevenlabs/`), plus `actions/`, `fetchers/`, `date/`,
   `i18n/`, `jsonLd/`, `audio/`, `blog/`, `documentTasks/`, `lexical/`, `llmsTxt/`, `og/`,
   `redirects/`, `references/`, `revalidation/`, `routeIndex/`, `seed/`, `sentry/`, `shiki/`,
   `sse/`, `umami/`, `unsplash/`, `pixabay/`. A new external API client or hook goes in the matching subfolder; a
@@ -257,12 +257,13 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   modules, not `'use server'` files, and the worker imports them too, so `server-only` (which
   throws outside Next) is not an option. Document tasks that combine Claude with other work
   (`processImage`, `generateMeta`) catch the error, so an outage costs only the Claude field.
-- **Post audio** (`generateBlogPostAudio`): a published post is read aloud by OpenAI
-  `gpt-4o-mini-tts` (`src/lib/openai/generateSpeech.ts`, chunked under the 4096-character input
-  limit, MP3 parts joined) into a `MediaAudios` upload flagged `narration`. The hook compares a hash
-  of the narrated text (`src/lib/blog/narrationText.ts`) with `audio.sourceHash`, not with
-  `previousDoc`, so publishing an earlier-saved draft still records it. Without `OPENAI_API_KEY`
-  the task skips.
+- **Post audio** (`generateBlogPostAudio`): a published post is read aloud by ElevenLabs `eleven_v4`
+  (`src/lib/elevenlabs/generateSpeech.ts`, through the AI SDK's `generateSpeech` and
+  `@ai-sdk/elevenlabs`, in chunks of up to 10,000 characters that get their neighbours as context,
+  MP3 parts joined) into a `MediaAudios` upload flagged `narration`. The hook compares a hash of the
+  narrated text (`src/lib/blog/narrationText.ts`) with `audio.sourceHash`, not with `previousDoc`,
+  so publishing an earlier-saved draft still records it. Without `ELEVENLABS_API_KEY` the task
+  skips.
 - **Error tracking**: the Sentry SDK (`@sentry/nextjs`) reports to a self-hosted Rustrak
   instance, which implements the Sentry envelope and release API. `src/lib/sentry/options.ts`
   holds the shared options; nothing initializes without `NEXT_PUBLIC_SENTRY_DSN`. Initialized in
