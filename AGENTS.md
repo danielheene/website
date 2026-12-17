@@ -228,9 +228,9 @@ Commits. Use the existing types (`feat`, `fix`, `chore`, `refactor`, `docs`,
   `/resume/validate`) with an `indexable` flag and `lastModified`. `app/(frontend)/sitemap.ts`
   renders its indexable entries; `proxy.ts` rewrites any other path to `/404`, a route that calls
   `notFound()` while prerendering and so is served as a real `404`. That check has to live in the
-  proxy: with Cache Components the dynamic routes send their prerendered shell, and so a `200`,
-  before a page can call `notFound()` (removing the page's `<Suspense>` or `instant = false`
-  doesn't change that). Unchecked: `/_next`, `/admin`, `/api`, `/stats` (the Umami rewrite, which
+  proxy: the dynamic routes load their content inside `<Suspense>`, so the shell, and with it a
+  `200`, goes out before the page can call `notFound()`. Calling `notFound()` before the boundary
+  does give a real `404` (tested on Next 16.4.6), but then every response waits for the lookup. Unchecked: `/_next`, `/admin`, `/api`, `/stats` (the Umami rewrite, which
   runs after the proxy), any path whose last segment has a dot (files), and draft mode. Each routed collection's `routeIndexHooks` adds or removes its
   document's path during the save and queues the `buildRouteIndex` task (superseding, exclusive),
   which rebuilds the whole hash; a missing hash is built inline by the first request that needs
