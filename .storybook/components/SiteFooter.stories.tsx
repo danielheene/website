@@ -19,6 +19,8 @@ const link = (id: string, text: string, url: string) => ({
 const meta = preview.meta({
   component: SiteFooter,
   parameters: {
+    // the footer spans the page edge to edge, as on the site
+    layout: 'fullscreen',
     a11y: {
       config: {
         // the column headings keep the brand blue in dark, which reads 2.47:1 on the background
@@ -94,5 +96,27 @@ export const WithoutMenus = meta.story({
   args: {
     navGroups: undefined,
     metaNavigation: undefined,
+  },
+})
+
+/** Below `md` the menu columns stack, centered under the contact links. */
+export const Mobile = meta.story({
+  globals: {
+    viewport: { value: 'mobile1', isRotated: false },
+  },
+  play: async ({ canvas }) => {
+    const heading = canvas.getByRole('heading', { name: 'Site' })
+    const footer = heading.closest('footer')
+    const column = heading.parentElement?.parentElement
+
+    if (!footer || !column) throw new Error('footer layout not found')
+
+    const center = (element: Element) => {
+      const { left, width } = element.getBoundingClientRect()
+
+      return left + width / 2
+    }
+
+    await expect(Math.abs(center(column) - center(footer))).toBeLessThan(2)
   },
 })

@@ -548,13 +548,6 @@
   view-transition-name: site-header;
 }
 
-/* A page that opens on a backdrop (`data-header-backdrop`, e.g. HeroMedia) gets a white header. */
-body:has([data-header-backdrop]) #header {
-  --color-foreground: var(--color-white);
-  --logo-contrast-color: var(--color-primary);
-  color: var(--color-white);
-}
-
 ::view-transition {
   pointer-events: none;
 }

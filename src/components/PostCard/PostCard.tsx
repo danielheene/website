@@ -99,19 +99,19 @@ export const PostCard = ({
           {picture}
         </DuoTone>
       )}
-      <div className="absolute inset-0 flex flex-col justify-between">
+      <div className="absolute inset-0 flex flex-col justify-between bg-primary/15">
         {date && (
           <time
             dateTime={date}
             className={cn([
               'block px-6 pt-3 pb-10 text-right font-mono text-sm',
-              // 'bg-linear-to-b from-primary/95 to-primary/0',
+              'bg-ease-out-to-b from-primary/85 to-transparent',
             ])}
           >
             {format(date, 'MMMM d, yyyy')}
           </time>
         )}
-        <div className="mt-auto bg-linear-to-b from-primary/0 to-primary/95 px-6 pt-16 pb-4">
+        <div className="mt-auto bg-ease-out-to-t from-primary/95 to-transparent px-6 pt-16 pb-4">
           <Heading className={cn([styles.title(), 'h-[lh2]'])}>{title}</Heading>
           {excerpt && (
             <div className="mt-1 line-clamp-2 text-sm text-primary-foreground/80">{excerpt}</div>

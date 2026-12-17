@@ -12,6 +12,8 @@ const ENTRIES = [
 
 const meta = preview.meta({
   component: SiteHeader,
+  // the header spans the page edge to edge, as on the site
+  parameters: { layout: 'fullscreen' },
   args: {
     entries: ENTRIES.map((entry) => ({ ...entry })),
   },
@@ -32,17 +34,39 @@ export const Default = meta.story({
   },
 })
 
-/** Over a hero (`data-header-backdrop`) the header turns white. */
+/** Over a hero (`data-header-backdrop`) the header keeps the theme's colors, as on every page. */
 export const OverHero = meta.story({
   name: 'Over a hero',
+  parameters: {
+    a11y: {
+      config: {
+        // in light the theme's dark links read 2.47:1 on the flat brand blue standing in for a hero
+        checks: [
+          {
+            id: 'color-contrast',
+            options: { contrastRatio: { normal: { expected: 2.4 }, large: { expected: 2.4 } } },
+          },
+        ],
+      },
+    },
+  },
   decorators: [
     (Story) => (
       <div className="relative min-h-60">
         <Story />
         <div data-header-backdrop className="h-60 bg-primary" />
+        <span data-testid="theme-text" className="sr-only text-foreground">
+          Theme text
+        </span>
       </div>
     ),
   ],
+  play: async ({ canvas }) => {
+    const link = canvas.getByRole('link', { name: 'Blog' })
+    const themeText = canvas.getByTestId('theme-text')
+
+    await expect(getComputedStyle(link).color).toBe(getComputedStyle(themeText).color)
+  },
 })
 
 export const Mobile = meta.story({
